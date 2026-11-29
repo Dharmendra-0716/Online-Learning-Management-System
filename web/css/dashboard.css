@@ -19,7 +19,10 @@ body {
 /* SIDEBAR */
 
 .sidebar {
+    flex: 0 0 250px;
     width: 250px;
+    min-width: 250px;
+
     background: #111827;
     color: white;
     padding: 28px 18px;
@@ -27,8 +30,12 @@ body {
     display: flex;
     flex-direction: column;
 
-    position: fixed;
+    position: sticky;
+    top: 0;
     height: 100vh;
+
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 .brand {
@@ -130,9 +137,17 @@ body {
 /* MAIN */
 
 .main-content {
-    margin-left: 250px;
-    width: calc(100% - 250px);
+    flex: 1;
+    min-width: 0;
+    width: auto;
+
+    height: 100vh;
+    margin-left: 0;
+
     padding: 30px 40px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 
@@ -632,9 +647,15 @@ body {
 @media (max-width: 700px) {
 
     .sidebar {
-        width: 70px;
-        padding: 20px 10px;
-    }
+    flex: 0 0 70px;
+    width: 70px;
+    min-width: 70px;
+    padding: 20px 10px;
+
+    position: sticky;
+    top: 0;
+    height: 100vh;
+}
 
     .brand {
         font-size: 0;
@@ -669,10 +690,16 @@ body {
     }
 
     .main-content {
-        margin-left: 70px;
-        width: calc(100% - 70px);
-        padding: 20px;
-    }
+    flex: 1;
+    min-width: 0;
+    width: auto;
+
+    margin-left: 0;
+    padding: 20px;
+
+    height: 100vh;
+    overflow-y: auto;
+}
 
     .welcome-card {
         padding: 25px;
