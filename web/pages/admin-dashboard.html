@@ -221,21 +221,65 @@ function openCourseModal(course=null){
 }
 function roleClass(role){return role==='ADMIN'?'role-admin':role==='INSTRUCTOR'?'role-instructor':'role-student'}
 
-function renderUsers(){
+
+function renderUsers() {
     const q = $('userSearch').value.trim().toLowerCase();
-    const list = users.filter(u => !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
-    if(!list.length){$('usersTable').innerHTML='<tr><td colspan="4"><div class="empty-state">No users found.</div></td></tr>';return}
-    $('usersTable').innerHTML=list.map(u=>`
-        <tr>
-            <td><strong>${esc(u.name)}</strong><div class="small-muted">${esc(u.email)}</div></td>
-            <td><span class="role-badge ${roleClass(u.role)}">${esc(u.role)}</span></td>
-            <td><span class="status-badge status-on">ACTIVE</span></td>
-            <td><div class="admin-actions">
-                <button class="admin-btn secondary" onclick='editUser(${JSON.stringify(u)})'>Edit</button>
-                <button class="admin-btn danger" onclick="deleteUser(${u.userId})">Delete</button>
-            </div></td>
-        </tr>`).join('');
+
+    const list = users.filter(u =>
+        u.name.toLowerCase().includes(q) ||
+        u.email.toLowerCase().includes(q)
+    );
+
+    if (!list.length) {
+        $('usersTable').innerHTML =
+            '<tr><td colspan="4"><div class="empty-state">No users found.</div></td></tr>';
+        return;
+    }
+
+    $('usersTable').innerHTML = list.map(u => {
+
+        const active = u.status === 'ACTIVE';
+
+        return `
+            <tr>
+                <td>
+                    <strong>${esc(u.name)}</strong>
+                    <div class="small-muted">${esc(u.email)}</div>
+                </td>
+
+                <td>
+                    <span class="role-badge ${roleClass(u.role)}">
+                        ${esc(u.role)}
+                    </span>
+                </td>
+
+                <td>
+                    <span class="status-badge ${active ? 'status-on' : 'status-off'}">
+                        ${active ? 'ACTIVE' : 'INACTIVE'}
+                    </span>
+                </td>
+
+                <td>
+                    <div class="admin-actions">
+
+                        <button class="admin-btn secondary"
+                            onclick='editUser(${JSON.stringify(u)})'>
+                            Edit
+                        </button>
+
+                        <button
+                            class="admin-btn ${active ? 'danger' : ''}"
+                            onclick="toggleUserStatus(${u.userId}, '${active ? 'INACTIVE' : 'ACTIVE'}')">
+                            ${active ? 'Deactivate' : 'Activate'}
+                        </button>
+
+                    </div>
+                </td>
+            </tr>
+        `;
+    }).join('');
 }
+
 function editUser(u){openUserModal(u)}
 async function deleteUser(id){
     if(!confirm('Delete this user account? This can fail if the user is referenced by active courses/enrollments.')) return;
@@ -245,6 +289,44 @@ async function deleteUser(id){
         await loadDashboard();
     }catch(e){toast(e.message)}
 }
+
+
+async function toggleUserStatus(userId, newStatus) {
+
+    const action = newStatus === 'ACTIVE'
+        ? 'activate'
+        : 'deactivate';
+
+    if (!confirm(`Are you sure you want to ${action} this user?`)) {
+        return;
+    }
+
+    try {
+
+        const body = new URLSearchParams({
+            userId: userId,
+            status: newStatus
+        });
+
+        const result = await getJson('/lms/admin/dashboard', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: body
+        });
+
+        toast(result.message || 'User status updated successfully.');
+
+        await loadDashboard();
+
+    } catch (error) {
+
+        toast(error.message || 'Unable to update user status.');
+
+    }
+}
+
 
 function renderCourses(){
     if(!courses.length){$('coursesContainer').innerHTML='<div class="empty-state">No courses available.</div>';return}

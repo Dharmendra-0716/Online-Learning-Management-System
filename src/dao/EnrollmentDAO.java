@@ -184,22 +184,23 @@ public class EnrollmentDAO {
         List<EnrolledStudent> students =
                 new ArrayList<>();
 
-        String query = """
-                SELECT
-                    u.user_id,
-                    u.name,
-                    u.email,
-                    c.course_id,
-                    c.title,
-                    e.enrollment_date
-                FROM enrollments e
-                JOIN users u
-                    ON e.student_id = u.user_id
-                JOIN courses c
-                    ON e.course_id = c.course_id
-                WHERE c.instructor_id = ?
-                ORDER BY e.enrollment_date DESC
-                """;
+String query = """
+        SELECT
+            u.user_id,
+            u.name,
+            u.email,
+            c.course_id,
+            c.title,
+            e.enrollment_date
+        FROM enrollments e
+        JOIN users u
+            ON e.student_id = u.user_id
+        JOIN courses c
+            ON e.course_id = c.course_id
+        WHERE c.instructor_id = ?
+          AND u.role = 'STUDENT'
+        ORDER BY e.enrollment_date DESC
+        """;
 
         try (Connection connection =
                      DBConnection.getConnection();
