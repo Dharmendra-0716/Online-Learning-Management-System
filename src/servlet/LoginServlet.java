@@ -1,3 +1,4 @@
+
 package servlet;
 
 import java.io.IOException;
@@ -29,7 +30,7 @@ public class LoginServlet extends HttpServlet {
         String email = request.getParameter("email");
         String password = request.getParameter("password");
 
-        // Basic validation
+        // Validate input
         if (email == null || password == null
                 || email.trim().isEmpty()
                 || password.isEmpty()) {
@@ -45,7 +46,7 @@ public class LoginServlet extends HttpServlet {
 
         email = email.trim().toLowerCase();
 
-        // Check login credentials
+        // Authenticate user
         LoginResult user =
                 userDAO.loginUser(email, password);
 
@@ -60,15 +61,19 @@ public class LoginServlet extends HttpServlet {
             return;
         }
 
-        // Create session
-        HttpSession session =
-                request.getSession(true);
+        // Check account status
+        if (!"ACTIVE".equalsIgnoreCase(user.getStatus())) {
 
-String role = user.getRole().trim().toUpperCase();
+            sendJson(
+                    response,
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "Your account is inactive. Please contact the administrator."
+            );
 
-session.setAttribute("userId", user.getUserId());
-session.setAttribute("userName", user.getName());
-session.setAttribute("role", role);
+            return;
+        }
+
+        String role = user.getRole().trim().toUpperCase();
 
         String dashboard;
 
@@ -97,6 +102,14 @@ session.setAttribute("role", role);
                 return;
         }
 
+        // Create session only after successful authentication
+        HttpSession session =
+                request.getSession(true);
+
+        session.setAttribute("userId", user.getUserId());
+        session.setAttribute("userName", user.getName());
+        session.setAttribute("role", role);
+
         response.setStatus(HttpServletResponse.SC_OK);
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
@@ -108,6 +121,11 @@ session.setAttribute("role", role);
                         + "\"}"
         );
     }
+
+
+    // =========================
+    // JSON RESPONSE
+    // =========================
 
     private void sendJson(
             HttpServletResponse response,
@@ -121,8 +139,21 @@ session.setAttribute("role", role);
 
         response.getWriter().write(
                 "{\"message\":\""
-                        + message
+                        + escapeJson(message)
                         + "\"}"
         );
+    }
+
+
+    private String escapeJson(String value) {
+
+        if (value == null) {
+            return "";
+        }
+
+        return value.replace("\\", "\\\\")
+                .replace("\"", "\\\"")
+                .replace("\r", "\\r")
+                .replace("\n", "\\n");
     }
 }

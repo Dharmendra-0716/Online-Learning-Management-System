@@ -1,3 +1,4 @@
+
 package dao;
 
 import java.sql.Connection;
@@ -37,7 +38,6 @@ public class UserDAO {
                 return RegistrationResult.DATABASE_ERROR;
             }
 
-            // Check whether email already exists
             try (PreparedStatement checkStatement =
                          connection.prepareStatement(checkQuery)) {
 
@@ -52,7 +52,6 @@ public class UserDAO {
                 }
             }
 
-            // Hash password and create student
             try (PreparedStatement insertStatement =
                          connection.prepareStatement(insertQuery)) {
 
@@ -86,7 +85,7 @@ public class UserDAO {
             String password) {
 
         String query = """
-                SELECT user_id, name, password_hash, role
+                SELECT user_id, name, password_hash, role, status
                 FROM users
                 WHERE email = ?
                 """;
@@ -105,13 +104,11 @@ public class UserDAO {
                 try (ResultSet result =
                              statement.executeQuery()) {
 
-                    // Email not found
                     if (!result.next()) {
                         return null;
                     }
 
-                    int userId =
-                            result.getInt("user_id");
+                    int userId = result.getInt("user_id");
 
                     String name =
                             result.getString("name");
@@ -122,7 +119,9 @@ public class UserDAO {
                     String role =
                             result.getString("role");
 
-                    // Verify entered password
+                    String status =
+                            result.getString("status");
+
                     boolean passwordCorrect =
                             PasswordHasher.verify(
                                     password,
@@ -136,7 +135,8 @@ public class UserDAO {
                     return new LoginResult(
                             userId,
                             name,
-                            role
+                            role,
+                            status
                     );
                 }
             }
@@ -157,9 +157,7 @@ public class UserDAO {
     public enum RegistrationResult {
 
         SUCCESS,
-
         EMAIL_ALREADY_EXISTS,
-
         DATABASE_ERROR
     }
 
@@ -173,31 +171,34 @@ public class UserDAO {
         private final int userId;
         private final String name;
         private final String role;
-
+        private final String status;
 
         public LoginResult(
                 int userId,
                 String name,
-                String role) {
+                String role,
+                String status) {
 
             this.userId = userId;
             this.name = name;
             this.role = role;
+            this.status = status;
         }
-
 
         public int getUserId() {
             return userId;
         }
 
-
         public String getName() {
             return name;
         }
 
-
         public String getRole() {
             return role;
+        }
+
+        public String getStatus() {
+            return status;
         }
     }
 }
