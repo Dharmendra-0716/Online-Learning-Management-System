@@ -9,6 +9,9 @@ import java.sql.SQLException;
 import util.DBConnection;
 import util.PasswordHasher;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * Handles database operations related to users.
  */
@@ -148,6 +151,90 @@ public class UserDAO {
             return null;
         }
     }
+
+
+    // =========================
+// GET LATEST USER NAME
+// =========================
+
+public String getUserNameById(int userId) {
+
+    String query =
+            "SELECT name FROM users WHERE user_id = ?";
+
+    try (Connection connection = DBConnection.getConnection()) {
+
+        if (connection == null) {
+            return null;
+        }
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(query)) {
+
+            statement.setInt(1, userId);
+
+            try (ResultSet result = statement.executeQuery()) {
+
+                if (result.next()) {
+                    return result.getString("name");
+                }
+            }
+        }
+
+    } catch (SQLException exception) {
+
+        exception.printStackTrace();
+    }
+
+    return null;
+}
+
+
+// =========================
+// GET USER ACCOUNT DETAILS
+// =========================
+
+public Map<String, String> getUserDetailsById(int userId) {
+
+    String query = """
+            SELECT name, email, role, status
+            FROM users
+            WHERE user_id = ?
+            """;
+
+    try (Connection connection = DBConnection.getConnection()) {
+
+        if (connection == null) {
+            return null;
+        }
+
+        try (PreparedStatement statement =
+                     connection.prepareStatement(query)) {
+
+            statement.setInt(1, userId);
+
+            try (ResultSet result = statement.executeQuery()) {
+
+                if (result.next()) {
+
+                    Map<String, String> details = new HashMap<>();
+
+                    details.put("name", result.getString("name"));
+                    details.put("email", result.getString("email"));
+                    details.put("role", result.getString("role"));
+                    details.put("status", result.getString("status"));
+
+                    return details;
+                }
+            }
+        }
+
+    } catch (SQLException exception) {
+        exception.printStackTrace();
+    }
+
+    return null;
+}
 
 
     // =========================

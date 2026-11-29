@@ -412,14 +412,50 @@ if (!courseId) {
 
 } else {
 
-    loadCourse();
+   loadCourse();
 
-    loadMaterials();
+loadMaterials();
 
-    loadAssignments();
+loadAssignments();
+
+checkEnrollment();
 
 }
 
+/* ================= CHECK ENROLLMENT ================= */
+
+async function checkEnrollment() {
+
+    const button = document.getElementById("enrollButton");
+    const message = document.getElementById("enrollmentMessage");
+
+    try {
+
+        const response = await fetch(
+            "/lms/enroll?courseId=" + encodeURIComponent(courseId)
+        );
+
+        if (!response.ok) {
+            throw new Error("Unable to check enrollment.");
+        }
+
+        const result = await response.json();
+
+        if (result.enrolled) {
+            button.style.display = "none";
+            message.textContent = "✅ You are enrolled in this course.";
+            message.style.color = "#ffffff";
+        } else {
+            button.style.display = "inline-block";
+            message.textContent = "";
+        }
+
+    } catch (error) {
+
+        console.error(error);
+        message.textContent = "Unable to check enrollment status.";
+    }
+}
 
 /* ================= LOAD COURSE ================= */
 

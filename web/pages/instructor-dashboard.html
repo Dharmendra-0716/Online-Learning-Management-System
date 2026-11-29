@@ -575,15 +575,15 @@
     Students
 </a>
 
-            <a href="#">
-                <span>📈</span>
-                Performance
-            </a>
+            <a href="#quizPerformanceSection">
+    <span>📈</span>
+    Performance
+</a>
 
-            <a href="#">
-                <span>💬</span>
-                Feedback
-            </a>
+            <a href="#feedbackSection">
+    <span>💬</span>
+    Feedback
+</a>
 
         </nav>
 
@@ -1828,6 +1828,24 @@
     </div>
 
 </section>
+
+
+<!-- STUDENT FEEDBACK SECTION -->
+
+<section class="panel" id="feedbackSection">
+
+    <h2>💬 Student Feedback</h2>
+
+    <p>View feedback submitted by students for your courses.</p>
+
+    <div id="instructorFeedbackContainer">
+
+        <p class="empty-state">Loading feedback...</p>
+
+    </div>
+
+</section>
+
 
     </main>
 
@@ -3665,12 +3683,104 @@ async function loadInstructorQuizzes() {
         `;
     }
 }
+
+
+async function loadInstructorFeedback() {
+
+    const container = document.getElementById(
+        "instructorFeedbackContainer"
+    );
+
+    try {
+
+        const response = await fetch("/lms/instructor-feedback");
+
+        const feedbackList = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                feedbackList.message || "Unable to load feedback."
+            );
+        }
+
+        if (!Array.isArray(feedbackList) || feedbackList.length === 0) {
+
+            container.innerHTML = `
+                <div class="empty-message">
+                    No student feedback received yet.
+                </div>
+            `;
+
+            return;
+        }
+
+        container.innerHTML = "";
+
+        feedbackList.forEach(item => {
+
+            const card = document.createElement("div");
+
+            card.className = "learning-course";
+
+            const rating = Math.max(
+                1, Math.min(5, Number(item.rating) || 0)
+            );
+
+            card.innerHTML = `
+                <div class="course-logo">
+                    💬
+                </div>
+
+                <div class="course-info">
+
+                    <h4>${escapeHtml(item.courseTitle)}</h4>
+
+                    <div class="course-meta">
+                        <span>👨‍🎓 ${escapeHtml(item.studentName)}</span>
+                        <span>⭐ ${rating}/5</span>
+                    </div>
+
+                    <div style="color:#f59e0b; margin:8px 0;">
+                        ${"★".repeat(rating)}${"☆".repeat(5-rating)}
+                    </div>
+
+                    <p>${escapeHtml(item.feedback)}</p>
+
+                    <small>
+                        📅 ${escapeHtml(item.createdAt)}
+                    </small>
+
+                </div>
+            `;
+
+            container.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("Instructor feedback loading error:", error);
+
+        container.innerHTML = `
+            <div class="empty-message">
+                ❌ Unable to load student feedback.
+            </div>
+        `;
+    }
+}
+
+
 /* ================= INITIAL LOAD ================= */
 
 loadInstructorInfo();
 loadCourses();
 loadStudents();
 loadInstructorQuizzes();
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadInstructorFeedback);
+} else {
+    loadInstructorFeedback();
+}
 
 /* ================= QUIZ MODULE ================= */
 

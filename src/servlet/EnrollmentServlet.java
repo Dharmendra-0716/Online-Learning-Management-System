@@ -19,6 +19,67 @@ public class EnrollmentServlet extends HttpServlet {
     private final EnrollmentDAO enrollmentDAO =
             new EnrollmentDAO();
 
+    @Override
+protected void doGet(
+        HttpServletRequest request,
+        HttpServletResponse response)
+        throws IOException {
+
+    response.setContentType("application/json");
+    response.setCharacterEncoding("UTF-8");
+
+    HttpSession session = request.getSession(false);
+
+    if (session == null || session.getAttribute("userId") == null) {
+        sendJson(response, HttpServletResponse.SC_UNAUTHORIZED,
+                "Please login first.");
+        return;
+    }
+
+    String role = String.valueOf(session.getAttribute("role"));
+
+    if (!"STUDENT".equalsIgnoreCase(role)) {
+        sendJson(response, HttpServletResponse.SC_FORBIDDEN,
+                "Only students can check enrollment.");
+        return;
+    }
+
+    int studentId;
+
+    try {
+        studentId = Integer.parseInt(
+                session.getAttribute("userId").toString());
+    } catch (NumberFormatException exception) {
+        sendJson(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                "Invalid user session.");
+        return;
+    }
+
+    String courseIdParameter = request.getParameter("courseId");
+
+    if (courseIdParameter == null || courseIdParameter.isBlank()) {
+        sendJson(response, HttpServletResponse.SC_BAD_REQUEST,
+                "Course ID is required.");
+        return;
+    }
+
+    int courseId;
+
+    try {
+        courseId = Integer.parseInt(courseIdParameter);
+    } catch (NumberFormatException exception) {
+        sendJson(response, HttpServletResponse.SC_BAD_REQUEST,
+                "Invalid course ID.");
+        return;
+    }
+
+    boolean enrolled = enrollmentDAO.isEnrolled(studentId, courseId);
+
+    response.getWriter().write(
+            "{\"enrolled\":" + enrolled + "}"
+    );
+}
+
 
     @Override
     protected void doPost(

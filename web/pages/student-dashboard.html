@@ -24,25 +24,17 @@
         </div>
 
 
-        <!-- STUDENT PROFILE -->
-        <div class="student-mini">
+       <!-- STUDENT PROFILE -->
+<div class="student-mini">
 
-            <div class="avatar">
-                S
-            </div>
+    <div class="avatar">S</div>
 
-            <div>
-                <strong>Student</strong>
-                <small>Student</small>
-            </div>
+    <div>
+        <strong>Student</strong>
+        <small id="studentRole">Student</small>
+    </div>
 
-        </div>
-
-
-        <!-- NAVIGATION -->
-
-        <nav class="side-nav">
-
+</div>
             <!-- OVERVIEW -->
             <a href="#overviewSection" class="active nav-link">
 
@@ -340,15 +332,98 @@
             <div class="panel-heading">
                 <div><span class="section-label">ACCOUNT</span><h3>Settings</h3></div>
             </div>
-            <div class="settings-body">
-                <div class="settings-card">
-                    <p><strong>Current Account</strong></p>
-                    <p id="settingsUser" style="margin-top:8px;color:#64748b;">Loading account information...</p>
-                </div>
-            </div>
-        </section>
+           
+<div class="settings-body">
+    <div class="settings-card">
 
-        <style>
+        <p><strong>Current Account</strong></p>
+
+        <div class="account-details">
+
+            <div class="account-detail">
+                <span>Full Name</span>
+                <strong id="accountName">Loading...</strong>
+            </div>
+
+            <div class="account-detail">
+                <span>Email Address</span>
+                <strong id="accountEmail">Loading...</strong>
+            </div>
+
+            <div class="account-detail">
+                <span>User Role</span>
+                <strong id="accountRole">Loading...</strong>
+            </div>
+
+            <div class="account-detail">
+                <span>Account Status</span>
+                <strong id="accountStatus">Loading...</strong>
+            </div>
+
+        </div>
+
+        <p id="settingsUser" style="margin-top:15px;color:#64748b;">
+            Loading account information...
+        </p>
+
+    </div>
+</div>
+
+        </section>
+        
+<style>
+
+    /* ACTUAL STUDENT SIDEBAR FIX */
+
+.sidebar a.nav-link,
+.sidebar a.nav-link:link,
+.sidebar a.nav-link:visited {
+    color: #cbd3e3 !important;
+    text-decoration: none !important;
+    display: flex;
+    align-items: center;
+    border-radius: 12px;
+    padding: 12px 13px;
+    transition: 0.2s ease;
+}
+
+.sidebar a.nav-link:hover {
+    color: #ffffff !important;
+    background: rgba(255,255,255,0.07) !important;
+    text-decoration: none !important;
+}
+
+.sidebar a.nav-link.active {
+    color: #ffffff !important;
+    background: linear-gradient(135deg,#5d4ff7,#6e59ff) !important;
+    box-shadow: 0 10px 25px rgba(91,77,246,.27);
+    text-decoration: none !important;
+}
+/* SIDEBAR NAVIGATION FIX */
+
+.side-nav a,
+.side-nav a:link,
+.side-nav a:visited,
+.sidebar-bottom a,
+.sidebar-bottom a:link,
+.sidebar-bottom a:visited {
+    color: #cbd3e3 !important;
+    text-decoration: none !important;
+}
+
+.side-nav a:hover,
+.sidebar-bottom a:hover {
+    color: #ffffff !important;
+    text-decoration: none !important;
+}
+
+.side-nav a.active,
+.sidebar-bottom a.active {
+    color: #ffffff !important;
+    text-decoration: none !important;
+}
+
+
 
         .quiz-card {
     display: flex;
@@ -1047,9 +1122,64 @@ body{
     #progressContainer{padding:18px!important}
     .grade-box{align-items:flex-start!important;flex-direction:column}
 }
+
+
+.modal {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 99999;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.modal-content {
+    background: #ffffff;
+    color: #222222;
+    width: 100%;
+    max-width: 450px;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+}
+
+.modal-content h3 {
+    margin-top: 0;
+}
+
+.modal-content label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 7px;
+}
+
+.modal-content select,
+.modal-content textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    box-sizing: border-box;
+}
+
+.modal-content button {
+    margin-top: 15px;
+    padding: 10px 16px;
+    cursor: pointer;
+    border: none;
+    border-radius: 7px;
+}
+
+
 </style>
 
         <script>
+
         (() => {
             let courses = [];
             let allAssignments = [];
@@ -1110,22 +1240,37 @@ body{
                     </div>`).join('') + '</div>';
             }
 
-            function renderCourses() {
-                $('courseCount').textContent = courses.length;
-                const box = $('coursesContainer');
-                if (!courses.length) {
-                    box.innerHTML = '<p class="empty-state">No courses available.</p>';
-                    return;
-                }
-                box.innerHTML = '<div class="data-grid">' + courses.map(c => `
-                    <div class="data-card course-card">
-                        <div class="card-kicker">ENROLLED COURSE</div>
-                        <h4>${esc(courseTitle(c))}</h4>
-                        <p>${esc(c.description || 'No course description available.')}</p>
-                        <div class="real-meta"><span class="real-badge">👨‍🏫 ${esc(instructorName(c))}</span></div>
-                        <a class="dashboard-btn" href="course-details.html?courseId=${encodeURIComponent(courseId(c))}">Open Course <span>→</span></a>
-                    </div>`).join('') + '</div>';
-            }
+           
+function renderCourses() {
+    $('courseCount').textContent = courses.length;
+    const box = $('coursesContainer');
+
+    if (!courses.length) {
+        box.innerHTML = '<p class="empty-state">No courses available.</p>';
+        return;
+    }
+
+    box.innerHTML = '<div class="data-grid">' + courses.map(c => `
+        <div class="data-card course-card">
+            <div class="card-kicker">ENROLLED COURSE</div>
+            <h4>${esc(courseTitle(c))}</h4>
+            <p>${esc(c.description || 'No course description available.')}</p>
+            <div class="real-meta">
+                <span class="real-badge">👨‍🏫 ${esc(instructorName(c))}</span>
+            </div>
+
+            <a class="dashboard-btn"
+               href="course-details.html?courseId=${encodeURIComponent(courseId(c))}">
+               Open Course <span>→</span>
+            </a>
+
+            <button class="dashboard-btn"
+                onclick="openFeedback(${Number(courseId(c))}, '${esc(courseTitle(c))}')">
+                Give Feedback
+            </button>
+        </div>`).join('') + '</div>';
+}
+
 
             async function loadMaterials() {
                 const box = $('materialsContainer');
@@ -1795,7 +1940,31 @@ window.loadQuizzes = loadQuizzes;
                     } catch (e) {
                         $('browseCoursesContainer').innerHTML = '<p class="error-state">Unable to load courses.</p>';
                     }
-                    const name=sessionStorage.getItem('userName') || 'Student';
+                    const profileResponse = await fetch('/lms/student-profile');
+
+if (!profileResponse.ok) {
+    throw new Error('Unable to load student profile.');
+}
+
+const profileData = await profileResponse.json();
+
+const name = profileData.name || 'Student';
+
+// Update Account Information
+
+document.getElementById('accountName').textContent =
+    profileData.name || 'N/A';
+
+document.getElementById('accountEmail').textContent =
+    profileData.email || 'N/A';
+
+document.getElementById('accountRole').textContent =
+    profileData.role || 'N/A';
+
+document.getElementById('accountStatus').textContent =
+    profileData.status || 'N/A';
+
+sessionStorage.setItem('userName', name);
                     const first=(name.trim()[0]||'S').toUpperCase();
                     document.querySelectorAll('.student-mini .avatar, .profile .avatar.small').forEach(x=>x.textContent=first);
                     document.querySelectorAll('.student-mini strong, .profile strong').forEach(x=>x.textContent=name);
@@ -1812,10 +1981,106 @@ window.loadQuizzes = loadQuizzes;
             }
             init();
         })();
+
+
+let selectedFeedbackCourseId = null;
+
+
+function openFeedback(courseId, courseName) {
+
+    selectedFeedbackCourseId = courseId;
+
+    document.getElementById('feedbackCourseName').textContent = courseName;
+    document.getElementById('feedbackRating').value = '5';
+    document.getElementById('feedbackText').value = '';
+        
+    document.getElementById('feedbackModal').style.display = 'flex';
+}
+
+function closeFeedback() {
+    document.getElementById('feedbackModal').style.display = 'none';
+    selectedFeedbackCourseId = null;
+}
+
+
+
+
+async function submitFeedback() {
+    const rating = Number(document.getElementById('feedbackRating').value);
+    const feedback = document.getElementById('feedbackText').value.trim();
+
+    if (!feedback) {
+        alert('Please enter your feedback.');
+        return;
+    }
+
+    if (!selectedFeedbackCourseId) {
+        alert('Please select a course.');
+        return;
+    }
+
+    try {
+        const response = await fetch('/lms/course-feedback', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded'
+            },
+            body: new URLSearchParams({
+                courseId: selectedFeedbackCourseId,
+                rating: rating,
+                feedback: feedback
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message || 'Unable to submit feedback.');
+            return;
+        }
+
+        alert(result.message);
+        closeFeedback();
+
+    } catch (error) {
+        console.error('Feedback Error:', error);
+        alert('Something went wrong. Please try again.');
+    }
+}
+
+
+
+
         </script>
 </main>
 
 </div>
+
+
+<div id="feedbackModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h3>Course Feedback</h3>
+        <p id="feedbackCourseName"></p>
+
+        <label for="feedbackRating">Your Rating</label>
+        <select id="feedbackRating">
+            <option value="5">★★★★★ - Excellent</option>
+            <option value="4">★★★★ - Very Good</option>
+            <option value="3">★★★ - Good</option>
+            <option value="2">★★ - Average</option>
+            <option value="1">★ - Poor</option>
+        </select>
+
+        <label for="feedbackText">Your Feedback</label>
+        <textarea id="feedbackText"
+            placeholder="Share your learning experience..."
+            rows="4"></textarea>
+
+        <button onclick="submitFeedback()">Submit Feedback</button>
+        <button onclick="closeFeedback()">Cancel</button>
+    </div>
+</div>
+
 
 </body>
 
