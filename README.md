@@ -61,7 +61,8 @@ Online-Learning-Management-System/
 │   ├── dao/
 │   ├── model/
 │   ├── servlet/
-│   └── main/
+│   ├── util/          # DBConnection (env-based), PasswordHasher, FileStorage
+│   └── main/          # GeneratePasswordHash (CLI)
 │
 ├── web/
 │   ├── css/
@@ -72,8 +73,10 @@ Online-Learning-Management-System/
 │   ├── login.html
 │   └── register.html
 │
-├── lib/
-├── database.sql
+├── pom.xml            # Maven build — see Installation below
+├── .env.example       # Copy to .env locally; never commit real secrets
+├── database.sql       # 11 tables, creates the `lms` database itself
+├── seed.sql           # Demo admin + instructor (hashed passwords)
 └── README.md
 ```
 
@@ -83,53 +86,86 @@ The project uses MySQL as its relational database.
 
 **Database Name:** `lms`
 
-The database contains the following 10 tables:
+The database contains the following 11 tables:
 
 1. `users`
 2. `courses`
-3. `enrollments`
-4. `assignments`
-5. `submissions`
-6. `materials`
-7. `quizzes`
-8. `quiz_questions`
-9. `quiz_attempts`
-10. `system_settings`
+3. `course_feedback`
+4. `enrollments`
+5. `assignments`
+6. `submissions`
+7. `materials`
+8. `quizzes`
+9. `quiz_questions`
+10. `quiz_attempts`
+11. `system_settings`
 
 ### Steps to Configure the Database
 
-1. Open MySQL Workbench.
-2. Create a database named `lms`.
-3. Open the provided `database.sql` file.
-4. Execute the SQL script to create the required tables.
-5. Configure your MySQL connection details in the project's database connection configuration.
+```bash
+# database.sql creates the `lms` database itself and is safe to re-run
+# (it uses CREATE TABLE IF NOT EXISTS, it does not drop your data).
+mysql -u root -p < database.sql
 
-**Note:** The provided SQL file contains the database structure only. It does not include existing application records.
+# Optional demo data: one admin + one instructor + one demo course.
+# Change the demo passwords right after first login.
+mysql -u root -p lms < seed.sql
+```
+
+Demo logins from `seed.sql`:
+- Admin: `admin@learnhub.local` / `***REMOVED***`
+- Instructor: `instructor@learnhub.local` / `***REMOVED***`
+
+**Note:** `database.sql` contains the structure only. `seed.sql` contains the demo accounts (passwords stored as PBKDF2 hashes, never plaintext).
 
 ## Installation and Execution
 
 ### Prerequisites
 
-- Java Development Kit (JDK)
-- MySQL Server
-- MySQL Connector/J
+- Java Development Kit (JDK) 17+
+- Maven 3.8+
+- MySQL Server 8.0
 - Apache Tomcat 10.1
 - Visual Studio Code or another Java IDE
 
 ### Steps
 
-1. Clone or download this repository.
-2. Open the project folder in Visual Studio Code.
-3. Configure the MySQL database using the provided `database.sql` file.
-4. Update the database connection credentials.
-5. Ensure the MySQL Connector/J library is available to the application.
-6. Compile the Java source files and deploy the application to Apache Tomcat.
-7. Start the Tomcat server.
-8. Open the application in your browser:
+1. Clone this repository.
+2. Set up the database (see Database Setup above).
+3. Create a least-privilege database user and set the credentials
+   as environment variables — **never put a password in the code**:
+
+```bash
+# In MySQL:
+#   CREATE USER 'lms_app'@'localhost' IDENTIFIED BY 'a-strong-password';
+#   GRANT SELECT, INSERT, UPDATE, DELETE ON lms.* TO 'lms_app'@'localhost';
+
+# Before starting Tomcat (or in $CATALINA_BASE/bin/setenv.sh):
+export DB_URL="jdbc:mysql://localhost:3306/lms"
+export DB_USER="lms_app"
+export DB_PASSWORD="a-strong-password"
+
+# Optional: where uploaded files are stored (defaults to $HOME/lms-uploads).
+# Files are stored OUTSIDE the webapp on purpose — never put them
+# under web/uploads, or anyone could download them without logging in.
+export LMS_UPLOAD_DIR="$HOME/lms-uploads"
+```
+
+4. Build and deploy:
+
+```bash
+mvn clean package
+cp target/lms.war $CATALINA_HOME/webapps/lms.war
+$CATALINA_HOME/bin/startup.sh
+```
+
+5. Open the application in your browser:
 
 ```text
 http://localhost:8080/lms/
 ```
+
+Log in with a demo account from `seed.sql`, or register a new student account.
 
 ## Application Roles
 
@@ -142,10 +178,12 @@ http://localhost:8080/lms/
 ## Security and Access Control
 
 - Role-based access to application features.
-- Password hashing for secure password storage.
+- Password hashing (PBKDF2, 210,000 iterations) for secure password storage.
+- Database credentials from environment variables only — never hardcoded.
+- Uploads restricted to safe file types, stored outside the webapp with UUID names.
 - Account activation and deactivation.
 - Server-side authentication and session management.
-- Database operations using JDBC.
+- Database operations using JDBC with PreparedStatement (no SQL injection).
 
 ## Future Enhancements
 

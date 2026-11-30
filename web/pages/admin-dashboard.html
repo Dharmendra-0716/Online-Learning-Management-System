@@ -263,7 +263,7 @@ function renderUsers() {
                     <div class="admin-actions">
 
                         <button class="admin-btn secondary"
-                            onclick='editUser(${JSON.stringify(u)})'>
+                            onclick="editUserById(${u.userId})">
                             Edit
                         </button>
 
@@ -280,7 +280,7 @@ function renderUsers() {
     }).join('');
 }
 
-function editUser(u){openUserModal(u)}
+function editUserById(id){openUserModal(users.find(u => u.userId === id) || null)}
 async function deleteUser(id){
     if(!confirm('Delete this user account? This can fail if the user is referenced by active courses/enrollments.')) return;
     try{
@@ -339,13 +339,13 @@ function renderCourses(){
                     <p>${esc(c.description || 'No description available.')}</p>
                 </div>
                 <div class="admin-actions">
-                    <button class="admin-btn secondary" onclick='editCourse(${JSON.stringify(c)})'>Edit</button>
+                    <button class="admin-btn secondary" onclick="editCourseById(${c.courseId})">Edit</button>
                     <button class="admin-btn danger" onclick="deleteCourse(${c.courseId})">Delete</button>
                 </div>
             </div>
         </div>`).join('');
 }
-function editCourse(c){openCourseModal(c)}
+function editCourseById(id){openCourseModal(courses.find(c => c.courseId === id) || null)}
 async function deleteCourse(id){
     if(!confirm('Delete this course? Courses with active enrollments may be protected.')) return;
     try{

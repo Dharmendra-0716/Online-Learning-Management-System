@@ -16,6 +16,8 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 
+import util.FileStorage;
+
 @WebServlet("/download-submission")
 public class SubmissionDownloadServlet extends HttpServlet {
 
@@ -97,30 +99,15 @@ public class SubmissionDownloadServlet extends HttpServlet {
             return;
         }
 
-        // 5. Validate the stored file path
-        String uploadRoot = getServletContext().getRealPath("/");
-
-        if (uploadRoot == null
-                || submission.filePath == null
-                || submission.filePath.isBlank()) {
-            response.sendError(
-                    HttpServletResponse.SC_NOT_FOUND,
-                    "Submitted file not found.");
-            return;
+        // 5. Validate the stored file path — files live outside
+        // the webapp now, resolved only inside the upload dir.
+        File file;
+        try {
+            file = FileStorage.resolve(submission.filePath);
+        } catch (Exception e) {
+            file = null;
         }
-
-        File rootDirectory =
-                new File(uploadRoot).getCanonicalFile();
-
-        File file = new File(
-                rootDirectory, submission.filePath).getCanonicalFile();
-
-        String rootPath = rootDirectory.getPath()
-                + File.separator;
-
-        if (!file.toPath().startsWith(rootDirectory.toPath())
-                || file.equals(rootDirectory)
-                || !file.isFile()) {
+        if (file == null || !file.isFile()) {
             response.sendError(
                     HttpServletResponse.SC_NOT_FOUND,
                     "Submitted file not found.");
@@ -136,12 +123,8 @@ public class SubmissionDownloadServlet extends HttpServlet {
                         ? contentType
                         : "application/octet-stream");
 
-        String safeFileName = submission.fileName == null
-                ? "submission"
-                : submission.fileName
-                        .replace("\"", "")
-                        .replace("\r", "")
-                        .replace("\n", "");
+        String safeFileName =
+                FileStorage.safeDownloadName(submission.fileName);
 
         response.setHeader(
                 "Content-Disposition",

@@ -7,7 +7,10 @@
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
- SET NAMES utf8 ;
+ SET NAMES utf8mb4 ;
+
+CREATE DATABASE IF NOT EXISTS `lms`;
+USE `lms`;
 /*!40103 SET @OLD_TIME_ZONE=@@TIME_ZONE */;
 /*!40103 SET TIME_ZONE='+00:00' */;
 /*!40014 SET @OLD_UNIQUE_CHECKS=@@UNIQUE_CHECKS, UNIQUE_CHECKS=0 */;
@@ -19,10 +22,7 @@
 -- Table structure for table `assignments`
 --
 
-DROP TABLE IF EXISTS `assignments`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
- SET character_set_client = utf8mb4 ;
-CREATE TABLE `assignments` (
+CREATE TABLE IF NOT EXISTS `assignments` (
   `assignment_id` int NOT NULL AUTO_INCREMENT,
   `course_id` int NOT NULL,
   `instructor_id` int NOT NULL,
@@ -45,10 +45,7 @@ CREATE TABLE `assignments` (
 -- Table structure for table `courses`
 --
 
-DROP TABLE IF EXISTS `courses`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
- SET character_set_client = utf8mb4 ;
-CREATE TABLE `courses` (
+CREATE TABLE IF NOT EXISTS `courses` (
   `course_id` int NOT NULL AUTO_INCREMENT,
   `title` varchar(150) NOT NULL,
   `description` text,
@@ -60,14 +57,31 @@ CREATE TABLE `courses` (
 ) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
+
+--
+-- Table structure for table `course_feedback`
+--
+
+CREATE TABLE IF NOT EXISTS `course_feedback` (
+  `feedback_id` int NOT NULL AUTO_INCREMENT,
+  `student_id` int NOT NULL,
+  `course_id` int NOT NULL,
+  `rating` int NOT NULL,
+  `feedback` text NOT NULL,
+  `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`feedback_id`),
+  UNIQUE KEY `student_course` (`student_id`,`course_id`),
+  KEY `course_id` (`course_id`),
+  CONSTRAINT `course_feedback_ibfk_1` FOREIGN KEY (`student_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE,
+  CONSTRAINT `course_feedback_ibfk_2` FOREIGN KEY (`course_id`) REFERENCES `courses` (`course_id`) ON DELETE CASCADE,
+  CONSTRAINT `course_feedback_rating_chk` CHECK (`rating` BETWEEN 1 AND 5)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
 --
 -- Table structure for table `enrollments`
 --
 
-DROP TABLE IF EXISTS `enrollments`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
- SET character_set_client = utf8mb4 ;
-CREATE TABLE `enrollments` (
+CREATE TABLE IF NOT EXISTS `enrollments` (
   `enrollment_id` int NOT NULL AUTO_INCREMENT,
   `student_id` int NOT NULL,
   `course_id` int NOT NULL,
@@ -84,10 +98,7 @@ CREATE TABLE `enrollments` (
 -- Table structure for table `materials`
 --
 
-DROP TABLE IF EXISTS `materials`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
- SET character_set_client = utf8mb4 ;
-CREATE TABLE `materials` (
+CREATE TABLE IF NOT EXISTS `materials` (
   `material_id` int NOT NULL AUTO_INCREMENT,
   `course_id` int NOT NULL,
   `instructor_id` int NOT NULL,
@@ -109,10 +120,7 @@ CREATE TABLE `materials` (
 -- Table structure for table `quiz_attempts`
 --
 
-DROP TABLE IF EXISTS `quiz_attempts`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
- SET character_set_client = utf8mb4 ;
-CREATE TABLE `quiz_attempts` (
+CREATE TABLE IF NOT EXISTS `quiz_attempts` (
   `attempt_id` int NOT NULL AUTO_INCREMENT,
   `quiz_id` int NOT NULL,
   `student_id` int NOT NULL,
@@ -131,10 +139,7 @@ CREATE TABLE `quiz_attempts` (
 -- Table structure for table `quiz_questions`
 --
 
-DROP TABLE IF EXISTS `quiz_questions`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
- SET character_set_client = utf8mb4 ;
-CREATE TABLE `quiz_questions` (
+CREATE TABLE IF NOT EXISTS `quiz_questions` (
   `question_id` int NOT NULL AUTO_INCREMENT,
   `quiz_id` int NOT NULL,
   `question_text` text NOT NULL,
@@ -153,10 +158,7 @@ CREATE TABLE `quiz_questions` (
 -- Table structure for table `quizzes`
 --
 
-DROP TABLE IF EXISTS `quizzes`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
- SET character_set_client = utf8mb4 ;
-CREATE TABLE `quizzes` (
+CREATE TABLE IF NOT EXISTS `quizzes` (
   `quiz_id` int NOT NULL AUTO_INCREMENT,
   `course_id` int NOT NULL,
   `instructor_id` int NOT NULL,
@@ -175,10 +177,7 @@ CREATE TABLE `quizzes` (
 -- Table structure for table `submissions`
 --
 
-DROP TABLE IF EXISTS `submissions`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
- SET character_set_client = utf8mb4 ;
-CREATE TABLE `submissions` (
+CREATE TABLE IF NOT EXISTS `submissions` (
   `submission_id` int NOT NULL AUTO_INCREMENT,
   `assignment_id` int NOT NULL,
   `student_id` int NOT NULL,
@@ -199,12 +198,9 @@ CREATE TABLE `submissions` (
 -- Table structure for table `system_settings`
 --
 
-DROP TABLE IF EXISTS `system_settings`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
- SET character_set_client = utf8mb4 ;
-CREATE TABLE `system_settings` (
+CREATE TABLE IF NOT EXISTS `system_settings` (
   `setting_key` varchar(100) NOT NULL,
-  `setting_value` varchar(20) NOT NULL DEFAULT 'true',
+  `setting_value` varchar(255) NOT NULL DEFAULT 'true',
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`setting_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
@@ -214,15 +210,12 @@ CREATE TABLE `system_settings` (
 -- Table structure for table `users`
 --
 
-DROP TABLE IF EXISTS `users`;
-/*!40101 SET @saved_cs_client     = @@character_set_client */;
- SET character_set_client = utf8mb4 ;
-CREATE TABLE `users` (
+CREATE TABLE IF NOT EXISTS `users` (
   `user_id` int NOT NULL AUTO_INCREMENT,
   `name` varchar(100) NOT NULL,
-  `email` varchar(100) NOT NULL,
+  `email` varchar(254) NOT NULL,
   `password_hash` varchar(255) NOT NULL,
-  `role` varchar(20) NOT NULL,
+  `role` enum('ADMIN','INSTRUCTOR','STUDENT') NOT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `status` enum('ACTIVE','INACTIVE') NOT NULL DEFAULT 'ACTIVE',
   PRIMARY KEY (`user_id`),

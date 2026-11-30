@@ -54,6 +54,12 @@ public final class PasswordHasher {
             }
 
             int iterations = Integer.parseInt(parts[0]);
+            // Fix 6: a tampered hash row with a huge iteration
+            // count would hang the login thread. Reject anything
+            // outside a sane range (the app itself uses 210,000).
+            if (iterations < 1_000 || iterations > 1_000_000) {
+                return false;
+            }
 
             byte[] salt =
                     Base64.getDecoder().decode(parts[1]);

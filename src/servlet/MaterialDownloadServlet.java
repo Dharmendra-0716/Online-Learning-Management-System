@@ -11,6 +11,7 @@ import java.sql.ResultSet;
 import jakarta.servlet.http.HttpSession;
 
 import util.DBConnection;
+import util.FileStorage;
 
 import dao.MaterialDAO;
 import dao.MaterialDAO.Material;
@@ -187,15 +188,14 @@ if (!allowed) {
     return;
 }
 
-        String realPath =
-                getServletContext().getRealPath(
-                        "/" + material.getFilePath()
-                );
+        File file;
+        try {
+            file = FileStorage.resolve(material.getFilePath());
+        } catch (Exception e) {
+            file = null;
+        }
 
-        File file =
-                new File(realPath);
-
-        if (!file.exists()) {
+        if (file == null || !file.isFile()) {
 
             response.sendError(
                     HttpServletResponse.SC_NOT_FOUND,
@@ -205,8 +205,13 @@ if (!allowed) {
             return;
         }
 
+        // Derive type server-side; fall back safely.
+        String contentType =
+                getServletContext().getMimeType(file.getName());
         response.setContentType(
-                material.getMaterialType()
+                contentType != null
+                        ? contentType
+                        : "application/octet-stream"
         );
 
         response.setContentLengthLong(
@@ -216,7 +221,7 @@ if (!allowed) {
         response.setHeader(
                 "Content-Disposition",
                 "attachment; filename=\"" +
-                material.getFileName() +
+                FileStorage.safeDownloadName(material.getFileName()) +
                 "\""
         );
 

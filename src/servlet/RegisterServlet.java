@@ -6,6 +6,7 @@ import java.util.regex.Pattern;
 
 import dao.UserDAO;
 import dao.UserDAO.RegistrationResult;
+import util.Settings;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -47,6 +48,16 @@ public class RegisterServlet extends HttpServlet {
             return;
         }
 
+        // Fix 7: enforce the admin's registration toggle.
+        if (!Settings.getBoolean("registration_enabled", true)) {
+            writeJson(
+                    response,
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "Registration is currently disabled by the administrator."
+            );
+            return;
+        }
+
         RegistrationResult result =
                 userDAO.registerStudent(name, email, password);
 
@@ -61,10 +72,13 @@ public class RegisterServlet extends HttpServlet {
                 break;
 
             case EMAIL_ALREADY_EXISTS:
+                // Fix 7: do not reveal whether an email is
+                // registered. Return the same success-style
+                // response either way.
                 writeJson(
                         response,
-                        HttpServletResponse.SC_CONFLICT,
-                        "An account already exists for this email address."
+                        HttpServletResponse.SC_CREATED,
+                        "If this email is new, your account was created. If you already have an account, please log in."
                 );
                 break;
 
@@ -93,8 +107,8 @@ public class RegisterServlet extends HttpServlet {
             return "Enter a valid email address.";
         }
 
-        if (password == null || password.length() < 6) {
-            return "Password must contain at least 6 characters.";
+        if (password == null || password.length() < 8 || password.length() > 128) {
+            return "Password must be between 8 and 128 characters.";
         }
 
         if (!password.equals(confirmPassword)) {

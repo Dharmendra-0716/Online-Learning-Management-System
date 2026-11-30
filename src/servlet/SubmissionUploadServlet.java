@@ -11,13 +11,13 @@ import jakarta.servlet.http.*;
 
 import java.io.File;
 import java.io.IOException;
-import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
 import util.DBConnection;
+import util.FileStorage;
 
 @WebServlet("/submit-assignment")
 @MultipartConfig(
@@ -256,10 +256,7 @@ public class SubmissionUploadServlet extends HttpServlet {
         // ================= FILE NAME =================
 
         String originalFileName =
-                Paths.get(
-                        filePart.getSubmittedFileName())
-                        .getFileName()
-                        .toString();
+                FileStorage.originalName(filePart);
 
         if (originalFileName.isBlank()) {
 
@@ -272,35 +269,20 @@ public class SubmissionUploadServlet extends HttpServlet {
             return;
         }
 
-        // ================= SERVER FILE NAME =================
-
-        String storedFileName =
-                System.currentTimeMillis()
-                        + "_"
-                        + originalFileName.replaceAll(
-                                "[^a-zA-Z0-9._-]",
-                                "_");
-
-        // ================= UPLOAD DIRECTORY =================
-
-        String uploadDirectory =
-                getServletContext()
-                        .getRealPath("/uploads");
-
-        File uploadDir =
-                new File(uploadDirectory);
-
-        if (!uploadDir.exists() &&
-                !uploadDir.mkdirs()) {
-
+        if (!FileStorage.isAllowed(originalFileName)) {
             response.setStatus(
-                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-
+                    HttpServletResponse.SC_BAD_REQUEST);
             response.getWriter().write(
-                    "{\"message\":\"Unable to create upload directory.\"}");
-
+                    "{\"message\":\"File type not allowed. Allowed: pdf, doc, docx, ppt, pptx, txt, png, jpg, jpeg.\"}");
             return;
         }
+
+        // ================= SERVER FILE NAME =================
+        // UUID name, stored OUTSIDE the webapp (see FileStorage).
+        String storedFileName =
+                FileStorage.storedName(originalFileName);
+
+        File uploadDir = FileStorage.uploadDir();
 
         // ================= SAVE FILE =================
 
@@ -312,8 +294,7 @@ public class SubmissionUploadServlet extends HttpServlet {
         filePart.write(
                 destination.getAbsolutePath());
 
-        String filePath =
-                "uploads/" + storedFileName;
+        String filePath = storedFileName;
 
         // ================= CREATE / UPDATE =================
 
@@ -358,19 +339,14 @@ public class SubmissionUploadServlet extends HttpServlet {
         if (existingSubmission != null &&
                 existingSubmission.getFilePath() != null) {
 
-            String oldPath =
-                    getServletContext().getRealPath(
-                            "/" +
-                            existingSubmission.getFilePath());
-
-            if (oldPath != null) {
-
-                File oldFile =
-                        new File(oldPath);
-
-                if (oldFile.exists()) {
+            try {
+                File oldFile = FileStorage.resolve(
+                        existingSubmission.getFilePath());
+                if (oldFile != null && oldFile.isFile()) {
                     oldFile.delete();
                 }
+            } catch (Exception ignored) {
+                // Old file could not be resolved; DB row is already updated.
             }
         }
 

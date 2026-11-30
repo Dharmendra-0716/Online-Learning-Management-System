@@ -65,6 +65,36 @@ public class QuizSubmitServlet extends HttpServlet {
 
             QuizDAO dao = new QuizDAO();
 
+            // Fix 5: quiz must exist, and the student must be
+            // enrolled in its course. Previously any logged-in
+            // student could submit (and burn their one attempt)
+            // for a course they never enrolled in, and a
+            // non-existent quizId failed with a 500, not a 404.
+            if (quizId <= 0) {
+                response.setStatus(
+                        HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().write(
+                        "{\"message\":\"Invalid quiz ID.\"}");
+                return;
+            }
+
+            QuizDAO.Quiz quiz = dao.getQuizById(quizId);
+            if (quiz == null) {
+                response.setStatus(
+                        HttpServletResponse.SC_NOT_FOUND);
+                response.getWriter().write(
+                        "{\"message\":\"Quiz not found.\"}");
+                return;
+            }
+
+            if (!dao.isStudentEnrolled(studentId, quiz.courseId)) {
+                response.setStatus(
+                        HttpServletResponse.SC_FORBIDDEN);
+                response.getWriter().write(
+                        "{\"message\":\"You are not enrolled in this course.\"}");
+                return;
+            }
+
             // Prevent duplicate attempt
             if (dao.hasStudentAttempted(quizId, studentId)) {
 
@@ -79,10 +109,19 @@ public class QuizSubmitServlet extends HttpServlet {
                 return;
             }
 
-            Map<Integer, String> answers = new HashMap<>();
-
+            // An empty submission must not burn the one attempt.
             String[] questionIds =
                     request.getParameterValues("questionId");
+            if (questionIds == null || questionIds.length == 0) {
+                response.setStatus(
+                        HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().write(
+                        "{\"message\":\"No answers submitted.\"}");
+                return;
+            }
+
+            Map<Integer, String> answers = new HashMap<>();
+
 
             if (questionIds != null) {
 
@@ -97,11 +136,11 @@ public class QuizSubmitServlet extends HttpServlet {
                             );
 
                     if (answer != null) {
-
-                        answers.put(
-                                questionId,
-                                answer
-                        );
+                        // Normalise: " a " and "A" are the same answer.
+                        String clean = answer.trim().toUpperCase();
+                        if (!clean.isEmpty()) {
+                            answers.put(questionId, clean);
+                        }
                     }
                 }
             }

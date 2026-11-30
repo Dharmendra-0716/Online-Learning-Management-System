@@ -17,6 +17,10 @@ Thumbs.db
 
 # Local configuration
 .env
+.env.local
+
+# Dependencies - never commit jars, use Maven instead
+*.jar
 
 # Logs
 *.log

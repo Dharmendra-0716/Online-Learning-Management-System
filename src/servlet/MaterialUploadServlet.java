@@ -16,6 +16,8 @@ import java.io.File;
 import java.io.IOException;
 import java.io.PrintWriter;
 
+import util.FileStorage;
+
 @WebServlet("/upload-material")
 @MultipartConfig(
         fileSizeThreshold = 1024 * 1024,
@@ -197,20 +199,8 @@ public class MaterialUploadServlet extends HttpServlet {
              * Create uploads directory.
              */
 
-            String uploadDirectory =
-                    getServletContext()
-                            .getRealPath("/uploads");
-
-
-            File uploadFolder =
-                    new File(uploadDirectory);
-
-
-            if (!uploadFolder.exists()) {
-
-                uploadFolder.mkdirs();
-
-            }
+            // Uploads live outside the webapp (see FileStorage).
+            File uploadFolder = FileStorage.uploadDir();
 
 
             /*
@@ -218,7 +208,7 @@ public class MaterialUploadServlet extends HttpServlet {
              */
 
             String originalFileName =
-                    filePart.getSubmittedFileName();
+                    FileStorage.originalName(filePart);
 
 
             if (originalFileName == null ||
@@ -242,21 +232,18 @@ public class MaterialUploadServlet extends HttpServlet {
              * Remove unsafe characters from filename.
              */
 
-            String safeFileName =
-                    originalFileName
-                            .replaceAll(
-                                    "[^a-zA-Z0-9._-]",
-                                    "_");
-
+            if (!FileStorage.isAllowed(originalFileName)) {
+                response.setStatus(
+                        HttpServletResponse.SC_BAD_REQUEST);
+                out.print("{\"success\": false, \"message\": \"File type not allowed. Allowed: pdf, doc, docx, ppt, pptx, txt, png, jpg, jpeg.\"}");
+                return;
+            }
 
             /*
-             * Generate unique stored filename.
+             * Generate unique stored filename (UUID, outside webapp).
              */
-
             String storedFileName =
-                    System.currentTimeMillis()
-                    + "_"
-                    + safeFileName;
+                    FileStorage.storedName(originalFileName);
 
 
             File destination =
@@ -273,13 +260,14 @@ public class MaterialUploadServlet extends HttpServlet {
                     destination.getAbsolutePath());
 
 
-            String filePath =
-                    "uploads/"
-                    + storedFileName;
+            String filePath = storedFileName;
 
-
+            // Derive type server-side; never trust the client-supplied type.
             String materialType =
-                    filePart.getContentType();
+                    getServletContext().getMimeType(storedFileName);
+            if (materialType == null) {
+                materialType = "application/octet-stream";
+            }
 
 
             /*
@@ -290,7 +278,7 @@ public class MaterialUploadServlet extends HttpServlet {
                     new MaterialDAO();
 
 
-            materialDAO.addMaterial(
+            boolean saved = materialDAO.addMaterial(
                     courseId,
                     instructorId,
                     title.trim(),
@@ -302,6 +290,13 @@ public class MaterialUploadServlet extends HttpServlet {
                     materialType
             );
 
+            if (!saved) {
+                destination.delete();
+                response.setStatus(
+                        HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                out.print("{\"success\": false, \"message\": \"Could not save material.\"}");
+                return;
+            }
 
             out.print("""
                     {
