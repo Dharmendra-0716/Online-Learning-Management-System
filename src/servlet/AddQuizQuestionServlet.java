@@ -142,14 +142,32 @@ public class AddQuizQuestionServlet extends HttpServlet {
             optionC == null ||
             optionC.trim().isEmpty() ||
             optionD == null ||
-            optionD.trim().isEmpty()) {
+            optionD.trim().isEmpty() ||
+            optionA.trim().length() > 500 ||
+            optionB.trim().length() > 500 ||
+            optionC.trim().length() > 500 ||
+            optionD.trim().length() > 500) {
 
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
 
             response.getWriter().write(
-                    "{\"message\":\"Question and all four options are required.\"}"
+                    "{\"message\":\"Question and all four options are required, each 500 characters or fewer.\"}"
             );
 
+            return;
+        }
+
+        // Options must be distinct — otherwise the question is broken.
+        java.util.Set<String> distinctOptions = new java.util.HashSet<>();
+        distinctOptions.add(optionA.trim());
+        distinctOptions.add(optionB.trim());
+        distinctOptions.add(optionC.trim());
+        distinctOptions.add(optionD.trim());
+        if (distinctOptions.size() < 4) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().write(
+                    "{\"message\":\"All four options must be different.\"}"
+            );
             return;
         }
 

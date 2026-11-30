@@ -7,6 +7,7 @@ import java.io.File;
 
 import dao.AssignmentDAO;
 import dao.AssignmentDAO.Assignment;
+import util.FileStorage;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -147,12 +148,14 @@ public class AssignmentDownloadServlet extends HttpServlet {
             return;
         }
 
-        String realPath =
-                getServletContext().getRealPath(
-                        "/" + assignment.filePath
-                );
+        File file;
+        try {
+            file = FileStorage.resolve(assignment.filePath);
+        } catch (Exception e) {
+            file = null;
+        }
 
-        if (realPath == null) {
+        if (file == null || !file.isFile()) {
 
             response.sendError(
                     HttpServletResponse.SC_NOT_FOUND,
@@ -162,22 +165,12 @@ public class AssignmentDownloadServlet extends HttpServlet {
             return;
         }
 
-        File file = new File(realPath);
-
-        if (!file.exists() || !file.isFile()) {
-
-            response.sendError(
-                    HttpServletResponse.SC_NOT_FOUND,
-                    "Assignment file not found."
-            );
-
-            return;
-        }
-
+        String contentType =
+                getServletContext().getMimeType(file.getName());
         response.setContentType(
-                getServletContext().getMimeType(
-                        file.getName()
-                )
+                contentType != null
+                        ? contentType
+                        : "application/octet-stream"
         );
 
         response.setContentLengthLong(file.length());
@@ -185,7 +178,7 @@ public class AssignmentDownloadServlet extends HttpServlet {
         response.setHeader(
                 "Content-Disposition",
                 "attachment; filename=\"" +
-                        assignment.fileName +
+                        FileStorage.safeDownloadName(assignment.fileName) +
                         "\""
         );
 

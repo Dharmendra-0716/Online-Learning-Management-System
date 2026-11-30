@@ -153,7 +153,6 @@ if (!allowed) {
                     .append("\"dueDate\":\"").append(escapeJson(String.valueOf(a.dueDate))).append("\",")
 .append("\"maxMarks\":").append(a.maxMarks).append(',')
 .append("\"fileName\":\"").append(escapeJson(a.fileName)).append("\",")
-.append("\"filePath\":\"").append(escapeJson(a.filePath)).append("\",")
 .append("\"createdAt\":\"").append(escapeJson(String.valueOf(a.createdAt))).append("\"")
                     .append('}');
         }

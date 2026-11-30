@@ -1265,7 +1265,7 @@ function renderCourses() {
             </a>
 
             <button class="dashboard-btn"
-                onclick="openFeedback(${Number(courseId(c))}, '${esc(courseTitle(c))}')">
+                onclick="openFeedbackById(${Number(courseId(c))})">
                 Give Feedback
             </button>
         </div>`).join('') + '</div>';
@@ -1985,6 +1985,11 @@ sessionStorage.setItem('userName', name);
 
 let selectedFeedbackCourseId = null;
 
+
+function openFeedbackById(courseId) {
+    const course = courses.find(c => Number(courseId(c)) === Number(courseId));
+    openFeedback(courseId, course ? courseTitle(course) : '');
+}
 
 function openFeedback(courseId, courseName) {
 

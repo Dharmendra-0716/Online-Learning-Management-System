@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import dao.AssignmentDAO;
 import dao.CourseDAO;
 import dao.CourseDAO.Course;
+import util.FileStorage;
 import jakarta.servlet.annotation.MultipartConfig;
 import jakarta.servlet.http.Part;
 
@@ -179,19 +180,11 @@ public class CreateAssignmentServlet extends HttpServlet {
                 return;
             }
 
-            // Save assignment file
-String uploadDirectory =
-        getServletContext().getRealPath("/uploads");
-
-java.io.File uploadFolder =
-        new java.io.File(uploadDirectory);
-
-if (!uploadFolder.exists()) {
-    uploadFolder.mkdirs();
-}
+            // Save assignment file outside the webapp (see FileStorage).
+java.io.File uploadFolder = FileStorage.uploadDir();
 
 String originalFileName =
-        assignmentFilePart.getSubmittedFileName();
+        FileStorage.originalName(assignmentFilePart);
 
 if (originalFileName == null ||
         originalFileName.isBlank()) {
@@ -205,16 +198,17 @@ if (originalFileName == null ||
     return;
 }
 
-String safeFileName =
-        originalFileName.replaceAll(
-                "[^a-zA-Z0-9._-]",
-                "_"
-        );
+if (!FileStorage.isAllowed(originalFileName)) {
+    sendJson(
+            response,
+            HttpServletResponse.SC_BAD_REQUEST,
+            "File type not allowed. Allowed: pdf, doc, docx, ppt, pptx, txt, png, jpg, jpeg."
+    );
+    return;
+}
 
 String storedFileName =
-        System.currentTimeMillis()
-        + "_"
-        + safeFileName;
+        FileStorage.storedName(originalFileName);
 
 java.io.File destination =
         new java.io.File(
@@ -226,8 +220,7 @@ assignmentFilePart.write(
         destination.getAbsolutePath()
 );
 
-String assignmentFilePath =
-        "uploads/" + storedFileName;
+String assignmentFilePath = storedFileName;
 
             // Convert HTML datetime-local
             // Example:
@@ -255,6 +248,7 @@ boolean created =
         );
 
             if (!created) {
+                destination.delete();
 
                 sendJson(
                         response,

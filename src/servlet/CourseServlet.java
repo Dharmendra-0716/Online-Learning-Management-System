@@ -5,6 +5,7 @@ import java.util.List;
 
 import dao.CourseDAO;
 import dao.CourseDAO.Course;
+import util.Settings;
 
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -31,6 +32,19 @@ public class CourseServlet extends HttpServlet {
 
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
+
+        // Fix 5: doGet previously had no login check at all —
+        // anyone, even logged out, could GET /courses.
+        HttpSession session = request.getSession(false);
+        if (session == null
+                || session.getAttribute("userId") == null) {
+            sendJson(
+                    response,
+                    HttpServletResponse.SC_UNAUTHORIZED,
+                    "{\"message\":\"Please login first.\"}"
+            );
+            return;
+        }
 
         String courseIdParameter =
                 request.getParameter("courseId");
@@ -163,6 +177,17 @@ public class CourseServlet extends HttpServlet {
             return;
         }
 
+        // Fix 7: enforce the admin's course-creation toggle.
+        if (!Settings.getBoolean("course_creation_enabled", true)) {
+            sendJson(
+                    response,
+                    HttpServletResponse.SC_FORBIDDEN,
+                    "{\"message\":\"Course creation is currently disabled by the administrator.\"}"
+            );
+            return;
+        }
+
+        // Validate title length against the DB (varchar 150).
         // Get form data
         String title =
                 request.getParameter("title");
@@ -175,12 +200,13 @@ public class CourseServlet extends HttpServlet {
 
         // Validation
         if (title == null
-                || title.isBlank()) {
+                || title.isBlank()
+                || title.trim().length() > 150) {
 
             sendJson(
                     response,
                     HttpServletResponse.SC_BAD_REQUEST,
-                    "{\"message\":\"Course title is required.\"}"
+                    "{\"message\":\"Course title is required and must be 150 characters or fewer.\"}"
             );
 
             return;

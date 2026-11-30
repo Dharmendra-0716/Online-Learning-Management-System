@@ -45,12 +45,13 @@ public class AdminUserServlet extends HttpServlet {
             }
 
             if (id == -1) {
-                if (password == null || password.length() < 6) {
-                    send(response, HttpServletResponse.SC_BAD_REQUEST, "Password must contain at least 6 characters.");
+                if (password == null || password.length() < 8 || password.length() > 128) {
+                    send(response, HttpServletResponse.SC_BAD_REQUEST, "Password must be between 8 and 128 characters.");
                     return;
                 }
 
-                String hash = hashPassword(password);
+                // Fix 7: use the shared hasher, don't re-implement PBKDF2 here.
+                String hash = util.PasswordHasher.hash(password);
                 int createdId = adminDAO.createUser(name, email, role, hash);
                 send(response, HttpServletResponse.SC_OK, "User created with ID " + createdId);
             } else {
@@ -118,29 +119,6 @@ public class AdminUserServlet extends HttpServlet {
 
     private String trim(String value) {
         return value == null ? "" : value.trim();
-    }
-
-    private String hashPassword(String password) throws Exception {
-        final int iterations = 210_000;
-        byte[] salt = new byte[16];
-        new java.security.SecureRandom().nextBytes(salt);
-
-        javax.crypto.spec.PBEKeySpec spec =
-                new javax.crypto.spec.PBEKeySpec(
-                        password.toCharArray(),
-                        salt,
-                        iterations,
-                        256
-                );
-
-        byte[] hash = javax.crypto.SecretKeyFactory
-                .getInstance("PBKDF2WithHmacSHA256")
-                .generateSecret(spec)
-                .getEncoded();
-
-        return iterations + ":" +
-                java.util.Base64.getEncoder().encodeToString(salt) + ":" +
-                java.util.Base64.getEncoder().encodeToString(hash);
     }
 
     private void send(HttpServletResponse response, int status, String message) throws IOException {

@@ -48,7 +48,7 @@ public class AdminSettingsServlet extends HttpServlet {
         } catch (Exception e) {
             e.printStackTrace();
             send(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Unable to update setting. Run admin_setup.sql first.");
+                    "Unable to update setting. Run seed.sql first.");
         }
     }
 

@@ -12,12 +12,51 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
 
     private final UserDAO userDAO = new UserDAO();
+
+    // Fix 6: brute-force protection. 5 failed logins per
+    // email+IP, then locked for 15 minutes. In-memory only —
+    // a restart clears it, which is fine for a small app.
+    private static final int MAX_FAILURES = 5;
+    private static final long LOCKOUT_MS = 15 * 60 * 1000L;
+    private static final Map<String, int[]> FAILED =
+            new ConcurrentHashMap<>();
+    private static final Map<String, Long> LOCKED_UNTIL =
+            new ConcurrentHashMap<>();
+
+    private static String attemptKey(String email, String ip) {
+        return email + "|" + (ip == null ? "" : ip);
+    }
+
+    private static boolean isLocked(String key) {
+        Long until = LOCKED_UNTIL.get(key);
+        if (until == null) {
+            return false;
+        }
+        if (System.currentTimeMillis() > until) {
+            LOCKED_UNTIL.remove(key);
+            FAILED.remove(key);
+            return false;
+        }
+        return true;
+    }
+
+    private static void recordFailure(String key) {
+        int[] count = FAILED.computeIfAbsent(key, k -> new int[]{0});
+        count[0]++;
+        if (count[0] >= MAX_FAILURES) {
+            LOCKED_UNTIL.put(key,
+                    System.currentTimeMillis() + LOCKOUT_MS);
+        }
+    }
 
     @Override
     protected void doPost(
@@ -45,33 +84,47 @@ public class LoginServlet extends HttpServlet {
         }
 
         email = email.trim().toLowerCase();
+        String key = attemptKey(email, request.getRemoteAddr());
+
+        if (isLocked(key)) {
+            sendJson(
+                    response,
+                    429,
+                    "Too many failed login attempts. Try again in 15 minutes."
+            );
+            return;
+        }
 
         // Authenticate user
         LoginResult user =
                 userDAO.loginUser(email, password);
 
         if (user == null) {
-
+            recordFailure(key);
             sendJson(
                     response,
                     HttpServletResponse.SC_UNAUTHORIZED,
                     "Invalid email or password."
             );
-
             return;
         }
 
-        // Check account status
+        // Check account status. Return the SAME 401 as a wrong
+        // password, so an attacker cannot tell an inactive
+        // account (with a correct password) apart from a bad login.
         if (!"ACTIVE".equalsIgnoreCase(user.getStatus())) {
-
+            recordFailure(key);
             sendJson(
                     response,
-                    HttpServletResponse.SC_FORBIDDEN,
-                    "Your account is inactive. Please contact the administrator."
+                    HttpServletResponse.SC_UNAUTHORIZED,
+                    "Invalid email or password."
             );
-
             return;
         }
+
+        // Success — clear the failure counter.
+        FAILED.remove(key);
+        LOCKED_UNTIL.remove(key);
 
         String role = user.getRole().trim().toUpperCase();
 
@@ -102,9 +155,19 @@ public class LoginServlet extends HttpServlet {
                 return;
         }
 
-        // Create session only after successful authentication
-        HttpSession session =
-                request.getSession(true);
+        // Fix 6: session fixation. Drop any pre-login session
+        // (it may have been fixed by an attacker), create a
+        // fresh one, and rotate its ID after authentication.
+        HttpSession oldSession = request.getSession(false);
+        if (oldSession != null) {
+            oldSession.invalidate();
+        }
+        HttpSession session = request.getSession(true);
+        try {
+            request.changeSessionId();
+        } catch (Exception ignored) {
+            // changeSessionId needs a session; we just created one.
+        }
 
         session.setAttribute("userId", user.getUserId());
         session.setAttribute("userName", user.getName());

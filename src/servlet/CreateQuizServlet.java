@@ -122,12 +122,13 @@ public class CreateQuizServlet extends HttpServlet {
         // Validate Quiz Details
         // =========================
         if (title == null ||
-            title.trim().isEmpty()) {
+            title.trim().isEmpty() ||
+            title.trim().length() > 150) {
 
             response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
 
             response.getWriter().write(
-                    "{\"message\":\"Quiz title is required.\"}"
+                    "{\"message\":\"Quiz title is required and must be 150 characters or fewer.\"}"
             );
 
             return;
