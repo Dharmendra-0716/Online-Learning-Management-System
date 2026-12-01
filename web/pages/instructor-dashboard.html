@@ -494,6 +494,19 @@
 
         }
 
+        /* Instructor settings card (same look as student settings) */
+        .settings-body { padding: 28px !important; }
+        .settings-card {
+            padding: 22px !important;
+            border: 1px solid #e6eaf2 !important;
+            border-radius: 18px !important;
+            background: linear-gradient(180deg, #fbfcff, #f7f8fc) !important;
+        }
+        .settings-card p { color: #68768b; }
+        .account-details { display: grid; gap: 14px; margin-top: 10px; }
+        .account-detail { display: flex; justify-content: space-between; gap: 12px; }
+        .account-detail span { color: #64748b; }
+
     </style>
 
 </head>
@@ -590,7 +603,7 @@
 
         <div class="sidebar-bottom">
 
-            <a href="#">
+            <a href="#settingsSection">
                 <span>⚙️</span>
                 Settings
             </a>
@@ -1847,6 +1860,51 @@
 </section>
 
 
+<section class="panel" id="settingsSection">
+
+    <h2>⚙️ Settings</h2>
+
+    <p>Your account details.</p>
+
+    <div class="settings-body">
+        <div class="settings-card">
+
+            <p><strong>Current Account</strong></p>
+
+            <div class="account-details">
+
+                <div class="account-detail">
+                    <span>Full Name</span>
+                    <strong id="accountName">Loading...</strong>
+                </div>
+
+                <div class="account-detail">
+                    <span>Email Address</span>
+                    <strong id="accountEmail">Loading...</strong>
+                </div>
+
+                <div class="account-detail">
+                    <span>User Role</span>
+                    <strong id="accountRole">Loading...</strong>
+                </div>
+
+                <div class="account-detail">
+                    <span>Account Status</span>
+                    <strong id="accountStatus">Loading...</strong>
+                </div>
+
+            </div>
+
+            <p id="settingsUser" style="margin-top:15px;color:#64748b;">
+                Loading account information...
+            </p>
+
+        </div>
+    </div>
+
+</section>
+
+
     </main>
 
 </div>
@@ -1890,6 +1948,22 @@ async function loadInstructorInfo() {
         sessionStorage.setItem("userName", name);
 
         setInstructorName(name);
+
+        /* Fill the Settings section with the same profile data. */
+        const setText = (id, value) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = value || "N/A";
+        };
+
+        setText("accountName", data.name);
+        setText("accountEmail", data.email);
+        setText("accountRole", data.role);
+        setText("accountStatus", data.status);
+
+        const settingsUser = document.getElementById("settingsUser");
+        if (settingsUser) {
+            settingsUser.textContent = "Signed in as " + name + ".";
+        }
 
     } catch (e) {
 
