@@ -507,6 +507,11 @@
         .account-detail { display: flex; justify-content: space-between; gap: 12px; }
         .account-detail span { color: #64748b; }
 
+        /* One section at a time, like the student dashboard */
+        .dashboard-section { display: none !important; animation: pageIn .28s ease; }
+        .dashboard-section.active-section { display: block !important; }
+        @keyframes pageIn { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
+
     </style>
 
 </head>
@@ -553,47 +558,47 @@
 
         <nav class="side-nav">
 
-            <a href="#" class="active">
+            <a href="#overviewSection" class="active nav-link">
                 <span>▦</span>
                 Overview
             </a>
 
-            <a href="#coursesSection">
+            <a href="#coursesSection" class="nav-link">
                 <span>📚</span>
                 My Courses
             </a>
 
-            <a href="#coursesSection">
+            <a href="#coursesSection" class="nav-link">
                 <span>➕</span>
                 Create Course
             </a>
 
-            <a href="#uploadSection">
+            <a href="#uploadSection" class="nav-link">
                 <span>📤</span>
                 Upload Materials
             </a>
 
-            <a href="#assignmentsSection">
+            <a href="#assignmentsSection" class="nav-link">
                 <span>📝</span>
                 Assignments
             </a>
 
-            <a href="#quizPerformanceSection">
+            <a href="#quizPerformanceSection" class="nav-link">
     <span>🎯</span>
     Quizzes
 </a>
 
-           <a href="#studentsSection">
+           <a href="#studentsSection" class="nav-link">
     <span>👥</span>
     Students
 </a>
 
-            <a href="#quizPerformanceSection">
+            <a href="#quizPerformanceSection" class="nav-link">
     <span>📈</span>
     Performance
 </a>
 
-            <a href="#feedbackSection">
+            <a href="#feedbackSection" class="nav-link">
     <span>💬</span>
     Feedback
 </a>
@@ -603,7 +608,7 @@
 
         <div class="sidebar-bottom">
 
-            <a href="#settingsSection">
+            <a href="#settingsSection" class="nav-link">
                 <span>⚙️</span>
                 Settings
             </a>
@@ -633,7 +638,7 @@
                     INSTRUCTOR DASHBOARD
                 </p>
 
-                <h2>
+                <h2 id="pageTitle">
                     Overview
                 </h2>
 
@@ -674,6 +679,8 @@
 
 
         <!-- ================= WELCOME ================= -->
+
+        <section class="dashboard-section active-section" id="overviewSection" data-title="Overview">
 
         <section class="welcome-card">
 
@@ -794,10 +801,12 @@
 
         </section>
 
+        </section>
+
 
         <!-- ================= COURSES ================= -->
 
-        <section class="panel" id="coursesSection">
+        <section class="panel dashboard-section" id="coursesSection" data-title="My Courses">
 
             <div class="panel-heading">
 
@@ -879,8 +888,8 @@
 
         <!-- ================= MATERIAL UPLOAD ================= -->
 
-        <section class="panel upload-panel"
-                 id="uploadSection">
+        <section class="panel upload-panel dashboard-section"
+                 id="uploadSection" data-title="Upload Materials">
 
             <div class="panel-heading">
 
@@ -1029,7 +1038,7 @@
 
         <!-- ================= ASSIGNMENTS ================= -->
 
-        <section class="panel upload-panel" id="assignmentsSection">
+        <section class="panel upload-panel dashboard-section" id="assignmentsSection" data-title="Assignments">
 
             <div class="panel-heading">
 
@@ -1171,7 +1180,7 @@
 
         <!-- ================= STUDENTS ================= -->
 
-<section class="panel" id="studentsSection">
+<section class="panel dashboard-section" id="studentsSection" data-title="Students">
 
     <div class="panel-heading">
 
@@ -1198,7 +1207,7 @@
 </section>
 <!-- ================= QUIZ PERFORMANCE ================= -->
 
-<section class="panel" id="quizPerformanceSection">
+<section class="panel dashboard-section" id="quizPerformanceSection" data-title="Quiz Performance">
 
     <div class="panel-heading">
 
@@ -1845,7 +1854,7 @@
 
 <!-- STUDENT FEEDBACK SECTION -->
 
-<section class="panel" id="feedbackSection">
+<section class="panel dashboard-section" id="feedbackSection" data-title="Feedback">
 
     <h2>💬 Student Feedback</h2>
 
@@ -1860,7 +1869,7 @@
 </section>
 
 
-<section class="panel" id="settingsSection">
+<section class="panel dashboard-section" id="settingsSection" data-title="Settings">
 
     <h2>⚙️ Settings</h2>
 
@@ -2352,10 +2361,7 @@ function selectCourse(courseId) {
 
     select.value = courseId;
 
-    document.getElementById("uploadSection")
-        .scrollIntoView({
-            behavior: "smooth"
-        });
+    showSection("uploadSection");
 
     loadMaterials(courseId);
 
@@ -3483,15 +3489,10 @@ function escapeHtml(value) {
 
 function scrollToSection(id) {
 
-    const element =
-        document.getElementById(id);
+    /* Sections are shown one at a time now, so open the
+       section instead of scrolling to a hidden one. */
+    showSection(id);
 
-    if (element) {
-
-        element.scrollIntoView({
-            behavior: "smooth"
-        });
-    }
 }
 
 async function viewQuizResults(quizId) {
@@ -3861,8 +3862,56 @@ async function loadInstructorFeedback() {
 }
 
 
+
+/* ================= SECTION NAVIGATION ================= */
+/* One section at a time, like the student dashboard. */
+
+function showSection(id) {
+
+    document.querySelectorAll(".dashboard-section").forEach(section => section.classList.remove("active-section"));
+
+    const target = document.getElementById(id) || document.getElementById("overviewSection");
+
+    target.classList.add("active-section");
+
+    document.querySelectorAll(".nav-link").forEach(link => link.classList.remove("active"));
+
+    const activeLink = document.querySelector('.nav-link[href="#' + target.id + '"]');
+
+    if (activeLink) activeLink.classList.add("active");
+
+    const title = target.dataset.title || (target.id === "overviewSection" ? "Overview" : "Instructor Dashboard");
+
+    const topTitle = document.getElementById("pageTitle");
+
+    if (topTitle) topTitle.textContent = title;
+
+    const main = document.querySelector(".main-content");
+
+    if (main) main.scrollTo({ top: 0, behavior: "smooth" });
+    else window.scrollTo({ top: 0, behavior: "smooth" });
+
+}
+
+function setupNavigation() {
+
+    document.querySelectorAll('.nav-link[href^="#"]').forEach(link => {
+        link.addEventListener("click", e => {
+            e.preventDefault();
+            const id = link.getAttribute("href").substring(1);
+            showSection(id);
+            history.replaceState(null, "", "#" + id);
+        });
+    });
+
+    const initial = location.hash ? location.hash.substring(1) : "overviewSection";
+    showSection(initial);
+
+}
+
 /* ================= INITIAL LOAD ================= */
 
+setupNavigation();
 loadInstructorInfo();
 loadCourses();
 loadStudents();
