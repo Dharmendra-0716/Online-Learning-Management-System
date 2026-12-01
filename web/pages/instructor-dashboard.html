@@ -595,7 +595,7 @@
                 Settings
             </a>
 
-            <a href="../login.html" class="logout">
+            <a href="../logout" class="logout" onclick="sessionStorage.removeItem('userName')">
                 <span>↪</span>
                 Logout
             </a>
@@ -1864,22 +1864,39 @@ let currentCourses = [];
 async function loadInstructorInfo() {
 
     /*
-     * The login session already stores userName and role.
-     * The dashboard is protected by AuthFilter.
+     * Always fetch the name from the server for the user who is
+     * logged in right now (/lms/instructor-profile reads the
+     * name from the database using the server session).
      *
-     * For now we retrieve the name through the session-backed
-     * dashboard request using the page's server session.
-     *
-     * If no dynamic name endpoint exists, the fallback remains
-     * "Instructor".
+     * The old code only read sessionStorage, which survives
+     * logout — so after a student (e.g. mohit) had logged in,
+     * the next instructor login showed the student's name.
+     * sessionStorage is now only a fallback if the request fails.
      */
 
-    const storedName =
-        sessionStorage.getItem("userName");
+    try {
 
-    if (storedName) {
+        const response =
+            await fetch("/lms/instructor-profile");
 
-        setInstructorName(storedName);
+        if (!response.ok) {
+            throw new Error("Unable to load instructor profile.");
+        }
+
+        const data = await response.json();
+
+        const name = data.name || "Instructor";
+
+        sessionStorage.setItem("userName", name);
+
+        setInstructorName(name);
+
+    } catch (e) {
+
+        const storedName =
+            sessionStorage.getItem("userName");
+
+        setInstructorName(storedName || "Instructor");
 
     }
 
