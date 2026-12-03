@@ -1,5 +1,6 @@
 package servlet;
 
+import dao.DAOException;
 import dao.QuizDAO;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -236,18 +237,47 @@ public class AddQuizQuestionServlet extends HttpServlet {
         }
 
         // =========================
+        // M13: freeze questions once attempted
+        // =========================
+        try {
+            if (quizDAO.countAttempts(quizId) > 0) {
+                response.setStatus(HttpServletResponse.SC_CONFLICT);
+                response.getWriter().write(
+                        "{\"message\":\"Cannot add questions: students have already attempted this quiz.\"}"
+                );
+                return;
+            }
+        } catch (DAOException e) {
+            response.setStatus(
+                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().write(
+                    "{\"message\":\"Unable to check quiz attempts.\"}"
+            );
+            return;
+        }
+
+        // =========================
         // Add Question
         // =========================
-        boolean added =
-                quizDAO.addQuestion(
-                        quizId,
-                        questionText.trim(),
-                        optionA.trim(),
-                        optionB.trim(),
-                        optionC.trim(),
-                        optionD.trim(),
-                        correctOption
-                );
+        boolean added;
+        try {
+            added = quizDAO.addQuestion(
+                    quizId,
+                    questionText.trim(),
+                    optionA.trim(),
+                    optionB.trim(),
+                    optionC.trim(),
+                    optionD.trim(),
+                    correctOption
+            );
+        } catch (DAOException e) {
+            // DAO-level M13 guard (also guards future callers).
+            response.setStatus(HttpServletResponse.SC_CONFLICT);
+            response.getWriter().write(
+                    "{\"message\":\"Cannot add questions: students have already attempted this quiz.\"}"
+            );
+            return;
+        }
 
         if (!added) {
 

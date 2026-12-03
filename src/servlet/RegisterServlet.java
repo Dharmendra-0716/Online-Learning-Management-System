@@ -1,7 +1,10 @@
 package servlet;
 
 import java.io.IOException;
+import java.util.ArrayDeque;
 import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 
 import dao.UserDAO;
@@ -21,6 +24,30 @@ public class RegisterServlet extends HttpServlet {
             Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
 
     private final UserDAO userDAO = new UserDAO();
+
+    // M3: per-IP registration rate limit (10/hour). No CAPTCHA or
+    // email verification exists yet; this at least stops mass
+    // account creation from one address.
+    private static final int MAX_REGISTRATIONS_PER_HOUR_PER_IP = 10;
+    private static final Map<String, ArrayDeque<Long>> REGISTRATIONS =
+            new ConcurrentHashMap<>();
+
+    private boolean registrationRateLimited(String ip) {
+        long now = System.currentTimeMillis();
+        ArrayDeque<Long> times = REGISTRATIONS.computeIfAbsent(
+                ip == null ? "" : ip, k -> new ArrayDeque<>());
+        synchronized (times) {
+            while (!times.isEmpty()
+                    && now - times.peekFirst() > 3_600_000L) {
+                times.pollFirst();
+            }
+            if (times.size() >= MAX_REGISTRATIONS_PER_HOUR_PER_IP) {
+                return true;
+            }
+            times.addLast(now);
+            return false;
+        }
+    }
 
     @Override
     protected void doPost(
@@ -44,6 +71,15 @@ public class RegisterServlet extends HttpServlet {
                     response,
                     HttpServletResponse.SC_BAD_REQUEST,
                     validationError
+            );
+            return;
+        }
+
+        if (registrationRateLimited(request.getRemoteAddr())) {
+            writeJson(
+                    response,
+                    429,
+                    "Too many accounts created from this address. Try again later."
             );
             return;
         }
@@ -108,7 +144,14 @@ public class RegisterServlet extends HttpServlet {
         }
 
         if (password == null || password.length() < 8 || password.length() > 128) {
-            return "Password must be between 8 and 128 characters.";
+            return "Password must be between 8 and 128 characters and include at least one letter and one number.";
+        }
+
+        // L2: length-only policy accepted "Password123"-style
+        // passwords; require at least one letter AND one digit.
+        if (!password.matches(".*[A-Za-z].*")
+                || !password.matches(".*[0-9].*")) {
+            return "Password must be between 8 and 128 characters and include at least one letter and one number.";
         }
 
         if (!password.equals(confirmPassword)) {

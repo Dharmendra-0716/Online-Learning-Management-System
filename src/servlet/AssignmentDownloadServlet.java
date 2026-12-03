@@ -114,7 +114,12 @@ public class AssignmentDownloadServlet extends HttpServlet {
 
         boolean allowed = false;
 
-        if ("INSTRUCTOR".equalsIgnoreCase(role)) {
+        if ("ADMIN".equalsIgnoreCase(role)) {
+            // L8: deliberate decision — admins may DOWNLOAD
+            // assignments (read-only), but cannot create/grade them.
+            allowed = true;
+
+        } else if ("INSTRUCTOR".equalsIgnoreCase(role)) {
 
             allowed =
                     assignment.instructorId == userId;
@@ -175,11 +180,11 @@ public class AssignmentDownloadServlet extends HttpServlet {
 
         response.setContentLengthLong(file.length());
 
+        // L4: defence-in-depth against MIME sniffing.
+        response.setHeader("X-Content-Type-Options", "nosniff");
         response.setHeader(
                 "Content-Disposition",
-                "attachment; filename=\"" +
-                        FileStorage.safeDownloadName(assignment.fileName) +
-                        "\""
+                FileStorage.contentDisposition(assignment.fileName)
         );
 
         try (

@@ -68,7 +68,9 @@ public class InstructorQuizListServlet extends HttpServlet {
 
             List<QuizDAO.Quiz> quizzes =
                 dao.getQuizzesByInstructor(
-                    instructorId
+                    instructorId,
+                    util.JsonUtil.parseLimit(request.getParameter("limit"), 50),
+                    util.JsonUtil.parseOffset(request.getParameter("offset"))
                 );
 
             StringBuilder json =

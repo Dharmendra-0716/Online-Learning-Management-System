@@ -36,6 +36,7 @@
 
 </div>
             <!-- OVERVIEW -->
+            <nav class="side-nav">
             <a href="#overviewSection" class="active nav-link">
 
                 <span>▦</span>
@@ -122,7 +123,7 @@
 
             <a href="../logout"
                class="logout"
-               onclick="sessionStorage.removeItem('userName')">
+               onclick="event.preventDefault();sessionStorage.removeItem('userName');fetch('../logout',{method:'POST'}).finally(()=>{location.href='../login.html';});">
 
                 <span>↪</span>
                 Logout
@@ -157,12 +158,6 @@
 
 
             <div class="top-actions">
-
-                <button class="notification">
-                    🔔
-                    <span class="notification-dot"></span>
-                </button>
-
 
                 <div class="profile">
 
@@ -588,7 +583,7 @@ body{
     font-size:14px;
     transition:.2s ease!important;
 }
-.side-nav a:hover,.sidebar-bottom a:hover{
+.side-nav a:hover,.sidebar-bottom a:not(.logout):hover{
     background:rgba(255,255,255,.07)!important;
     color:#fff!important;
     transform:translateX(3px)!important;
@@ -650,20 +645,6 @@ body{
     color:#172033!important;
 }
 .top-actions{display:flex;align-items:center;gap:20px}
-.notification{
-    position:relative;
-    width:42px;height:42px;
-    border:1px solid var(--line)!important;
-    border-radius:13px!important;
-    background:#fff!important;
-    box-shadow:0 6px 20px rgba(25,35,60,.06);
-    cursor:pointer;
-}
-.notification-dot{
-    width:7px!important;height:7px!important;
-    background:#ef4444!important;
-    border:2px solid #fff;
-}
 .profile{
     padding:7px 10px 7px 7px;
     display:flex!important;
@@ -1177,6 +1158,20 @@ body{
 }
 
 
+.account-details{display:grid;gap:14px;margin-top:10px}
+.account-detail{display:flex;justify-content:space-between;gap:12px}
+.account-detail span{color:#64748b}
+.submission-box{margin-top:14px;padding:14px;border:1px solid #e8ecf4;border-radius:12px;background:#f8f9fd}
+.submission-form{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.submission-message{margin-top:10px;font-size:13px;font-weight:700}
+.deadline-main{flex:1;min-width:0}
+.deadline-main h4{font-size:14px}
+.deadline-main p{color:#6b7890;font-size:12px;margin-top:2px}
+.deadline-status{padding:6px 10px;border-radius:20px;background:#fef3c7;color:#b45309;font-size:11px;font-weight:700;white-space:nowrap}
+.empty-state{padding:25px;text-align:center;color:#94a3b8;font-size:12px}
+.error-state{padding:25px;text-align:center;color:#dc2626;font-size:12px}
+.overview-loading{color:#6b7890;font-size:13px;padding:8px 0}
+.progress-panel .panel-heading{margin-bottom:14px}
 </style>
 
         <script>
@@ -1277,15 +1272,16 @@ function renderCourses() {
                 const box = $('materialsContainer');
                 if (!courses.length) { box.innerHTML='<p class="empty-state">No courses available, so there are no materials to show.</p>'; return; }
                 const groups = [];
+                let materialsFailed = false;
                 for (const c of courses) {
                     try {
                         const data = await getJson('/lms/materials?courseId=' + encodeURIComponent(courseId(c)));
                         const list = Array.isArray(data) ? data : (Array.isArray(data.materials) ? data.materials : []);
                         if (list.length) groups.push({course:c, list});
-                    } catch(e) {}
+                    } catch(e) { materialsFailed = true; }
                 }
                 allMaterials = groups.flatMap(g => g.list.map(m => ({...m, courseTitle:courseTitle(g.course)})));
-                if (!groups.length) { box.innerHTML='<p class="empty-state">No materials available.</p>'; return; }
+                if (!groups.length) { box.innerHTML = materialsFailed ? '<p class="error-state">Unable to load materials. Please try again later.</p>' : '<p class="empty-state">No materials available.</p>'; return; }
                 box.innerHTML = groups.map(g => `<div class="course-section-title">${esc(courseTitle(g.course))}</div>` + g.list.map(m => `
                     <div class="data-card">
                         <h4>${esc(m.title || m.fileName || 'Material')}</h4>
@@ -1299,6 +1295,7 @@ function renderCourses() {
                 const box = $('assignmentsContainer');
                 if (!courses.length) { box.innerHTML='<p class="empty-state">No courses available, so there are no assignments to show.</p>'; return; }
                 const groups=[];
+                let assignmentsFailed = false;
                 for (const c of courses) {
                     try {
                         const data=await getJson('/lms/assignments?courseId='+encodeURIComponent(courseId(c)));
@@ -1310,7 +1307,7 @@ function renderCourses() {
                             allAssignments.push(a);
                         }
                         if(list.length) groups.push({course:c,list});
-                    } catch(e) {}
+                    } catch(e) { assignmentsFailed = true; }
                 }
                 const pending=allAssignments.filter(a=>!a._submission && !isPast(dueDate(a))).length;
                 const submitted=allAssignments.filter(a=>!!a._submission).length;
@@ -1319,7 +1316,7 @@ function renderCourses() {
                 $('submittedCount').textContent=submitted;
                 $('gradedCount').textContent=graded;
 
-                if(!groups.length){box.innerHTML='<p class="empty-state">No assignments available.</p>'; return;}
+                if(!groups.length){box.innerHTML = assignmentsFailed ? '<p class="error-state">Unable to load assignments. Please try again later.</p>' : '<p class="empty-state">No assignments available.</p>'; return;}
                 box.innerHTML=groups.map(g=>`<div class="course-section-title">${esc(courseTitle(g.course))}</div>`+g.list.map(a=>{
                     const sub=a._submission;
                     const status=sub ? (sub.marks !== null && sub.marks !== undefined ? 'Graded' : 'Submitted') : (isPast(dueDate(a)) ? 'Closed' : 'Pending');
@@ -1381,7 +1378,7 @@ return `<div class="data-card">
                     <input
                         type="file"
                         name="file"
-                        accept=".pdf,.doc,.docx"
+                        accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg"
                         required>
 
                     <button
@@ -1519,8 +1516,8 @@ card.innerHTML = `
         <div class="quiz-icon">🎯</div>
 
         <div>
-            <h4>${quiz.title}</h4>
-            <p>${quiz.description || "No description available."}</p>
+            <h4>${escapeHtml(quiz.title)}</h4>
+            <p>${escapeHtml(quiz.description || "No description available.")}</p>
             <span class="quiz-status">
     ${quiz.attempted ? "✓ Completed" : "Available"}
 </span>
@@ -1776,6 +1773,11 @@ const submitData = new URLSearchParams(formData);
 
 window.startQuiz = startQuiz;
 window.loadQuizzes = loadQuizzes;
+window.showSection = showSection;
+window.openFeedbackById = function(id) {
+    const course = courses.find(c => Number(courseId(c)) === Number(id));
+    openFeedback(id, course ? courseTitle(course) : '');
+};
 
             document.addEventListener('submit', async function(e) {
 
@@ -1941,6 +1943,15 @@ window.loadQuizzes = loadQuizzes;
                     } catch (e) {
                         $('browseCoursesContainer').innerHTML = '<p class="error-state">Unable to load courses.</p>';
                     }
+                } catch(e) {
+                    $('coursesContainer').innerHTML='<p class="error-state">Unable to load dashboard data. Please login again or check the server.</p>';
+                    $('materialsContainer').innerHTML='<p class="error-state">Unable to load materials.</p>';
+                    $('assignmentsContainer').innerHTML='<p class="error-state">Unable to load assignments.</p>';
+                    $('progressContainer').innerHTML='<p class="error-state">Unable to calculate progress.</p>';
+                    $('gradesContainer').innerHTML='<p class="error-state">Unable to load grades.</p>';
+                    $('browseCoursesContainer').innerHTML='<p class="error-state">Unable to load courses.</p>';
+                }
+                try {
                     const profileResponse = await fetch('/lms/student-profile');
 
 if (!profileResponse.ok) {
@@ -1972,12 +1983,7 @@ sessionStorage.setItem('userName', name);
                     $('welcomeText').textContent='Welcome, '+name+' 👋';
                     $('settingsUser').textContent='Signed in as '+name+'.';
                 } catch(e) {
-                    $('coursesContainer').innerHTML='<p class="error-state">Unable to load dashboard data. Please login again or check the server.</p>';
-                    $('materialsContainer').innerHTML='<p class="error-state">Unable to load materials.</p>';
-                    $('assignmentsContainer').innerHTML='<p class="error-state">Unable to load assignments.</p>';
-                    $('progressContainer').innerHTML='<p class="error-state">Unable to calculate progress.</p>';
-                    $('gradesContainer').innerHTML='<p class="error-state">Unable to load grades.</p>';
-                    $('browseCoursesContainer').innerHTML='<p class="error-state">Unable to load courses.</p>';
+                    console.error('Unable to load student profile.', e);
                 }
             }
             init();
@@ -1986,11 +1992,6 @@ sessionStorage.setItem('userName', name);
 
 let selectedFeedbackCourseId = null;
 
-
-function openFeedbackById(courseId) {
-    const course = courses.find(c => Number(courseId(c)) === Number(courseId));
-    openFeedback(courseId, course ? courseTitle(course) : '');
-}
 
 function openFeedback(courseId, courseName) {
 

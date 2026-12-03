@@ -80,7 +80,10 @@ public class AssignmentSubmissionsServlet extends HttpServlet {
         }
 
         List<SubmissionDAO.Submission> submissions =
-                submissionDAO.getSubmissionsByAssignment(assignmentId);
+                submissionDAO.getSubmissionsByAssignment(
+                        assignmentId,
+                        util.JsonUtil.parseLimit(request.getParameter("limit"), 50),
+                        util.JsonUtil.parseOffset(request.getParameter("offset")));
 
         StringBuilder json = new StringBuilder("[");
         boolean first = true;

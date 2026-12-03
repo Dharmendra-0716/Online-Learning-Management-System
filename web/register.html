@@ -20,7 +20,7 @@
         <h1>Create Account</h1>
         <p class="subtitle">Join LearnHub and start learning</p>
 
-        <form id="registerForm" novalidate>
+        <form id="registerForm">
 
             <div class="input-group">
                 <label>Full Name</label>
@@ -45,7 +45,8 @@
                 <input
                     type="password"
                     id="password"
-                    placeholder="Create a password"
+                    placeholder="Create a password (min. 8 characters)"
+                    minlength="8"
                     required>
             </div>
 

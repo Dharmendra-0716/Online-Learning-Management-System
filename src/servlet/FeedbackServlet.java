@@ -59,9 +59,11 @@ public class FeedbackServlet extends HttpServlet {
 
         String feedback = request.getParameter("feedback");
 
+        // L7: feedback length cap (TEXT column, unbounded before).
         if (courseId <= 0 || rating < 1 || rating > 5
-                || feedback == null || feedback.trim().isEmpty()) {
-            sendJson(response, 400, "{\"message\":\"Please provide a valid rating and feedback.\"}");
+                || feedback == null || feedback.trim().isEmpty()
+                || feedback.trim().length() > 2000) {
+            sendJson(response, 400, "{\"message\":\"Please provide a valid rating and feedback (2000 characters or fewer).\"}");
             return;
         }
 
@@ -71,12 +73,11 @@ public class FeedbackServlet extends HttpServlet {
         String insertSql =
                 "INSERT INTO course_feedback (student_id, course_id, rating, feedback) VALUES (?, ?, ?, ?)";
 
-        try (Connection connection = DBConnection.getConnection()) {
-
-            if (connection == null) {
-                sendJson(response, 500, "{\"message\":\"Database connection failed.\"}");
-                return;
-            }
+        // C2: enrolment check + insert in one transaction.
+        Connection connection = null;
+        try {
+            connection = DBConnection.getConnection();
+            connection.setAutoCommit(false);
 
             try (PreparedStatement check = connection.prepareStatement(checkSql)) {
 
@@ -101,19 +102,39 @@ public class FeedbackServlet extends HttpServlet {
                 insert.executeUpdate();
             }
 
+            connection.commit();
             sendJson(response, 200,
                     "{\"message\":\"Feedback submitted successfully.\"}");
 
         } catch (SQLIntegrityConstraintViolationException e) {
-
+            rollbackQuietly(connection);
             sendJson(response, 409,
                     "{\"message\":\"You have already submitted feedback for this course.\"}");
 
         } catch (SQLException e) {
-
+            rollbackQuietly(connection);
             e.printStackTrace();
             sendJson(response, 500,
                     "{\"message\":\"Unable to save feedback.\"}");
+        } finally {
+            if (connection != null) {
+                try {
+                    connection.setAutoCommit(true);
+                    connection.close();
+                } catch (SQLException ignored) {
+                    // Nothing more to do.
+                }
+            }
+        }
+    }
+
+    private static void rollbackQuietly(Connection connection) {
+        if (connection != null) {
+            try {
+                connection.rollback();
+            } catch (SQLException ignored) {
+                // Nothing more to do.
+            }
         }
     }
 

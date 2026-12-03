@@ -886,6 +886,7 @@ async function loadAssignments() {
                         <input
                             type="file"
                             name="file"
+                            accept=".pdf,.doc,.docx,.ppt,.pptx,.txt,.png,.jpg,.jpeg"
                             required>
 
                         <button
@@ -1019,6 +1020,10 @@ async function submitAssignment(event) {
         message.textContent =
     "✅ " + result.message;
 
+        /* Reset the form on success so it can be used again (L14). */
+        const form = button.closest("form");
+        if (form) form.reset();
+
 const updatedAssignment =
     currentAssignments.find(
         assignment =>
@@ -1040,6 +1045,9 @@ loadMySubmission(
         message.textContent =
             "❌ " + error.message;
 
+    } finally {
+
+        /* Always restore the button, even if loadMySubmission() failed (L14). */
         button.disabled = false;
         button.textContent =
             "📤 Submit Assignment";

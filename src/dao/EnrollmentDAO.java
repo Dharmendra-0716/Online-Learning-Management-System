@@ -6,6 +6,9 @@ import java.sql.ResultSet;
 import java.util.ArrayList;
 import java.util.List;
 
+import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
+
 import util.DBConnection;
 
 public class EnrollmentDAO {
@@ -15,6 +18,12 @@ public class EnrollmentDAO {
     // =========================
 
     public EnrollmentResult enrollStudent(int studentId, int courseId) {
+
+        // C2 + M12: course-exists check, duplicate check and insert
+        // in ONE transaction on ONE connection. A duplicate-key race
+        // maps to ALREADY_ENROLLED (409), a missing course to
+        // COURSE_NOT_FOUND (404) — never a bare 500.
+        String courseQuery = "SELECT 1 FROM courses WHERE course_id = ? LIMIT 1";
 
         String checkQuery = """
                 SELECT 1 FROM enrollments
@@ -27,10 +36,20 @@ public class EnrollmentDAO {
                 VALUES (?, ?)
                 """;
 
-        try (Connection connection = DBConnection.getConnection()) {
+        Connection connection = null;
+        try {
+            connection = DBConnection.getConnection();
+            connection.setAutoCommit(false);
 
-            if (connection == null) {
-                return EnrollmentResult.DATABASE_ERROR;
+            try (PreparedStatement statement =
+                         connection.prepareStatement(courseQuery)) {
+                statement.setInt(1, courseId);
+                try (ResultSet result = statement.executeQuery()) {
+                    if (!result.next()) {
+                        connection.rollback();
+                        return EnrollmentResult.COURSE_NOT_FOUND;
+                    }
+                }
             }
 
             try (PreparedStatement statement =
@@ -42,6 +61,7 @@ public class EnrollmentDAO {
                 try (ResultSet result = statement.executeQuery()) {
 
                     if (result.next()) {
+                        connection.rollback();
                         return EnrollmentResult.ALREADY_ENROLLED;
                     }
                 }
@@ -54,15 +74,41 @@ public class EnrollmentDAO {
                 statement.setInt(2, courseId);
 
                 statement.executeUpdate();
-
-                return EnrollmentResult.SUCCESS;
             }
 
-        } catch (Exception exception) {
+            connection.commit();
+            return EnrollmentResult.SUCCESS;
 
+        } catch (SQLIntegrityConstraintViolationException exception) {
+            rollbackQuietly(connection);
+            return EnrollmentResult.ALREADY_ENROLLED;
+        } catch (SQLException | IllegalStateException exception) {
+            rollbackQuietly(connection);
             exception.printStackTrace();
-
             return EnrollmentResult.DATABASE_ERROR;
+        } finally {
+            closeQuietly(connection);
+        }
+    }
+
+    private static void rollbackQuietly(Connection connection) {
+        if (connection != null) {
+            try {
+                connection.rollback();
+            } catch (SQLException ignored) {
+                // Nothing more to do.
+            }
+        }
+    }
+
+    private static void closeQuietly(Connection connection) {
+        if (connection != null) {
+            try {
+                connection.setAutoCommit(true);
+                connection.close();
+            } catch (SQLException ignored) {
+                // Nothing more to do.
+            }
         }
     }
 
@@ -180,6 +226,12 @@ public class EnrollmentDAO {
 
     public List<EnrolledStudent> getStudentsByInstructor(
             int instructorId) {
+        return getStudentsByInstructor(instructorId, 50, 0);
+    }
+
+    /** M15: LIMIT/OFFSET pagination (limit clamped 1..100). */
+    public List<EnrolledStudent> getStudentsByInstructor(
+            int instructorId, int limit, int offset) {
 
         List<EnrolledStudent> students =
                 new ArrayList<>();
@@ -200,6 +252,7 @@ String query = """
         WHERE c.instructor_id = ?
           AND u.role = 'STUDENT'
         ORDER BY e.enrollment_date DESC
+        LIMIT ? OFFSET ?
         """;
 
         try (Connection connection =
@@ -208,6 +261,8 @@ String query = """
                      connection.prepareStatement(query)) {
 
             statement.setInt(1, instructorId);
+            statement.setInt(2, Math.max(1, Math.min(limit, 100)));
+            statement.setInt(3, Math.max(0, offset));
 
             try (ResultSet result =
                          statement.executeQuery()) {
@@ -256,6 +311,7 @@ String query = """
     public enum EnrollmentResult {
         SUCCESS,
         ALREADY_ENROLLED,
+        COURSE_NOT_FOUND,
         DATABASE_ERROR
     }
 

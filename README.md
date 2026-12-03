@@ -75,7 +75,7 @@ Online-Learning-Management-System/
 │
 ├── pom.xml            # Maven build — see Installation below
 ├── .env.example       # Copy to .env locally; never commit real secrets
-├── database.sql       # 11 tables, creates the `lms` database itself
+├── database.sql       # 12 tables, creates the `lms` database itself
 ├── seed.sql           # Demo admin + instructor (hashed passwords)
 └── README.md
 ```
@@ -86,7 +86,7 @@ The project uses MySQL as its relational database.
 
 **Database Name:** `lms`
 
-The database contains the following 11 tables:
+The database contains the following 12 tables:
 
 1. `users`
 2. `courses`
@@ -99,6 +99,7 @@ The database contains the following 11 tables:
 9. `quiz_questions`
 10. `quiz_attempts`
 11. `system_settings`
+12. `login_attempts`
 
 ### Steps to Configure the Database
 
@@ -112,9 +113,18 @@ mysql -u root -p < database.sql
 mysql -u root -p lms < seed.sql
 ```
 
-Demo logins from `seed.sql`:
-- Admin: `admin@learnhub.local` / `Admin@12345`
-- Instructor: `instructor@learnhub.local` / `Instructor@12345`
+> **Note:** `database.sql` is `CREATE TABLE IF NOT EXISTS` only — it is
+> **not a migration**. Re-running it will *not* alter an existing table
+> (no new columns, no changed constraints). Schema changes for an
+> existing database live in the guarded `ALTER` statements at the end
+> of `database.sql` (safe to re-run), or must be applied manually.
+
+Demo logins from `seed.sql` — **local development only**. Change these
+passwords immediately after first login (Admin dashboard → Change
+Password), or delete the demo accounts before any real/shared
+deployment. Never reuse these passwords anywhere else.
+- Admin: `admin@learnhub.local` / `XH37xsf4!ZLT6C`
+- Instructor: `instructor@learnhub.local` / `YyFul^C!7yMvQw`
 
 **Note:** `database.sql` contains the structure only. `seed.sql` contains the demo accounts (passwords stored as PBKDF2 hashes, never plaintext).
 

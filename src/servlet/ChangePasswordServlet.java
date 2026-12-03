@@ -48,9 +48,11 @@ public class ChangePasswordServlet extends HttpServlet {
             return;
         }
 
-        if (newPassword.length() < 8 || newPassword.length() > 128) {
+        if (newPassword.length() < 8 || newPassword.length() > 128
+                || !newPassword.matches(".*[A-Za-z].*")
+                || !newPassword.matches(".*[0-9].*")) {
             sendJson(response, HttpServletResponse.SC_BAD_REQUEST,
-                    "New password must be between 8 and 128 characters.");
+                    "New password must be between 8 and 128 characters and include at least one letter and one number.");
             return;
         }
 

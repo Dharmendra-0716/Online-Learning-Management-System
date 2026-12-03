@@ -115,63 +115,6 @@ body {
     color: #64748b;
 }
 
-/* ROLE */
-
-.role-selection {
-    margin-bottom: 25px;
-}
-
-.role-selection > label {
-    display: block;
-    font-size: 14px;
-    font-weight: bold;
-    margin-bottom: 10px;
-}
-
-.role-options {
-    display: flex;
-    gap: 10px;
-}
-
-.role-card {
-    flex: 1;
-    padding: 14px 8px;
-    border: 1px solid #d1d5db;
-    border-radius: 10px;
-    text-align: center;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.role-card input {
-    display: none;
-}
-
-.role-icon {
-    display: block;
-    font-size: 25px;
-    margin-bottom: 7px;
-}
-
-.role-name {
-    font-size: 12px;
-    font-weight: bold;
-    color: #475569;
-}
-
-.role-card:has(input:checked) {
-    border-color: #4f46e5;
-    background: #eef2ff;
-}
-
-.role-card:has(input:checked) .role-name {
-    color: #4f46e5;
-}
-
-.role-card:hover {
-    border-color: #6366f1;
-}
-
 /* INPUTS */
 
 .input-group {
@@ -267,39 +210,6 @@ body {
     text-decoration: none;
 }
 
-/* DEMO */
-
-.demo-text {
-    text-align: center;
-    font-size: 13px;
-    color: #64748b;
-    margin-bottom: 12px;
-}
-
-.demo-accounts {
-    display: flex;
-    gap: 10px;
-}
-
-.demo {
-    flex: 1;
-    padding: 12px;
-    border: 1px solid #e5e7eb;
-    border-radius: 8px;
-
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-}
-
-.demo strong {
-    font-size: 12px;
-}
-
-.demo span {
-    font-size: 11px;
-    color: #64748b;
-}
 
 /* BACK */
 
@@ -344,13 +254,3 @@ body {
     }
 }
 
-@media (max-width: 500px) {
-
-    .demo-accounts {
-        flex-direction: column;
-    }
-
-    .role-options {
-        gap: 6px;
-    }
-}

@@ -47,6 +47,10 @@
         .toast{position:fixed;right:20px;bottom:20px;background:#0f172a;color:#fff;padding:11px 15px;border-radius:9px;font-size:11px;display:none;z-index:1200}
         .toast.show{display:block}.empty-state{padding:25px;text-align:center;color:#94a3b8;font-size:11px}
         .nav-link{cursor:pointer}
+        .dashboard-section{display:none}
+        .dashboard-section.active-section{display:block}
+        .stats.dashboard-section.active-section{display:grid}
+        .content-grid.dashboard-section.active-section{display:grid}
         @media(max-width:900px){.admin-grid-2,.admin-grid-3{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}}
     </style>
 </head>
@@ -67,7 +71,7 @@
             <a href="#settingsSection" class="nav-link"><span>⚙️</span>System Settings</a>
         </nav>
         <div class="sidebar-bottom">
-            <a href="#"><span>👤</span>Profile</a>
+            <a href="#settingsSection" class="nav-link"><span>👤</span>Profile</a>
             <a href="../login.html" class="logout" onclick="logoutAdmin(event)"><span>↪</span>Logout</a>
         </div>
     </aside>
@@ -76,24 +80,25 @@
         <header class="topbar">
             <div><p class="page-label">ADMIN DASHBOARD</p><h2 id="pageTitle">Overview</h2></div>
             <div class="top-actions">
-                <button class="notification">🔔<span class="notification-dot"></span></button>
                 <div class="profile"><div class="avatar small" id="adminTopAvatar">A</div><div><strong id="adminTopName">Admin</strong><small>Administrator</small></div></div>
             </div>
         </header>
 
-        <section class="welcome-card" id="overviewSection">
+        <div id="dashboardError" style="display:none;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:14px 16px;margin-bottom:20px;font-size:12px"><span id="dashboardErrorText">Unable to load the admin dashboard.</span> <button class="admin-btn" style="margin-left:10px" onclick="loadDashboard()">Retry</button></div>
+
+        <section class="welcome-card dashboard-section active-section" id="overviewSection" data-title="Overview">
             <div><p>System Overview 👋</p><h1>Manage your<br>learning platform.</h1><span>Monitor users, courses and platform activity.</span></div>
             <div class="welcome-icon">🛡️</div>
         </section>
 
-        <section class="stats">
+        <section class="stats dashboard-section active-section" id="overviewStats" data-title="Overview">
             <div class="stat-card"><div class="stat-icon purple">👥</div><div><span>Total Users</span><h3 id="totalUsers">0</h3></div></div>
             <div class="stat-card"><div class="stat-icon blue">📚</div><div><span>Total Courses</span><h3 id="totalCourses">0</h3></div></div>
             <div class="stat-card"><div class="stat-icon orange">👨‍🏫</div><div><span>Instructors</span><h3 id="totalInstructors">0</h3></div></div>
             <div class="stat-card"><div class="stat-icon green">🎓</div><div><span>Students</span><h3 id="totalStudents">0</h3></div></div>
         </section>
 
-        <section class="content-grid" id="usersSection">
+        <section class="content-grid dashboard-section" id="usersSection" data-title="User Management">
             <div class="panel">
                 <div class="panel-heading">
                     <div><span class="section-label">USER MANAGEMENT</span><h3>All User Accounts</h3></div>
@@ -105,13 +110,14 @@
                 </div>
             </div>
 
-            <div class="panel" id="activitySection">
-                <div class="panel-heading"><div><span class="section-label">MONITORING</span><h3>Recent Activity</h3></div><button class="admin-btn secondary" onclick="loadDashboard()">Refresh</button></div>
-                <div id="activityContainer" style="padding:0 20px 20px"><div class="empty-state">Loading activity...</div></div>
-            </div>
         </section>
 
-        <section class="panel" id="coursesSection" style="margin-top:20px">
+        <section class="panel dashboard-section" id="activitySection" data-title="Activity Monitoring">
+                <div class="panel-heading"><div><span class="section-label">MONITORING</span><h3>Recent Activity</h3></div><button class="admin-btn secondary" onclick="loadDashboard()">Refresh</button></div>
+                <div id="activityContainer" style="padding:0 20px 20px"><div class="empty-state">Loading activity...</div></div>
+        </section>
+
+        <section class="panel dashboard-section" id="coursesSection" data-title="Course Management" style="margin-top:20px">
             <div class="panel-heading">
                 <div><span class="section-label">COURSE MANAGEMENT</span><h3>All Courses</h3></div>
                 <button class="admin-btn" onclick="openCourseModal()">+ Create Course</button>
@@ -119,7 +125,7 @@
             <div id="coursesContainer" style="padding:0 20px 20px"><div class="empty-state">Loading courses...</div></div>
         </section>
 
-        <section class="panel" id="analyticsSection" style="margin-top:20px">
+        <section class="panel dashboard-section" id="analyticsSection" data-title="Analytics" style="margin-top:20px">
             <div class="panel-heading"><div><span class="section-label">ANALYTICS</span><h3>Platform Performance</h3></div></div>
             <div class="admin-grid-3" style="padding:0 20px 20px">
                 <div class="admin-stat"><span>ENROLLMENTS</span><strong id="totalEnrollments">0</strong><small>Total course enrollments</small></div>
@@ -131,12 +137,12 @@
             </div>
         </section>
 
-        <section class="panel" id="settingsSection" style="margin-top:20px">
+        <section class="panel dashboard-section" id="settingsSection" data-title="System Settings" style="margin-top:20px">
             <div class="panel-heading"><div><span class="section-label">SYSTEM</span><h3>System Settings</h3></div></div>
             <div style="padding:0 20px 20px">
-                <div class="system-item"><div><h4>User Registration</h4><p>Allow new users to register on the platform.</p></div><button class="switch" id="settingRegistration" onclick="toggleSetting('registration_enabled',this)"></button></div>
-                <div class="system-item"><div><h4>Course Creation</h4><p>Allow instructors to create new courses.</p></div><button class="switch" id="settingCourseCreation" onclick="toggleSetting('course_creation_enabled',this)"></button></div>
-                <div class="system-item"><div><h4>Email Notifications</h4><p>Enable platform notification setting.</p></div><button class="switch" id="settingNotifications" onclick="toggleSetting('email_notifications_enabled',this)"></button></div>
+                <div class="system-item"><div><h4>User Registration</h4><p>Allow new users to register on the platform.</p></div><button class="switch on" id="settingRegistration" onclick="toggleSetting('registration_enabled',this)"></button></div>
+                <div class="system-item"><div><h4>Course Creation</h4><p>Allow instructors to create new courses.</p></div><button class="switch on" id="settingCourseCreation" onclick="toggleSetting('course_creation_enabled',this)"></button></div>
+                <div class="system-item"><div><h4>Email Notifications</h4><p>Enable platform notification setting.</p></div><button class="switch on" id="settingNotifications" onclick="toggleSetting('email_notifications_enabled',this)"></button></div>
             </div>
         </section>
     </main>
@@ -153,7 +159,7 @@
             </div>
             <div class="form-row">
                 <div class="form-group"><label>Role</label><select id="userRole"><option>STUDENT</option><option>INSTRUCTOR</option><option>ADMIN</option></select></div>
-                <div class="form-group" id="passwordGroup"><label>Password</label><input id="userPassword" type="password" minlength="6" placeholder="Minimum 6 characters"></div>
+                <div class="form-group" id="passwordGroup"><label>Password</label><input id="userPassword" type="password" minlength="8" placeholder="Minimum 8 characters"></div>
             </div>
             <div class="modal-actions"><button type="button" class="admin-btn secondary" onclick="closeModal('userModal')">Cancel</button><button class="admin-btn">Save User</button></div>
         </form>
@@ -181,13 +187,14 @@ let users = [];
 let courses = [];
 let dashboard = null;
 
+const CTX = location.pathname.replace(/\/pages\/.*$/, '');
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 
 async function getJson(url, options = {}) {
     const response = await fetch(url, {credentials:'same-origin', ...options});
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.message || 'Request failed');
+    if (!response.ok) { const err = new Error(data.message || 'Request failed'); err.status = response.status; throw err; }
     return data;
 }
 function toast(message) {
@@ -196,6 +203,8 @@ function toast(message) {
     setTimeout(() => $('toast').classList.remove('show'), 2500);
 }
 function closeModal(id){$(id).classList.remove('show')}
+document.querySelectorAll('.modal-backdrop').forEach(b=>b.addEventListener('click',e=>{if(e.target===b)closeModal(b.id);}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal('userModal');closeModal('courseModal');}});
 function openUserModal(user=null){
     $('userModal').classList.add('show');
     $('userModalTitle').textContent = user ? 'Edit User' : 'Create User';
@@ -208,7 +217,7 @@ function openUserModal(user=null){
     // admin could never reset a password from the dashboard. Show it
     // always — blank means "keep the current password" on edit.
     $('passwordGroup').style.display = 'block';
-    $('userPassword').placeholder = user ? 'Leave blank to keep current password' : 'Minimum 6 characters';
+    $('userPassword').placeholder = user ? 'Leave blank to keep current password' : 'Minimum 8 characters';
 }
 function openCourseModal(course=null){
     const instructors = users.filter(u => u.role === 'INSTRUCTOR');
@@ -221,6 +230,12 @@ function openCourseModal(course=null){
     $('courseTitle').value = course?.title || '';
     $('courseDescription').value = course?.description || '';
     $('courseSyllabus').value = course?.syllabus || '';
+    if (course && course.instructorId && ![...$('courseInstructor').options].some(o => String(o.value) === String(course.instructorId))) {
+        const opt = document.createElement('option');
+        opt.value = course.instructorId;
+        opt.textContent = (course.instructorName || 'Unknown instructor') + ' (ID ' + course.instructorId + ') — unavailable';
+        $('courseInstructor').prepend(opt);
+    }
     $('courseInstructor').value = course?.instructorId || '';
 }
 function roleClass(role){return role==='ADMIN'?'role-admin':role==='INSTRUCTOR'?'role-instructor':'role-student'}
@@ -277,6 +292,8 @@ function renderUsers() {
                             ${active ? 'Deactivate' : 'Activate'}
                         </button>
 
+                        <button class="admin-btn danger" onclick="deleteUser(${u.userId})">Delete</button>
+
                     </div>
                 </td>
             </tr>
@@ -288,7 +305,7 @@ function editUserById(id){openUserModal(users.find(u => u.userId === id) || null
 async function deleteUser(id){
     if(!confirm('Delete this user account? This can fail if the user is referenced by active courses/enrollments.')) return;
     try{
-        await getJson('/lms/admin/users?id='+encodeURIComponent(id),{method:'DELETE'});
+        await getJson(CTX+'/admin/users?id='+encodeURIComponent(id),{method:'DELETE'});
         toast('User deleted successfully');
         await loadDashboard();
     }catch(e){toast(e.message)}
@@ -312,7 +329,7 @@ async function toggleUserStatus(userId, newStatus) {
             status: newStatus
         });
 
-        const result = await getJson('/lms/admin/dashboard', {
+        const result = await getJson(CTX+'/admin/dashboard', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/x-www-form-urlencoded'
@@ -353,7 +370,7 @@ function editCourseById(id){openCourseModal(courses.find(c => c.courseId === id)
 async function deleteCourse(id){
     if(!confirm('Delete this course? Courses with active enrollments may be protected.')) return;
     try{
-        await getJson('/lms/admin/courses?id='+encodeURIComponent(id),{method:'DELETE'});
+        await getJson(CTX+'/admin/courses?id='+encodeURIComponent(id),{method:'DELETE'});
         toast('Course deleted successfully');
         await loadDashboard();
     }catch(e){toast(e.message)}
@@ -387,20 +404,26 @@ function setSettings(settings){
 }
 
 async function loadDashboard(){
+    $('dashboardError').style.display='none';
     try{
-        dashboard=await getJson('/lms/admin/dashboard');
+        dashboard=await getJson(CTX+'/admin/dashboard');
         users=dashboard.users||[];
         courses=dashboard.courses||[];
         setStats(); renderUsers(); renderCourses(); renderActivity(); setSettings(dashboard.settings||{});
         const name=dashboard.adminName||'Admin';
         $('adminSideName').textContent=name;$('adminTopName').textContent=name;
         const letter=name.charAt(0).toUpperCase();$('adminAvatar').textContent=letter;$('adminTopAvatar').textContent=letter;
-    }catch(e){toast(e.message)}
+    }catch(e){
+        if(e.status===401||e.status===403){window.location.href='../login.html';return;}
+        $('dashboardErrorText').textContent=e.message||'Unable to load the admin dashboard.';
+        $('dashboardError').style.display='block';
+        toast(e.message);
+    }
 }
 async function toggleSetting(key,button){
     const enabled=button.classList.contains('on');
     try{
-        await getJson('/lms/admin/settings',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'key='+encodeURIComponent(key)+'&value='+encodeURIComponent(!enabled)});
+        await getJson(CTX+'/admin/settings',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'key='+encodeURIComponent(key)+'&value='+encodeURIComponent(!enabled)});
         button.classList.toggle('on',!enabled);
         toast('Setting updated');
     }catch(e){toast(e.message)}
@@ -414,7 +437,7 @@ $('userForm').addEventListener('submit',async e=>{
     // blank value sends nothing and the server keeps the old hash.
     if($('userPassword').value) body.set('password',$('userPassword').value);
     try{
-        await getJson('/lms/admin/users',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+        await getJson(CTX+'/admin/users',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
         closeModal('userModal');toast(id?'User updated':'User created');await loadDashboard();
     }catch(e){toast(e.message)}
 });
@@ -424,16 +447,41 @@ $('courseForm').addEventListener('submit',async e=>{
     const body=new URLSearchParams({title:$('courseTitle').value.trim(),description:$('courseDescription').value.trim(),syllabus:$('courseSyllabus').value.trim(),instructorId:$('courseInstructor').value});
     if(id) body.set('id',id);
     try{
-        await getJson('/lms/admin/courses',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
+        await getJson(CTX+'/admin/courses',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
         closeModal('courseModal');toast(id?'Course updated':'Course created');await loadDashboard();
     }catch(e){toast(e.message)}
 });
-document.querySelectorAll('.nav-link').forEach(a=>a.addEventListener('click',()=>{document.querySelectorAll('.nav-link').forEach(x=>x.classList.remove('active'));a.classList.add('active');}));
+function showSection(id){
+    document.querySelectorAll('.dashboard-section').forEach(s=>s.classList.remove('active-section'));
+    const target=document.getElementById(id)||document.getElementById('overviewSection');
+    target.classList.add('active-section');
+    const stats=document.getElementById('overviewStats');
+    if(stats) stats.classList.toggle('active-section',target.id==='overviewSection');
+    document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
+    const activeLink=document.querySelector('.nav-link[href="#'+target.id+'"]');
+    if(activeLink) activeLink.classList.add('active');
+    const title=target.dataset.title||(target.id==='overviewSection'?'Overview':'Admin Dashboard');
+    const topTitle=document.getElementById('pageTitle');
+    if(topTitle) topTitle.textContent=title;
+    const main=document.querySelector('.main-content');
+    if(main) main.scrollTo({top:0,behavior:'smooth'}); else window.scrollTo({top:0,behavior:'smooth'});
+}
+function setupNavigation(){
+    document.querySelectorAll('.nav-link[href^="#"]').forEach(link=>{
+        link.addEventListener('click',e=>{e.preventDefault();const id=link.getAttribute('href').substring(1);showSection(id);history.replaceState(null,'','#'+id);});
+    });
+    const initial=location.hash?location.hash.substring(1):'overviewSection';
+    showSection(initial);
+}
 async function logoutAdmin(event){
     event.preventDefault();
-    try{await fetch('/lms/logout',{method:'POST',credentials:'same-origin'});}catch(e){}
-    window.location.href='../login.html';
+    try{
+        const response=await fetch(CTX+'/logout',{method:'POST',credentials:'same-origin'});
+        if(!response.ok){toast('Logout failed. Please try again.');return;}
+        window.location.href='../login.html';
+    }catch(e){toast('Logout failed. Please try again.');}
 }
+setupNavigation();
 loadDashboard();
 </script>
 </body>

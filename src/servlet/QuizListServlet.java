@@ -94,7 +94,9 @@ public class QuizListServlet extends HttpServlet {
 
             List<QuizDAO.Quiz> quizzes =
                 quizDAO.getQuizzesForStudent(
-                    studentId
+                    studentId,
+                    util.JsonUtil.parseLimit(request.getParameter("limit"), 50),
+                    util.JsonUtil.parseOffset(request.getParameter("offset"))
                 );
 
 

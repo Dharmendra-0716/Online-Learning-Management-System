@@ -19,6 +19,13 @@ public class MaterialDAO {
             String filePath,
             String materialType) {
 
+        // L6: title is varchar(150); reject over-long titles here as
+        // well as in the servlet so no caller can store a 500.
+        if (title != null && title.length() > 150) {
+            throw new IllegalArgumentException(
+                    "Material title must be 150 characters or fewer.");
+        }
+
         String query = """
                 INSERT INTO materials
                 (course_id, instructor_id, title, description,
@@ -90,6 +97,24 @@ public class MaterialDAO {
         }
 
         return materials;
+    }
+
+    /** M11: stored file paths for one course, for quota accounting. */
+    public List<String> getFilePathsByCourse(int courseId) {
+        List<String> paths = new ArrayList<>();
+        String query = "SELECT file_path FROM materials WHERE course_id = ?";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, courseId);
+            try (ResultSet result = statement.executeQuery()) {
+                while (result.next()) {
+                    paths.add(result.getString("file_path"));
+                }
+            }
+        } catch (Exception exception) {
+            exception.printStackTrace();
+        }
+        return paths;
     }
 
     public Material getMaterialById(int materialId) {

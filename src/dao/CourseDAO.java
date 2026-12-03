@@ -15,6 +15,11 @@ public class CourseDAO {
     // =========================
 
     public List<Course> getAllCourses() {
+        return getAllCourses(50, 0);
+    }
+
+    /** M15: LIMIT/OFFSET pagination (limit clamped 1..100). */
+    public List<Course> getAllCourses(int limit, int offset) {
 
         List<Course> courses = new ArrayList<>();
 
@@ -30,12 +35,17 @@ public class CourseDAO {
                 JOIN users u
                     ON c.instructor_id = u.user_id
                 ORDER BY c.course_id DESC
+                LIMIT ? OFFSET ?
                 """;
 
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement statement =
-                     connection.prepareStatement(query);
-             ResultSet result = statement.executeQuery()) {
+                     connection.prepareStatement(query)) {
+
+            statement.setInt(1, Math.max(1, Math.min(limit, 100)));
+            statement.setInt(2, Math.max(0, offset));
+
+            try (ResultSet result = statement.executeQuery()) {
 
             while (result.next()) {
 
@@ -66,6 +76,7 @@ public class CourseDAO {
                 );
 
                 courses.add(course);
+            }
             }
 
         } catch (Exception e) {
@@ -150,6 +161,11 @@ public class CourseDAO {
 // =========================
 
 public List<Course> getCoursesByInstructor(int instructorId) {
+    return getCoursesByInstructor(instructorId, 50, 0);
+}
+
+/** M15: LIMIT/OFFSET pagination (limit clamped 1..100). */
+public List<Course> getCoursesByInstructor(int instructorId, int limit, int offset) {
 
     List<Course> courses = new ArrayList<>();
 
@@ -166,6 +182,7 @@ public List<Course> getCoursesByInstructor(int instructorId) {
                 ON c.instructor_id = u.user_id
             WHERE c.instructor_id = ?
             ORDER BY c.course_id DESC
+            LIMIT ? OFFSET ?
             """;
 
     try (Connection connection = DBConnection.getConnection();
@@ -173,6 +190,8 @@ public List<Course> getCoursesByInstructor(int instructorId) {
                  connection.prepareStatement(query)) {
 
         statement.setInt(1, instructorId);
+        statement.setInt(2, Math.max(1, Math.min(limit, 100)));
+        statement.setInt(3, Math.max(0, offset));
 
         try (ResultSet result = statement.executeQuery()) {
 
@@ -225,6 +244,11 @@ public boolean createCourse(
         String description,
         String syllabus,
         int instructorId) {
+
+    if (title != null && title.length() > 150) {
+        throw new IllegalArgumentException(
+                "Course title must be 150 characters or fewer.");
+    }
 
     String query = """
             INSERT INTO courses

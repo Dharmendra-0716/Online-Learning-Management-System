@@ -96,7 +96,9 @@ public class InstructorStudentsServlet extends HttpServlet {
 
         List<EnrolledStudent> students =
                 enrollmentDAO.getStudentsByInstructor(
-                        instructorId
+                        instructorId,
+                        util.JsonUtil.parseLimit(request.getParameter("limit"), 50),
+                        util.JsonUtil.parseOffset(request.getParameter("offset"))
                 );
 
         // =========================

@@ -13,16 +13,12 @@ public class LogoutServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
 
-    @Override
-    protected void doGet(
-            HttpServletRequest request,
-            HttpServletResponse response)
-            throws IOException {
-        // GET is kept for the plain <a href="../logout"> links on
-        // the student pages. The admin dashboard uses POST (see below).
-        doLogout(request, response);
-    }
-
+    // L1: doGet logout REMOVED — a GET logout is a logout-CSRF
+    // hole (<img src=".../lms/logout"> logs the victim out). Only
+    // POST logs out now, and POST passes through CsrfFilter.
+    // NOTE FOR THE FRONTEND: the dashboards still link logout as
+    // plain <a href="../logout"> GET links; those must become POST
+    // forms/fetch calls or logout will 405. See the fix report.
     @Override
     protected void doPost(
             HttpServletRequest request,

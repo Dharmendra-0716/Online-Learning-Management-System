@@ -3,8 +3,10 @@ package servlet;
 
 import java.io.IOException;
 
+import dao.DAOException;
 import dao.UserDAO;
 import dao.UserDAO.LoginResult;
+import util.PasswordHasher;
 
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -22,9 +24,12 @@ public class LoginServlet extends HttpServlet {
 
     private final UserDAO userDAO = new UserDAO();
 
-    // Fix 6: brute-force protection. 5 failed logins per
-    // email+IP, then locked for 15 minutes. In-memory only —
-    // a restart clears it, which is fine for a small app.
+    // M2: brute-force protection, persisted per EMAIL in the
+    // login_attempts table — 5 failed logins lock the email for
+    // 15 minutes no matter which IP the guesses come from (the old
+    // email+IP key was bypassable by IP rotation, and a restart
+    // cleared it). The in-memory maps below are only a fallback
+    // when the table is unavailable (migration not yet applied).
     private static final int MAX_FAILURES = 5;
     private static final long LOCKOUT_MS = 15 * 60 * 1000L;
     private static final Map<String, int[]> FAILED =
@@ -32,28 +37,34 @@ public class LoginServlet extends HttpServlet {
     private static final Map<String, Long> LOCKED_UNTIL =
             new ConcurrentHashMap<>();
 
-    private static String attemptKey(String email, String ip) {
-        return email + "|" + (ip == null ? "" : ip);
+    private boolean isLocked(String email) {
+        try {
+            return userDAO.isEmailLocked(email);
+        } catch (DAOException e) {
+            Long until = LOCKED_UNTIL.get(email);
+            if (until == null) {
+                return false;
+            }
+            if (System.currentTimeMillis() > until) {
+                LOCKED_UNTIL.remove(email);
+                FAILED.remove(email);
+                return false;
+            }
+            return true;
+        }
     }
 
-    private static boolean isLocked(String key) {
-        Long until = LOCKED_UNTIL.get(key);
-        if (until == null) {
-            return false;
+    private void recordFailure(String email) {
+        try {
+            userDAO.recordLoginFailure(email);
+            return;
+        } catch (DAOException e) {
+            // Fall through to the in-memory limiter.
         }
-        if (System.currentTimeMillis() > until) {
-            LOCKED_UNTIL.remove(key);
-            FAILED.remove(key);
-            return false;
-        }
-        return true;
-    }
-
-    private static void recordFailure(String key) {
-        int[] count = FAILED.computeIfAbsent(key, k -> new int[]{0});
+        int[] count = FAILED.computeIfAbsent(email, k -> new int[]{0});
         count[0]++;
         if (count[0] >= MAX_FAILURES) {
-            LOCKED_UNTIL.put(key,
+            LOCKED_UNTIL.put(email,
                     System.currentTimeMillis() + LOCKOUT_MS);
         }
     }
@@ -84,7 +95,7 @@ public class LoginServlet extends HttpServlet {
         }
 
         email = email.trim().toLowerCase();
-        String key = attemptKey(email, request.getRemoteAddr());
+        String key = email;
 
         if (isLocked(key)) {
             sendJson(
@@ -122,9 +133,27 @@ public class LoginServlet extends HttpServlet {
             return;
         }
 
-        // Success — clear the failure counter.
+        // Success — clear the failure counter (DB + fallback).
+        try {
+            userDAO.resetLoginFailures(email);
+        } catch (DAOException ignored) {
+            // The counter row may not exist; login still succeeds.
+        }
         FAILED.remove(key);
         LOCKED_UNTIL.remove(key);
+
+        // L2: re-hash on login when the stored hash was made with
+        // fewer iterations than the current 210,000 policy.
+        if (user.getPasswordHash() != null
+                && PasswordHasher.needsRehash(user.getPasswordHash())) {
+            try {
+                userDAO.updatePasswordHash(
+                        user.getUserId(),
+                        PasswordHasher.hash(password));
+            } catch (Exception ignored) {
+                // Re-hash is best-effort; login already succeeded.
+            }
+        }
 
         String role = user.getRole().trim().toUpperCase();
 

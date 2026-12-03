@@ -1,5 +1,6 @@
 package servlet;
 
+import dao.AssignmentDAO;
 import dao.MaterialDAO;
 import dao.CourseDAO;
 
@@ -25,6 +26,11 @@ import util.FileStorage;
         maxRequestSize = 25 * 1024 * 1024
 )
 public class MaterialUploadServlet extends HttpServlet {
+
+    // M11: combined per-course quota for materials + assignment
+    // files: 100 MB total, 200 files.
+    private static final long COURSE_QUOTA_BYTES = 100L * 1024 * 1024;
+    private static final int COURSE_QUOTA_FILES = 200;
 
     @Override
     protected void doPost(
@@ -79,6 +85,9 @@ public class MaterialUploadServlet extends HttpServlet {
             return;
         }
 
+        // M9: track the written file so any failure deletes it.
+        File destination = null;
+
         try {
 
             String courseIdText =
@@ -121,6 +130,22 @@ public class MaterialUploadServlet extends HttpServlet {
                         {
                             "success": false,
                             "message": "Material title is required."
+                        }
+                        """);
+
+                return;
+            }
+
+            // L6: title is varchar(150); validate before writing.
+            if (title.trim().length() > 150) {
+
+                response.setStatus(
+                        HttpServletResponse.SC_BAD_REQUEST);
+
+                out.print("""
+                        {
+                            "success": false,
+                            "message": "Material title must be 150 characters or fewer."
                         }
                         """);
 
@@ -239,6 +264,32 @@ public class MaterialUploadServlet extends HttpServlet {
                 return;
             }
 
+            // H5: magic-byte sniffing — reject content that does
+            // not match the claimed extension.
+            if (!FileStorage.contentMatchesExtension(
+                    filePart, FileStorage.extension(originalFileName))) {
+                response.setStatus(
+                        HttpServletResponse.SC_BAD_REQUEST);
+                out.print("{\"success\": false, \"message\": \"File contents do not match the file extension.\"}");
+                return;
+            }
+
+            // M11: course storage quota, checked BEFORE Part.write().
+            MaterialDAO quotaMaterialDAO = new MaterialDAO();
+            AssignmentDAO quotaAssignmentDAO = new AssignmentDAO();
+            java.util.List<String> existingPaths = new java.util.ArrayList<>();
+            existingPaths.addAll(
+                    quotaMaterialDAO.getFilePathsByCourse(courseId));
+            existingPaths.addAll(
+                    quotaAssignmentDAO.getFilePathsByCourse(courseId));
+            if (existingPaths.size() >= COURSE_QUOTA_FILES
+                    || FileStorage.diskBytes(existingPaths)
+                            + filePart.getSize() > COURSE_QUOTA_BYTES) {
+                response.setStatus(413);
+                out.print("{\"success\": false, \"message\": \"Course storage quota exceeded (100 MB / 200 files).\"}");
+                return;
+            }
+
             /*
              * Generate unique stored filename (UUID, outside webapp).
              */
@@ -246,7 +297,7 @@ public class MaterialUploadServlet extends HttpServlet {
                     FileStorage.storedName(originalFileName);
 
 
-            File destination =
+            destination =
                     new File(
                             uploadFolder,
                             storedFileName);
@@ -292,6 +343,7 @@ public class MaterialUploadServlet extends HttpServlet {
 
             if (!saved) {
                 destination.delete();
+                destination = null;
                 response.setStatus(
                         HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
                 out.print("{\"success\": false, \"message\": \"Could not save material.\"}");
@@ -319,8 +371,26 @@ public class MaterialUploadServlet extends HttpServlet {
                     """);
 
 
+        } catch (IllegalStateException exception) {
+            // M10: oversize upload (exceeds @MultipartConfig) is a
+            // 413 with JSON, not a generic 500.
+            if (destination != null) {
+                destination.delete();
+            }
+            response.setStatus(413);
+
+            out.print("""
+                    {
+                        "success": false,
+                        "message": "File is too large. Maximum size is 20 MB."
+                    }
+                    """);
+
         } catch (Exception exception) {
 
+            if (destination != null) {
+                destination.delete();
+            }
             exception.printStackTrace();
 
             response.setStatus(

@@ -143,6 +143,12 @@ try (Connection con = DBConnection.getConnection()) {
             }
         }
 
+    } else if ("ADMIN".equalsIgnoreCase(role)) {
+        // L8: deliberate decision — admins may DOWNLOAD materials
+        // (read-only audit/support access), but cannot upload or
+        // delete them. Documented in the fix report.
+        allowed = true;
+
     } else if ("INSTRUCTOR".equalsIgnoreCase(role)) {
 
         String sql = """
@@ -218,11 +224,11 @@ if (!allowed) {
                 file.length()
         );
 
+        // L4: defence-in-depth against MIME sniffing.
+        response.setHeader("X-Content-Type-Options", "nosniff");
         response.setHeader(
                 "Content-Disposition",
-                "attachment; filename=\"" +
-                FileStorage.safeDownloadName(material.getFileName()) +
-                "\""
+                FileStorage.contentDisposition(material.getFileName())
         );
 
         try (OutputStream output =

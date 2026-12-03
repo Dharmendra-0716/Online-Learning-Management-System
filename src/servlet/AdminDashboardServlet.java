@@ -2,6 +2,8 @@
 package servlet;
 
 import dao.AdminDAO;
+import dao.UserDAO;
+import util.JsonUtil;
 
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -30,6 +32,7 @@ public class AdminDashboardServlet extends HttpServlet {
     private static final long serialVersionUID = 1L;
 
     private final AdminDAO adminDAO = new AdminDAO();
+    private final UserDAO userDAO = new UserDAO();
 
 
     // =========================
@@ -114,7 +117,10 @@ public class AdminDashboardServlet extends HttpServlet {
 
             boolean first = true;
 
-            for (AdminDAO.UserRow u : adminDAO.getUsers()) {
+            // M15: limit/offset params (default 50/0, max 100).
+            int limit = JsonUtil.parseLimit(request.getParameter("limit"), 50);
+            int offset = JsonUtil.parseOffset(request.getParameter("offset"));
+            for (AdminDAO.UserRow u : adminDAO.getUsers(limit, offset)) {
 
                 if (!first) {
                     json.append(",");
@@ -162,7 +168,7 @@ public class AdminDashboardServlet extends HttpServlet {
 
             first = true;
 
-            for (AdminDAO.CourseRow c : adminDAO.getCourses()) {
+            for (AdminDAO.CourseRow c : adminDAO.getCourses(limit, offset)) {
 
                 if (!first) {
                     json.append(",");
@@ -357,6 +363,34 @@ public class AdminDashboardServlet extends HttpServlet {
             return;
         }
 
+        // M7: deactivating the last active admin leaves no admin.
+        // L12: this status-toggle endpoint already exists, so no
+        // new toggle is needed — only the guard was missing.
+        if (status.equals("INACTIVE")) {
+            try {
+                UserDAO.StatusAndRole target =
+                        userDAO.getStatusAndRoleById(userId);
+                if (target != null
+                        && "ADMIN".equalsIgnoreCase(target.role)
+                        && userDAO.countActiveAdmins() <= 1) {
+                    sendJson(
+                            response,
+                            HttpServletResponse.SC_CONFLICT,
+                            "Cannot deactivate the last active admin."
+                    );
+                    return;
+                }
+            } catch (Exception e) {
+                // If the guard check itself fails, fail CLOSED.
+                sendJson(
+                        response,
+                        HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                        "Unable to verify admin count."
+                );
+                return;
+            }
+        }
+
         String updateQuery = """
                 UPDATE users
                 SET status = ?
@@ -365,17 +399,6 @@ public class AdminDashboardServlet extends HttpServlet {
 
         try (Connection connection =
                      DBConnection.getConnection()) {
-
-            if (connection == null) {
-
-                sendJson(
-                        response,
-                        HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                        "Database connection failed."
-                );
-
-                return;
-            }
 
             // Check whether user exists
             String checkQuery =
@@ -573,6 +596,9 @@ public class AdminDashboardServlet extends HttpServlet {
         return value.replace("\\", "\\\\")
                 .replace("\"", "\\\"")
                 .replace("\r", "\\r")
-                .replace("\n", "\\n");
+                .replace("\n", "\\n")
+                .replace("<", "\\u003c")
+                .replace(">", "\\u003e")
+                .replace("&", "\\u0026");
     }
 }

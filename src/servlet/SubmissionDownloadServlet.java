@@ -123,12 +123,11 @@ public class SubmissionDownloadServlet extends HttpServlet {
                         ? contentType
                         : "application/octet-stream");
 
-        String safeFileName =
-                FileStorage.safeDownloadName(submission.fileName);
-
+        // L4: defence-in-depth against MIME sniffing.
+        response.setHeader("X-Content-Type-Options", "nosniff");
         response.setHeader(
                 "Content-Disposition",
-                "attachment; filename=\"" + safeFileName + "\"");
+                FileStorage.contentDisposition(submission.fileName));
 
         response.setContentLengthLong(file.length());
 

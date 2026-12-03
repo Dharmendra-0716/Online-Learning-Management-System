@@ -98,6 +98,31 @@ public class CreateQuizServlet extends HttpServlet {
         String description =
                 request.getParameter("description");
 
+        String timeLimitParam =
+                request.getParameter("timeLimitMinutes");
+
+        Integer timeLimitMinutes = null;
+        if (timeLimitParam != null && !timeLimitParam.isBlank()) {
+            try {
+                timeLimitMinutes =
+                        Integer.parseInt(timeLimitParam.trim());
+            } catch (NumberFormatException e) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().write(
+                        "{\"message\":\"Invalid time limit.\"}"
+                );
+                return;
+            }
+            // C5: 1 minute to 24 hours; null/blank = untimed.
+            if (timeLimitMinutes < 1 || timeLimitMinutes > 1440) {
+                response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().write(
+                        "{\"message\":\"Time limit must be between 1 and 1440 minutes.\"}"
+                );
+                return;
+            }
+        }
+
         // =========================
         // Validate Course ID
         // =========================
@@ -160,7 +185,8 @@ public class CreateQuizServlet extends HttpServlet {
                         courseId,
                         instructorId,
                         title.trim(),
-                        description.trim()
+                        description.trim(),
+                        timeLimitMinutes
                 );
 
         if (quizId == -1) {

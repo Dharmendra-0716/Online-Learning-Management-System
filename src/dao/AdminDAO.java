@@ -52,12 +52,20 @@ public class AdminDAO {
     }
 
     public List<UserRow> getUsers() throws SQLException {
+        return getUsers(50, 0);
+    }
+
+    /** M15: LIMIT/OFFSET pagination (limit clamped 1..100). */
+    public List<UserRow> getUsers(int limit, int offset) throws SQLException {
         List<UserRow> list = new ArrayList<>();
-        String sql = "SELECT user_id, name, email, role, created_at FROM users ORDER BY created_at DESC";
+        String sql = "SELECT user_id, name, email, role, created_at FROM users "
+                + "ORDER BY created_at DESC LIMIT ? OFFSET ?";
 
         try (Connection connection = DBConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, Math.max(1, Math.min(limit, 100)));
+            ps.setInt(2, Math.max(0, offset));
+            try (ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 UserRow user = new UserRow();
@@ -67,6 +75,7 @@ public class AdminDAO {
                 user.role = rs.getString("role");
                 user.createdAt = rs.getTimestamp("created_at");
                 list.add(user);
+            }
             }
         }
         return list;
@@ -140,6 +149,11 @@ public class AdminDAO {
     }
 
     public List<CourseRow> getCourses() throws SQLException {
+        return getCourses(50, 0);
+    }
+
+    /** M15: LIMIT/OFFSET pagination (limit clamped 1..100). */
+    public List<CourseRow> getCourses(int limit, int offset) throws SQLException {
         List<CourseRow> list = new ArrayList<>();
 
         String sql =
@@ -150,11 +164,13 @@ public class AdminDAO {
                 "LEFT JOIN users u ON u.user_id = c.instructor_id " +
                 "LEFT JOIN enrollments e ON e.course_id = c.course_id " +
                 "GROUP BY c.course_id, c.title, c.description, c.syllabus, c.instructor_id, u.name " +
-                "ORDER BY c.course_id DESC";
+                "ORDER BY c.course_id DESC LIMIT ? OFFSET ?";
 
         try (Connection connection = DBConnection.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setInt(1, Math.max(1, Math.min(limit, 100)));
+            ps.setInt(2, Math.max(0, offset));
+            try (ResultSet rs = ps.executeQuery()) {
 
             while (rs.next()) {
                 CourseRow course = new CourseRow();
@@ -166,6 +182,7 @@ public class AdminDAO {
                 course.instructorName = rs.getString("instructor_name");
                 course.studentCount = rs.getInt("student_count");
                 list.add(course);
+            }
             }
         }
         return list;
@@ -217,10 +234,71 @@ public class AdminDAO {
         }
     }
 
+    public enum DeleteCourseResult {
+        DELETED, NOT_FOUND, HAS_ENROLLMENTS, DATABASE_ERROR
+    }
+
+    /**
+     * C2: enrollment check + delete in ONE transaction on ONE
+     * connection, so a student enrolling between the check and
+     * the delete cannot leave an orphaned enrolment behind.
+     */
+    public DeleteCourseResult deleteCourseIfNoEnrollments(int id) {
+        Connection connection = null;
+        try {
+            connection = DBConnection.getConnection();
+            connection.setAutoCommit(false);
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "SELECT COUNT(*) FROM enrollments WHERE course_id = ?")) {
+                ps.setInt(1, id);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    if (rs.getInt(1) > 0) {
+                        connection.rollback();
+                        return DeleteCourseResult.HAS_ENROLLMENTS;
+                    }
+                }
+            }
+            boolean deleted;
+            try (PreparedStatement ps = connection.prepareStatement(
+                    "DELETE FROM courses WHERE course_id = ?")) {
+                ps.setInt(1, id);
+                deleted = ps.executeUpdate() > 0;
+            }
+            connection.commit();
+            return deleted ? DeleteCourseResult.DELETED : DeleteCourseResult.NOT_FOUND;
+        } catch (SQLException | IllegalStateException e) {
+            if (connection != null) {
+                try {
+                    connection.rollback();
+                } catch (SQLException ignored) {
+                    // Nothing more to do.
+                }
+            }
+            e.printStackTrace();
+            return DeleteCourseResult.DATABASE_ERROR;
+        } finally {
+            if (connection != null) {
+                try {
+                    connection.setAutoCommit(true);
+                    connection.close();
+                } catch (SQLException ignored) {
+                    // Nothing more to do.
+                }
+            }
+        }
+    }
+
     public Stats getStats() throws SQLException {
         Stats s = new Stats();
 
-        try (Connection c = DBConnection.getConnection()) {
+        // M18: one connection, one REPEATABLE READ snapshot for all
+        // counts, so the dashboard numbers cannot disagree with
+        // each other mid-read.
+        Connection c = DBConnection.getConnection();
+        try {
+            c.setAutoCommit(false);
+            c.setTransactionIsolation(Connection.TRANSACTION_REPEATABLE_READ);
             s.totalUsers = count(c, "SELECT COUNT(*) FROM users");
             s.totalStudents = count(c, "SELECT COUNT(*) FROM users WHERE UPPER(role)='STUDENT'");
             s.totalInstructors = count(c, "SELECT COUNT(*) FROM users WHERE UPPER(role)='INSTRUCTOR'");
@@ -237,6 +315,21 @@ public class AdminDAO {
             }
 
             s.avgEnrollment = s.totalCourses == 0 ? 0 : Math.round((float) s.totalEnrollments / s.totalCourses);
+            c.commit();
+        } catch (SQLException e) {
+            try {
+                c.rollback();
+            } catch (SQLException ignored) {
+                // Nothing more to do.
+            }
+            throw e;
+        } finally {
+            try {
+                c.setAutoCommit(true);
+            } catch (SQLException ignored) {
+                // Nothing more to do.
+            }
+            c.close();
         }
 
         return s;
@@ -253,12 +346,16 @@ public class AdminDAO {
     public List<ActivityRow> getRecentActivity() throws SQLException {
         List<ActivityRow> list = new ArrayList<>();
 
-        addUserActivities(list);
-        addCourseActivities(list);
-        addEnrollmentActivities(list);
-        addMaterialActivities(list);
-        addAssignmentActivities(list);
-        addSubmissionActivities(list);
+        // M18: one connection for all six activity queries instead
+        // of six separate connections merged in memory.
+        try (Connection connection = DBConnection.getConnection()) {
+            addUserActivities(connection, list);
+            addCourseActivities(connection, list);
+            addEnrollmentActivities(connection, list);
+            addMaterialActivities(connection, list);
+            addAssignmentActivities(connection, list);
+            addSubmissionActivities(connection, list);
+        }
 
         list.sort((a, b) -> {
             if (a.timestamp == null && b.timestamp == null) return 0;
@@ -272,10 +369,9 @@ public class AdminDAO {
         return list;
     }
 
-    private void addUserActivities(List<ActivityRow> list) throws SQLException {
+    private void addUserActivities(Connection connection, List<ActivityRow> list) throws SQLException {
         String sql = "SELECT name, role, created_at FROM users ORDER BY created_at DESC LIMIT 4";
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql);
+        try (PreparedStatement ps = connection.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 ActivityRow a = new ActivityRow();
@@ -289,27 +385,36 @@ public class AdminDAO {
         }
     }
 
-    private void addCourseActivities(List<ActivityRow> list) throws SQLException {
-        String sql = "SELECT c.title, u.name, c.course_id FROM courses c LEFT JOIN users u ON u.user_id=c.instructor_id ORDER BY c.course_id DESC LIMIT 4";
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql);
+    private void addCourseActivities(Connection connection, List<ActivityRow> list) throws SQLException {
+        // M18: courses has no created_at column, so the timestamp is
+        // the course's latest real activity (enrolment, material or
+        // assignment), falling back to now only for a course with no
+        // activity at all. Previously timestamp was always null, so
+        // course rows sorted last and never appeared in the top 8.
+        String sql = "SELECT c.title, u.name, c.course_id, "
+                + "COALESCE((SELECT MAX(e.enrollment_date) FROM enrollments e WHERE e.course_id = c.course_id), "
+                + "(SELECT MAX(m.uploaded_at) FROM materials m WHERE m.course_id = c.course_id), "
+                + "(SELECT MAX(a.created_at) FROM assignments a WHERE a.course_id = c.course_id), "
+                + "NOW()) AS activity_at "
+                + "FROM courses c LEFT JOIN users u ON u.user_id = c.instructor_id "
+                + "ORDER BY c.course_id DESC LIMIT 4";
+        try (PreparedStatement ps = connection.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 ActivityRow a = new ActivityRow();
                 a.icon = "📚";
                 a.title = "Course available";
                 a.description = rs.getString("title") + " • Instructor: " + rs.getString("name");
-                a.timestamp = null;
-                a.time = "Course ID " + rs.getInt("course_id");
+                a.timestamp = rs.getTimestamp("activity_at");
+                a.time = String.valueOf(a.timestamp);
                 list.add(a);
             }
         }
     }
 
-    private void addEnrollmentActivities(List<ActivityRow> list) throws SQLException {
+    private void addEnrollmentActivities(Connection connection, List<ActivityRow> list) throws SQLException {
         String sql = "SELECT e.enrollment_date, u.name, c.title FROM enrollments e JOIN users u ON u.user_id=e.student_id JOIN courses c ON c.course_id=e.course_id ORDER BY e.enrollment_date DESC LIMIT 4";
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql);
+        try (PreparedStatement ps = connection.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 ActivityRow a = new ActivityRow();
@@ -323,10 +428,9 @@ public class AdminDAO {
         }
     }
 
-    private void addMaterialActivities(List<ActivityRow> list) throws SQLException {
+    private void addMaterialActivities(Connection connection, List<ActivityRow> list) throws SQLException {
         String sql = "SELECT m.uploaded_at, m.title, c.title AS course_title FROM materials m JOIN courses c ON c.course_id=m.course_id ORDER BY m.uploaded_at DESC LIMIT 4";
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql);
+        try (PreparedStatement ps = connection.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 ActivityRow a = new ActivityRow();
@@ -340,10 +444,9 @@ public class AdminDAO {
         }
     }
 
-    private void addAssignmentActivities(List<ActivityRow> list) throws SQLException {
+    private void addAssignmentActivities(Connection connection, List<ActivityRow> list) throws SQLException {
         String sql = "SELECT created_at, title FROM assignments ORDER BY created_at DESC LIMIT 4";
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql);
+        try (PreparedStatement ps = connection.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 ActivityRow a = new ActivityRow();
@@ -357,10 +460,9 @@ public class AdminDAO {
         }
     }
 
-    private void addSubmissionActivities(List<ActivityRow> list) throws SQLException {
+    private void addSubmissionActivities(Connection connection, List<ActivityRow> list) throws SQLException {
         String sql = "SELECT s.submitted_at, u.name, a.title FROM submissions s JOIN users u ON u.user_id=s.student_id JOIN assignments a ON a.assignment_id=s.assignment_id ORDER BY s.submitted_at DESC LIMIT 4";
-        try (Connection c = DBConnection.getConnection();
-             PreparedStatement ps = c.prepareStatement(sql);
+        try (PreparedStatement ps = connection.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 ActivityRow a = new ActivityRow();
