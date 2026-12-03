@@ -57,6 +57,13 @@
     </dependencies>
 
     <build>
+        <!-- War file name: target/lms.war (not lms-1.0.0.war).
+             NOTE: <finalName> only works here at <build> level.
+             Putting it inside the war plugin's <configuration> is
+             ignored by Maven (the plugin's own parameter is
+             "warName"), which is why builds kept producing
+             lms-1.0.0.war. -->
+        <finalName>lms</finalName>
         <plugins>
             <!-- src/ (not src/main/java/) holds the Java sources -->
             <plugin>
@@ -92,9 +99,6 @@
                 <configuration>
                     <warSourceDirectory>web</warSourceDirectory>
                     <failOnMissingWebXml>false</failOnMissingWebXml>
-                    <!-- Build-track H1: Maven now produces target/lms.war,
-                         matching the deploy command in the README. -->
-                    <finalName>lms</finalName>
                 </configuration>
             </plugin>
         </plugins>
