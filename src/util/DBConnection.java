@@ -75,7 +75,25 @@ public class DBConnection {
             synchronized (DBConnection.class) {
                 ds = dataSource;
                 if (ds == null) {
+                    // Register the MySQL driver explicitly. The old
+                    // DriverManager code did Class.forName(...); the
+                    // HikariCP switch dropped it and relied on
+                    // DriverManager auto-registration, which does NOT
+                    // happen reliably in Tomcat: DriverManager loads
+                    // its drivers once per JVM, usually before this
+                    // webapp's jar is visible to it, so HikariCP
+                    // failed with "No suitable driver" on 4 Dec 2026
+                    // even though mysql-connector-j IS in WEB-INF/lib.
+                    try {
+                        Class.forName("com.mysql.cj.jdbc.Driver");
+                    } catch (ClassNotFoundException e) {
+                        throw new IllegalStateException(
+                                "MySQL JDBC driver (mysql-connector-j) "
+                                + "is missing from WEB-INF/lib.", e);
+                    }
                     HikariConfig config = new HikariConfig();
+                    config.setDriverClassName(
+                            "com.mysql.cj.jdbc.Driver");
                     config.setJdbcUrl(URL);
                     config.setUsername(USER);
                     config.setPassword(requirePassword());
