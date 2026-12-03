@@ -115,6 +115,21 @@ public class AdminDAO {
         }
     }
 
+    /**
+     * H1(b): replaces the stored password hash for one user.
+     * Only called when the admin actually supplied a new password
+     * in the update request; a blank password leaves the hash alone.
+     */
+    public boolean updateUserPassword(int id, String passwordHash) throws SQLException {
+        String sql = "UPDATE users SET password_hash = ? WHERE user_id = ?";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql)) {
+            ps.setString(1, passwordHash);
+            ps.setInt(2, id);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     public boolean deleteUser(int id) throws SQLException {
         String sql = "DELETE FROM users WHERE user_id = ?";
         try (Connection connection = DBConnection.getConnection();

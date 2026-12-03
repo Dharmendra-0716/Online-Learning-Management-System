@@ -204,7 +204,11 @@ function openUserModal(user=null){
     $('userEmail').value = user?.email || '';
     $('userRole').value = user?.role || 'STUDENT';
     $('userPassword').value = '';
-    $('passwordGroup').style.display = user ? 'none' : 'block';
+    // H1(b): the password field used to be hidden when editing, so an
+    // admin could never reset a password from the dashboard. Show it
+    // always — blank means "keep the current password" on edit.
+    $('passwordGroup').style.display = 'block';
+    $('userPassword').placeholder = user ? 'Leave blank to keep current password' : 'Minimum 6 characters';
 }
 function openCourseModal(course=null){
     const instructors = users.filter(u => u.role === 'INSTRUCTOR');
@@ -406,7 +410,9 @@ $('userForm').addEventListener('submit',async e=>{
     const id=$('editUserId').value;
     const body=new URLSearchParams({name:$('userName').value.trim(),email:$('userEmail').value.trim(),role:$('userRole').value});
     if(id) body.set('id',id);
-    else body.set('password',$('userPassword').value);
+    // H1(b): send a new password whenever one is typed — on edit a
+    // blank value sends nothing and the server keeps the old hash.
+    if($('userPassword').value) body.set('password',$('userPassword').value);
     try{
         await getJson('/lms/admin/users',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body});
         closeModal('userModal');toast(id?'User updated':'User created');await loadDashboard();
