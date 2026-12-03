@@ -63,7 +63,24 @@ public class AdminUserServlet extends HttpServlet {
                     }
                 }
 
+                // H1(b): previously a supplied password was hashed
+                // and then silently discarded — the stored hash
+                // never changed. Validate it BEFORE updating, so a
+                // bad password does not leave a half-updated user.
+                // A blank password means "keep the current one".
+                String newHash = null;
+                if (password != null && !password.isBlank()) {
+                    if (password.length() < 8 || password.length() > 128) {
+                        send(response, HttpServletResponse.SC_BAD_REQUEST, "Password must be between 8 and 128 characters.");
+                        return;
+                    }
+                    newHash = util.PasswordHasher.hash(password);
+                }
+
                 adminDAO.updateUser(id, name, email, role);
+                if (newHash != null) {
+                    adminDAO.updateUserPassword(id, newHash);
+                }
                 send(response, HttpServletResponse.SC_OK, "User updated successfully.");
             }
 

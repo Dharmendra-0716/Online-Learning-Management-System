@@ -238,6 +238,69 @@ public Map<String, String> getUserDetailsById(int userId) {
 
 
     // =========================
+    // SESSION REVALIDATION (C1) + PASSWORD CHANGE (H1)
+    // =========================
+
+    /** Status + role for one user, for the session-validation filter. */
+    public static class StatusAndRole {
+        public final String status;
+        public final String role;
+
+        public StatusAndRole(String status, String role) {
+            this.status = status;
+            this.role = role;
+        }
+    }
+
+    /**
+     * Returns the account status and role for the given user id,
+     * or null when no such user exists. Throws on DB errors so the
+     * caller can tell "user gone" apart from "DB down".
+     */
+    public StatusAndRole getStatusAndRoleById(int userId) throws SQLException {
+        String query = "SELECT status, role FROM users WHERE user_id = ?";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, userId);
+            try (ResultSet result = statement.executeQuery()) {
+                if (!result.next()) {
+                    return null;
+                }
+                return new StatusAndRole(
+                        result.getString("status"),
+                        result.getString("role"));
+            }
+        }
+    }
+
+    /** Stored password hash for one user, or null when no such user exists. */
+    public String getPasswordHashById(int userId) throws SQLException {
+        String query = "SELECT password_hash FROM users WHERE user_id = ?";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setInt(1, userId);
+            try (ResultSet result = statement.executeQuery()) {
+                if (!result.next()) {
+                    return null;
+                }
+                return result.getString("password_hash");
+            }
+        }
+    }
+
+    /** Replaces the stored password hash for one user. */
+    public boolean updatePasswordHash(int userId, String passwordHash) throws SQLException {
+        String query = "UPDATE users SET password_hash = ? WHERE user_id = ?";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(query)) {
+            statement.setString(1, passwordHash);
+            statement.setInt(2, userId);
+            return statement.executeUpdate() > 0;
+        }
+    }
+
+
+    // =========================
     // REGISTRATION RESULT
     // =========================
 
