@@ -24,9 +24,14 @@ import jakarta.servlet.http.HttpSession;
  * session expires. The check is one indexed lookup by primary
  * key per request.
  *
- * Requests without a session pass through untouched — the
- * servlets' own login checks still guard unauthenticated access,
- * and public pages stay public.
+ * M6: this is also the central auth filter for API servlets.
+ * AuthFilter covers only /pages/* and every servlet had to
+ * remember its own login check. Now a request to any protected
+ * path WITHOUT a session is rejected here (401 JSON for APIs,
+ * login redirect for pages), so a future servlet that forgets
+ * its own check is still unauthenticated by default. Public
+ * paths (/login, /register, /logout, landing/auth pages and
+ * static assets) stay open.
  */
 @WebFilter("/*")
 public class SessionValidationFilter implements Filter {
@@ -46,10 +51,20 @@ public class SessionValidationFilter implements Filter {
                 (HttpServletResponse) response;
 
         HttpSession session = httpRequest.getSession(false);
+        boolean hasSessionUser = session != null
+                && session.getAttribute("userId") != null;
 
-        if (session == null
-                || session.getAttribute("userId") == null
-                || isPublicPath(httpRequest)) {
+        // M6: no session at all on a protected path -> reject here.
+        if (!hasSessionUser) {
+            if (isPublicPath(httpRequest)) {
+                chain.doFilter(request, response);
+                return;
+            }
+            rejectUnauthenticated(httpRequest, httpResponse);
+            return;
+        }
+
+        if (isPublicPath(httpRequest)) {
             chain.doFilter(request, response);
             return;
         }
@@ -99,6 +114,14 @@ public class SessionValidationFilter implements Filter {
             throws IOException {
 
         session.invalidate();
+        rejectUnauthenticated(request, response);
+    }
+
+    /** M6: 401 JSON for API calls, login redirect for pages. */
+    private void rejectUnauthenticated(
+            HttpServletRequest request,
+            HttpServletResponse response)
+            throws IOException {
 
         String path = request.getRequestURI()
                 .substring(request.getContextPath().length());
@@ -115,8 +138,7 @@ public class SessionValidationFilter implements Filter {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(
-                "{\"message\":\"Your session is no longer valid. "
-                        + "Please log in again.\"}");
+                "{\"message\":\"Please log in first.\"}");
     }
 
     private boolean isPublicPath(HttpServletRequest request) {
@@ -125,6 +147,7 @@ public class SessionValidationFilter implements Filter {
 
         // Auth endpoints and the public landing / auth pages.
         if (path.equals("/")
+                || path.equals("")
                 || path.equals("/login")
                 || path.equals("/register")
                 || path.equals("/logout")

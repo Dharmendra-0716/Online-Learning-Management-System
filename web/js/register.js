@@ -7,8 +7,34 @@ document.getElementById("registerForm").addEventListener("submit", async functio
     const password = document.getElementById("password").value;
     const confirmPassword = document.getElementById("confirmPassword").value;
 
+    const formMessage = document.getElementById("formMessage");
+    function showError(message) {
+        if (formMessage) {
+            formMessage.textContent = message;
+            formMessage.classList.add("error");
+            formMessage.classList.remove("success");
+        } else {
+            alert(message);
+        }
+    }
+
+    if (name.length < 2) {
+        showError("Please enter your full name.");
+        return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showError("Please enter a valid email address.");
+        return;
+    }
+
+    if (password.length < 8) {
+        showError("Password must be at least 8 characters.");
+        return;
+    }
+
     if (password !== confirmPassword) {
-        alert("Passwords do not match!");
+        showError("Passwords do not match!");
         return;
     }
 
@@ -27,7 +53,7 @@ document.getElementById("registerForm").addEventListener("submit", async functio
             })
         });
 
-        const result = await response.json();
+        const result = await response.json().catch(() => ({}));
 
         if (response.ok) {
 
@@ -39,7 +65,7 @@ document.getElementById("registerForm").addEventListener("submit", async functio
 
         } else {
 
-            alert(result.message);
+            showError(result.message || response.statusText || "Registration failed.");
         }
 
     } catch (error) {

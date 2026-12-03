@@ -506,16 +506,12 @@
         .account-details { display: grid; gap: 14px; margin-top: 10px; }
         .account-detail { display: flex; justify-content: space-between; gap: 12px; }
         .account-detail span { color: #64748b; }
+        .empty-state { padding: 25px; text-align: center; color: #94a3b8; font-size: 11px; }
 
         /* One section at a time, like the student dashboard */
         .dashboard-section { display: none !important; animation: pageIn .28s ease; }
         .dashboard-section.active-section { display: block !important; }
         @keyframes pageIn { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
-
-    </style>
-
-</head>
-
 
     </style>
 
@@ -568,7 +564,7 @@
                 My Courses
             </a>
 
-            <a href="#coursesSection" class="nav-link">
+            <a href="#coursesSection" class="nav-link" id="createCourseNavLink">
                 <span>➕</span>
                 Create Course
             </a>
@@ -613,7 +609,7 @@
                 Settings
             </a>
 
-            <a href="../logout" class="logout" onclick="sessionStorage.removeItem('userName')">
+            <a href="../logout" class="logout" onclick="event.preventDefault();sessionStorage.removeItem('userName');fetch('../logout',{method:'POST'}).finally(()=>{location.href='../login.html';});">
                 <span>↪</span>
                 Logout
             </a>
@@ -646,12 +642,6 @@
 
 
             <div class="top-actions">
-
-                <button class="notification">
-                    🔔
-                    <span class="notification-dot"></span>
-                </button>
-
 
                 <div class="profile">
 
@@ -779,23 +769,135 @@
             </div>
 
 
-            <div class="stat-card">
+        </section>
 
-                <div class="stat-icon green">
-                    🎓
-                </div>
+<!-- ================= MATERIALS ================= -->
+
+        <section class="panel upload-panel">
+
+            <div class="panel-heading">
 
                 <div>
 
-                    <span>
-                        Active Courses
+                    <span class="section-label">
+                        MATERIAL LIBRARY
                     </span>
 
-                    <h3 id="activeCourseCount">
-                        0
+                    <h3>
+                        Course Materials
                     </h3>
 
                 </div>
+
+            </div>
+
+
+            <div
+                id="materialsContainer"
+                class="material-list">
+
+                <div class="empty-message">
+                    Select a course to view its materials.
+                </div>
+
+            </div>
+
+        </section>
+
+<!-- ================= QUICK ACTIONS ================= -->
+
+        <section class="panel"
+                 style="margin-top:20px;">
+
+            <div class="panel-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        QUICK ACTIONS
+                    </span>
+
+                    <h3>
+                        Manage Your Teaching
+                    </h3>
+
+                </div>
+
+            </div>
+
+
+            <div class="quick-actions">
+
+
+                <button
+                    class="quick-action"
+                    onclick="scrollToSection('coursesSection')">
+
+                    <span>📚</span>
+
+                    <strong>
+                        View Courses
+                    </strong>
+
+                    <small>
+                        Manage your courses
+                    </small>
+
+                </button>
+
+
+                <button
+                    class="quick-action"
+                    onclick="scrollToSection('uploadSection')">
+
+                    <span>📤</span>
+
+                    <strong>
+                        Upload Material
+                    </strong>
+
+                    <small>
+                        Add files to your courses
+                    </small>
+
+                </button>
+
+
+                <button
+                    class="quick-action"
+                    onclick="scrollToSection('assignmentsSection')">
+
+                    <span>📝</span>
+
+                    <strong>
+                        Create Assignment
+                    </strong>
+
+                    <small>
+                        Give students new tasks
+                    </small>
+
+                </button>
+
+
+                <button
+    class="quick-action"
+    id="createQuizQuickAction"
+    disabled
+    onclick="openQuizCreator()">
+
+    <span>🎯</span>
+
+    <strong>
+        Create Quiz
+    </strong>
+
+    <small>
+        Test student knowledge
+    </small>
+
+</button>
+
 
             </div>
 
@@ -824,7 +926,7 @@
 
             </div>
 
-            <div class="card" style="margin-bottom: 25px;">
+            <div class="panel" style="margin-bottom: 25px;">
 
     <h2>Create New Course</h2>
 
@@ -862,7 +964,7 @@
             ></textarea>
         </div>
 
-        <button type="submit" class="btn btn-primary">
+        <button type="submit" class="upload-button">
             Create Course
         </button>
 
@@ -975,7 +1077,7 @@
                         type="file"
                         id="file"
                         name="file"
-                        accept=".pdf,.ppt,.pptx,.doc,.docx,.txt"
+                        accept=".pdf,.ppt,.pptx,.doc,.docx,.txt,.png,.jpg,.jpeg"
                         required>
 
                 </div>
@@ -999,41 +1101,6 @@
             </form>
 
         </section>
-
-
-        <!-- ================= MATERIALS ================= -->
-
-        <section class="panel upload-panel">
-
-            <div class="panel-heading">
-
-                <div>
-
-                    <span class="section-label">
-                        MATERIAL LIBRARY
-                    </span>
-
-                    <h3>
-                        Course Materials
-                    </h3>
-
-                </div>
-
-            </div>
-
-
-            <div
-                id="materialsContainer"
-                class="material-list">
-
-                <div class="empty-message">
-                    Select a course to view its materials.
-                </div>
-
-            </div>
-
-        </section>
-
 
 
         <!-- ================= ASSIGNMENTS ================= -->
@@ -1240,109 +1307,11 @@
 
 </section>
 
-        <!-- ================= QUICK ACTIONS ================= -->
-
-        <section class="panel"
-                 style="margin-top:20px;">
-
-            <div class="panel-heading">
-
-                <div>
-
-                    <span class="section-label">
-                        QUICK ACTIONS
-                    </span>
-
-                    <h3>
-                        Manage Your Teaching
-                    </h3>
-
-                </div>
-
-            </div>
-
-
-            <div class="quick-actions">
-
-
-                <button
-                    class="quick-action"
-                    onclick="scrollToSection('coursesSection')">
-
-                    <span>📚</span>
-
-                    <strong>
-                        View Courses
-                    </strong>
-
-                    <small>
-                        Manage your courses
-                    </small>
-
-                </button>
-
-
-                <button
-                    class="quick-action"
-                    onclick="scrollToSection('uploadSection')">
-
-                    <span>📤</span>
-
-                    <strong>
-                        Upload Material
-                    </strong>
-
-                    <small>
-                        Add files to your courses
-                    </small>
-
-                </button>
-
-
-                <button
-                    class="quick-action"
-                    onclick="scrollToSection('assignmentsSection')">
-
-                    <span>📝</span>
-
-                    <strong>
-                        Create Assignment
-                    </strong>
-
-                    <small>
-                        Give students new tasks
-                    </small>
-
-                </button>
-
-
-                <button
-    class="quick-action"
-    onclick="openQuizCreator()">
-
-    <span>🎯</span>
-
-    <strong>
-        Create Quiz
-    </strong>
-
-    <small>
-        Test student knowledge
-    </small>
-
-</button>
-
-
-            </div>
-
-        </section>
-
-
         <!-- ================= QUIZ CREATOR ================= -->
 
-<section class="panel upload-panel"
+<section class="panel upload-panel dashboard-section"
          id="quizCreatorSection"
-         style="display: none;">
+         data-title="Create Quiz">
 
     <div class="panel-heading">
 
@@ -1414,6 +1383,23 @@
                 name="description"
                 placeholder="Enter quiz description"
                 rows="4"></textarea>
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="quizTimeLimit">
+                Time Limit (minutes, optional)
+            </label>
+
+            <input
+                type="number"
+                id="quizTimeLimit"
+                name="timeLimitMinutes"
+                min="1"
+                max="1440"
+                placeholder="Leave blank for no time limit">
 
         </div>
 
@@ -1616,240 +1602,7 @@
 
 </section>
 
-    <!-- ================= QUIZ CREATOR ================= -->
-
-<section
-    class="panel upload-panel"
-    id="quizCreatorSection"
-    style="display:none;">
-
-    <div class="panel-header">
-        <div>
-            <h3>🎯 Create Quiz</h3>
-            <p>Create a quiz and add multiple-choice questions.</p>
-        </div>
-    </div>
-
-    <!-- CREATE QUIZ FORM -->
-
-    <form id="createQuizForm">
-
-        <div class="form-group">
-
-            <label for="quizCourseId">
-                Select Course
-            </label>
-
-            <select
-                id="quizCourseId"
-                name="courseId"
-                required>
-
-                <option value="">
-                    Select a course
-                </option>
-
-            </select>
-
-        </div>
-
-        <div class="form-group">
-
-            <label for="quizTitle">
-                Quiz Title
-            </label>
-
-            <input
-                type="text"
-                id="quizTitle"
-                name="title"
-                placeholder="Enter quiz title"
-                required>
-
-        </div>
-
-        <div class="form-group">
-
-            <label for="quizDescription">
-                Description
-            </label>
-
-            <textarea
-                id="quizDescription"
-                name="description"
-                placeholder="Enter quiz description"
-                rows="4"></textarea>
-
-        </div>
-
-        <button
-            type="submit"
-            class="assignment-button">
-
-            🎯 Create Quiz
-
-        </button>
-
-        <div
-            id="quizCreateMessage"
-            class="upload-message">
-        </div>
-
-    </form>
-
-
-    <!-- ================= ADD QUESTIONS ================= -->
-
-    <div
-        id="questionCreator"
-        style="display:none; margin-top:30px;">
-
-        <h3>Add Quiz Question</h3>
-
-        <p style="color:#64748b; font-size:13px;">
-            Add multiple-choice questions to this quiz.
-        </p>
-
-
-        <form id="addQuestionForm">
-
-            <div class="form-group">
-
-                <label for="questionText">
-                    Question
-                </label>
-
-                <textarea
-                    id="questionText"
-                    name="questionText"
-                    rows="4"
-                    placeholder="Enter question"
-                    required></textarea>
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="optionA">
-                    Option A
-                </label>
-
-                <input
-                    type="text"
-                    id="optionA"
-                    name="optionA"
-                    placeholder="Enter option A"
-                    required>
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="optionB">
-                    Option B
-                </label>
-
-                <input
-                    type="text"
-                    id="optionB"
-                    name="optionB"
-                    placeholder="Enter option B"
-                    required>
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="optionC">
-                    Option C
-                </label>
-
-                <input
-                    type="text"
-                    id="optionC"
-                    name="optionC"
-                    placeholder="Enter option C"
-                    required>
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="optionD">
-                    Option D
-                </label>
-
-                <input
-                    type="text"
-                    id="optionD"
-                    name="optionD"
-                    placeholder="Enter option D"
-                    required>
-
-            </div>
-
-
-            <div class="form-group">
-
-                <label for="correctOption">
-                    Correct Option
-                </label>
-
-                <select
-                    id="correctOption"
-                    name="correctOption"
-                    required>
-
-                    <option value="">
-                        Select correct option
-                    </option>
-
-                    <option value="A">A</option>
-                    <option value="B">B</option>
-                    <option value="C">C</option>
-                    <option value="D">D</option>
-
-                </select>
-
-            </div>
-
-
-            <button
-                type="submit"
-                class="assignment-button">
-
-                ➕ Add Question
-
-            </button>
-
-
-            <div
-                id="questionMessage"
-                class="upload-message">
-            </div>
-
-
-            <div
-                id="questionCount"
-                style="
-                    margin-top:15px;
-                    font-weight:bold;
-                    color:#475569;
-                ">
-
-                Questions added: 0
-
-            </div>
-
-        </form>
-
-    </div>
-
-</section>
+    
 
 
 <!-- STUDENT FEEDBACK SECTION -->
@@ -1947,7 +1700,9 @@ async function loadInstructorInfo() {
             await fetch("/lms/instructor-profile");
 
         if (!response.ok) {
-            throw new Error("Unable to load instructor profile.");
+            const err = new Error("Unable to load instructor profile.");
+            err.status = response.status;
+            throw err;
         }
 
         const data = await response.json();
@@ -1975,6 +1730,13 @@ async function loadInstructorInfo() {
         }
 
     } catch (e) {
+
+        /* A 401 means the session is gone: redirect instead of
+           showing a possibly-stale name from sessionStorage (L9). */
+        if (e.status === 401) {
+            window.location.href = "../login.html";
+            return;
+        }
 
         const storedName =
             sessionStorage.getItem("userName");
@@ -2047,10 +1809,6 @@ async function loadCourses() {
 
         document.getElementById("courseCount")
             .textContent = courses.length;
-
-        document.getElementById("activeCourseCount")
-            .textContent = courses.length;
-
 
         /*
          * Course dropdown
@@ -2148,6 +1906,12 @@ async function loadCourses() {
         container.innerHTML = html;
 
         syncAssignmentCourses();
+
+        /* Enable the Create Quiz quick action now that courses exist (L12),
+           and load the Materials stat for the first course (H6). */
+        const quizBtn = document.getElementById("createQuizQuickAction");
+        if (quizBtn) quizBtn.disabled = false;
+        if (courses.length) loadMaterials(courses[0].courseId);
 
     } catch (error) {
 
@@ -2719,6 +2483,10 @@ async function saveEvaluation(event) {
         message.textContent =
             "✅ Marks and feedback saved successfully.";
 
+        /* Lock the form so a second Save cannot hit the 409
+           "already been graded" error (M11). */
+        form.querySelectorAll("input, textarea, select, button").forEach(el => { el.disabled = true; });
+
     } catch (error) {
 
         console.error(error);
@@ -2869,6 +2637,10 @@ const response =
 
             form.reset();
 
+            /* Keep the selected course after reset, like the
+               assignment form does (L10). */
+            document.getElementById("courseId").value = courseId;
+
 
             /*
              * Reload materials for selected course.
@@ -2957,52 +2729,13 @@ async function loadMaterials(courseId) {
 
 
         /*
-         * Update total material count.
+         * Materials stat = materials of the selected course.
+         * (One request only — no per-course loop, see M10.)
          */
-
-        let totalMaterials = 0;
-
-
-        /*
-         * Load materials for every course
-         * to calculate the dashboard count.
-         */
-
-        for (const course of currentCourses) {
-
-            try {
-
-                const materialResponse =
-                    await fetch(
-                        "/lms/materials?courseId=" +
-                        encodeURIComponent(
-                            course.courseId
-                        )
-                    );
-
-                if (materialResponse.ok) {
-
-                    const courseMaterials =
-                        await materialResponse.json();
-
-                    totalMaterials +=
-                        courseMaterials.length;
-                }
-
-            } catch (error) {
-
-                console.error(
-                    "Material count error:",
-                    error
-                );
-            }
-        }
-
-
         document.getElementById(
             "materialCount"
         ).textContent =
-            totalMaterials;
+            materials.length;
 
 
         if (materials.length === 0) {
@@ -3163,6 +2896,20 @@ document.getElementById(
         const courseId = this.value;
 
         loadAssignments(courseId);
+
+    }
+);
+
+
+document.getElementById(
+    "courseId"
+).addEventListener(
+    "change",
+    function() {
+
+        const courseId = this.value;
+
+        loadMaterials(courseId);
 
     }
 );
@@ -3814,9 +3561,8 @@ async function loadInstructorFeedback() {
 
             card.className = "learning-course";
 
-            const rating = Math.max(
-                1, Math.min(5, Number(item.rating) || 0)
-            );
+            const ratingNum = Number(item.rating);
+            const rating = ratingNum ? Math.max(1, Math.min(5, ratingNum)) : 0;
 
             card.innerHTML = `
                 <div class="course-logo">
@@ -3829,11 +3575,11 @@ async function loadInstructorFeedback() {
 
                     <div class="course-meta">
                         <span>👨‍🎓 ${escapeHtml(item.studentName)}</span>
-                        <span>⭐ ${rating}/5</span>
+                        <span>${rating ? "⭐ " + rating + "/5" : "Not rated"}</span>
                     </div>
 
                     <div style="color:#f59e0b; margin:8px 0;">
-                        ${"★".repeat(rating)}${"☆".repeat(5-rating)}
+                        ${rating ? "★".repeat(rating) + "☆".repeat(5 - rating) : "Not rated"}
                     </div>
 
                     <p>${escapeHtml(item.feedback)}</p>
@@ -3900,6 +3646,15 @@ function setupNavigation() {
             e.preventDefault();
             const id = link.getAttribute("href").substring(1);
             showSection(id);
+            /* showSection() highlights the first link for the section;
+               highlight the link actually clicked instead (L6: "Create
+               Course" and "Performance" share a section with another link). */
+            document.querySelectorAll(".nav-link").forEach(x => x.classList.remove("active"));
+            link.classList.add("active");
+            if (link.id === "createCourseNavLink") {
+                const form = document.getElementById("createCourseForm");
+                if (form) setTimeout(() => form.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
+            }
             history.replaceState(null, "", "#" + id);
         });
     });
@@ -3930,7 +3685,11 @@ let quizQuestionCount = 0;
 
 /* ================= OPEN QUIZ CREATOR ================= */
 
-function openQuizCreator() {
+async function openQuizCreator() {
+
+    if (!currentCourses.length) {
+        try { await loadCourses(); } catch (e) { /* loadCourses already reports the error */ }
+    }
 
     const section =
         document.getElementById("quizCreatorSection");
@@ -3940,11 +3699,7 @@ function openQuizCreator() {
         return;
     }
 
-    section.style.display = "block";
-
-    section.scrollIntoView({
-        behavior: "smooth"
-    });
+    showSection("quizCreatorSection");
 
     loadQuizCourses();
 }

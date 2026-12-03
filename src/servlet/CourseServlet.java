@@ -5,6 +5,7 @@ import java.util.List;
 
 import dao.CourseDAO;
 import dao.CourseDAO.Course;
+import util.JsonUtil;
 import util.Settings;
 
 import jakarta.servlet.annotation.WebServlet;
@@ -91,9 +92,22 @@ public class CourseServlet extends HttpServlet {
             return;
         }
 
-        // Get all courses
-        List<Course> courses =
-                courseDAO.getAllCourses();
+        // Frontend H5: an instructor asking for the course list
+        // gets ONLY their own courses (getCoursesByInstructor),
+        // not every instructor's courses. Students/admins keep the
+        // full list (browse + admin views depend on it).
+        int limit = JsonUtil.parseLimit(request.getParameter("limit"), 50);
+        int offset = JsonUtil.parseOffset(request.getParameter("offset"));
+        String listRole = String.valueOf(session.getAttribute("role"));
+        List<Course> courses;
+        if ("INSTRUCTOR".equalsIgnoreCase(listRole)) {
+            int instructorId = Integer.parseInt(
+                    String.valueOf(session.getAttribute("userId")));
+            courses = courseDAO.getCoursesByInstructor(
+                    instructorId, limit, offset);
+        } else {
+            courses = courseDAO.getAllCourses(limit, offset);
+        }
 
         StringBuilder json =
                 new StringBuilder("[");
@@ -287,12 +301,9 @@ public class CourseServlet extends HttpServlet {
             return "";
         }
 
-        return value
-                .replace("\\", "\\\\")
-                .replace("\"", "\\\"")
-                .replace("\n", "\\n")
-                .replace("\r", "\\r")
-                .replace("\t", "\\t");
+        // L7: also escape <>& so course text can never break out
+        // of a JSON string into markup.
+        return JsonUtil.escape(value);
     }
 
 

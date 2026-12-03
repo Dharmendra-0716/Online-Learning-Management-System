@@ -241,6 +241,17 @@ protected void doGet(
                 break;
 
 
+            case COURSE_NOT_FOUND:
+
+                sendJson(
+                        response,
+                        HttpServletResponse.SC_NOT_FOUND,
+                        "Course not found."
+                );
+
+                break;
+
+
             case DATABASE_ERROR:
 
                 sendJson(

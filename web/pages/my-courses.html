@@ -278,7 +278,7 @@
 
         <nav class="nav">
 
-            <a href="student-dashboard.html">
+            <a href="student-dashboard.html#overviewSection">
                 🏠 &nbsp; Overview
             </a>
 
@@ -290,19 +290,19 @@
                 🔍 &nbsp; Browse Courses
             </a>
 
-            <a href="#">
+            <a href="student-dashboard.html#materialsSection">
                 📄 &nbsp; Materials
             </a>
 
-            <a href="#">
+            <a href="student-dashboard.html#assignmentsSection">
                 📝 &nbsp; Assignments
             </a>
 
-            <a href="#">
+            <a href="student-dashboard.html#progressSection">
                 📊 &nbsp; My Progress
             </a>
 
-            <a href="#">
+            <a href="student-dashboard.html#gradesSection">
                 🎯 &nbsp; Grades & Feedback
             </a>
 
@@ -311,6 +311,7 @@
         <div class="logout">
 
             <a href="../logout"
+               onclick="event.preventDefault();sessionStorage.removeItem('userName');fetch('../logout',{method:'POST'}).finally(()=>{location.href='../login.html';});"
                style="color:#d1d5db;text-decoration:none;">
                 ↪ &nbsp; Logout
             </a>
@@ -500,6 +501,25 @@ function escapeHtml(value) {
 
 loadMyCourses();
 
+</script>
+
+
+<script>
+    // Show the signed-in student's name instead of hardcoded "Student" (M8).
+    (function () {
+        function setName(name) {
+            if (!name) return;
+            var el = document.getElementById('studentName');
+            if (el) el.textContent = name;
+            sessionStorage.setItem('userName', name);
+        }
+        var stored = sessionStorage.getItem('userName');
+        if (stored) { setName(stored); return; }
+        fetch('../student-profile', { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) { if (d && d.name) setName(d.name); })
+            .catch(function () {});
+    })();
 </script>
 
 </body>

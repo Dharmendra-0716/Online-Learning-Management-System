@@ -71,6 +71,28 @@ public class InstructorQuizResultsServlet extends HttpServlet {
             QuizDAO dao =
                 new QuizDAO();
 
+            // L9: check ownership FIRST — another instructor's quiz
+            // used to return a misleading 200 [].
+            QuizDAO.Quiz quiz = dao.getQuizById(quizId);
+            if (quiz == null) {
+                response.setStatus(
+                        HttpServletResponse.SC_NOT_FOUND
+                );
+                response.getWriter().write(
+                        "{\"message\":\"Quiz not found.\"}"
+                );
+                return;
+            }
+            if (quiz.instructorId != instructorId) {
+                response.setStatus(
+                        HttpServletResponse.SC_FORBIDDEN
+                );
+                response.getWriter().write(
+                        "{\"message\":\"You do not own this quiz.\"}"
+                );
+                return;
+            }
+
             List<String[]> results =
                 dao.getInstructorQuizResults(
                     quizId,
@@ -165,6 +187,9 @@ public class InstructorQuizResultsServlet extends HttpServlet {
             .replace("\\", "\\\\")
             .replace("\"", "\\\"")
             .replace("\n", "\\n")
-            .replace("\r", "\\r");
+            .replace("\r", "\\r")
+            .replace("<", "\\u003c")
+            .replace(">", "\\u003e")
+            .replace("&", "\\u0026");
     }
 }

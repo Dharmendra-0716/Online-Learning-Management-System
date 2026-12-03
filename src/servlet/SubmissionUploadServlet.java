@@ -29,6 +29,11 @@ public class SubmissionUploadServlet extends HttpServlet {
 
     private static final long serialVersionUID = 1L;
 
+    // M11: per-student quota for submission files: 50 MB total,
+    // 100 files.
+    private static final long STUDENT_QUOTA_BYTES = 50L * 1024 * 1024;
+    private static final int STUDENT_QUOTA_FILES = 100;
+
     private final SubmissionDAO submissionDAO =
             new SubmissionDAO();
 
@@ -105,8 +110,19 @@ public class SubmissionUploadServlet extends HttpServlet {
         String assignmentIdText =
                 request.getParameter("assignmentId");
 
-        Part filePart =
-                request.getPart("file");
+        // M10: getPart() throws IllegalStateException when the
+        // upload exceeds @MultipartConfig — catch it here and
+        // return a 413 JSON instead of the container's 500 page
+        // (which web.xml maps to the login page).
+        Part filePart;
+        try {
+            filePart = request.getPart("file");
+        } catch (IllegalStateException e) {
+            response.setStatus(413);
+            response.getWriter().write(
+                    "{\"message\":\"File is too large. Maximum size is 10 MB.\"}");
+            return;
+        }
 
         if (assignmentIdText == null ||
                 assignmentIdText.isBlank() ||
@@ -277,6 +293,43 @@ public class SubmissionUploadServlet extends HttpServlet {
             return;
         }
 
+        // H5: magic-byte sniffing — reject content that does not
+        // match the claimed extension.
+        if (!FileStorage.contentMatchesExtension(
+                filePart, FileStorage.extension(originalFileName))) {
+            response.setStatus(
+                    HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().write(
+                    "{\"message\":\"File contents do not match the file extension.\"}");
+            return;
+        }
+
+        // M11: per-student storage quota, checked BEFORE Part.write().
+        // An update replaces the old file, so the old file's bytes
+        // do not count against the new upload.
+        java.util.List<String> studentPaths =
+                submissionDAO.getFilePathsByStudent(studentId);
+        long usedBytes = FileStorage.diskBytes(studentPaths);
+        if (existingSubmission != null
+                && existingSubmission.getFilePath() != null) {
+            try {
+                java.io.File oldFile = FileStorage.resolve(
+                        existingSubmission.getFilePath());
+                if (oldFile != null && oldFile.isFile()) {
+                    usedBytes -= oldFile.length();
+                }
+            } catch (Exception ignored) {
+                // Old file unresolvable; quota stays conservative.
+            }
+        }
+        if (studentPaths.size() >= STUDENT_QUOTA_FILES
+                || usedBytes + filePart.getSize() > STUDENT_QUOTA_BYTES) {
+            response.setStatus(413);
+            response.getWriter().write(
+                    "{\"message\":\"Your submission storage quota is exceeded (50 MB / 100 files).\"}");
+            return;
+        }
+
         // ================= SERVER FILE NAME =================
         // UUID name, stored OUTSIDE the webapp (see FileStorage).
         String storedFileName =
@@ -285,43 +338,51 @@ public class SubmissionUploadServlet extends HttpServlet {
         File uploadDir = FileStorage.uploadDir();
 
         // ================= SAVE FILE =================
+        // M9: any failure after this point deletes the file again.
 
         File destination =
                 new File(
                         uploadDir,
                         storedFileName);
 
-        filePart.write(
-                destination.getAbsolutePath());
+        try {
+            filePart.write(
+                    destination.getAbsolutePath());
+        } catch (Exception e) {
+            destination.delete();
+            response.setStatus(
+                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+            response.getWriter().write(
+                    "{\"message\":\"Could not save submission file.\"}");
+            return;
+        }
 
         String filePath = storedFileName;
 
         // ================= CREATE / UPDATE =================
+        // C2: one transaction in the DAO (row locked FOR UPDATE),
+        // so a concurrent second submit cannot double-insert and a
+        // graded submission can never be overwritten.
 
-        boolean saved;
-
-        if (existingSubmission == null) {
-
-            saved =
-                    submissionDAO.createSubmission(
-                            assignmentId,
-                            studentId,
-                            originalFileName,
-                            filePath);
-
-        } else {
-
-            saved =
-                    submissionDAO.updateSubmission(
-                            assignmentId,
-                            studentId,
-                            originalFileName,
-                            filePath);
-        }
+        SubmissionDAO.SaveResult saveResult =
+                submissionDAO.saveSubmission(
+                        assignmentId,
+                        studentId,
+                        originalFileName,
+                        filePath);
 
         // ================= DATABASE FAILURE =================
 
-        if (!saved) {
+        if (saveResult == SubmissionDAO.SaveResult.ALREADY_GRADED) {
+            destination.delete();
+            response.setStatus(
+                    HttpServletResponse.SC_CONFLICT);
+            response.getWriter().write(
+                    "{\"message\":\"This submission has already been graded and cannot be edited.\"}");
+            return;
+        }
+
+        if (saveResult == SubmissionDAO.SaveResult.DATABASE_ERROR) {
 
             destination.delete();
 

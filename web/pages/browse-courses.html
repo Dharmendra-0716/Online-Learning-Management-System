@@ -200,12 +200,12 @@
 
         <nav class="side-nav">
 
-            <a href="student-dashboard.html">
+            <a href="student-dashboard.html#overviewSection">
                 <span>▦</span>
                 Overview
             </a>
 
-            <a href="#">
+            <a href="student-dashboard.html#coursesSection">
                 <span>📚</span>
                 My Courses
             </a>
@@ -218,22 +218,22 @@
 
             </a>
 
-            <a href="#">
+            <a href="student-dashboard.html#materialsSection">
                 <span>📄</span>
                 Materials
             </a>
 
-            <a href="#">
+            <a href="student-dashboard.html#assignmentsSection">
                 <span>📝</span>
                 Assignments
             </a>
 
-            <a href="#">
+            <a href="student-dashboard.html#progressSection">
                 <span>📈</span>
                 My Progress
             </a>
 
-            <a href="#">
+            <a href="student-dashboard.html#gradesSection">
                 <span>🎯</span>
                 Grades & Feedback
             </a>
@@ -243,13 +243,14 @@
 
         <div class="sidebar-bottom">
 
-            <a href="#">
+            <a href="student-dashboard.html#settingsSection">
                 <span>⚙️</span>
                 Settings
             </a>
 
             <a href="../logout"
-               class="logout">
+               class="logout"
+               onclick="event.preventDefault();sessionStorage.removeItem('userName');fetch('../logout',{method:'POST'}).finally(()=>{location.href='../login.html';});">
 
                 <span>↪</span>
                 Logout
@@ -282,11 +283,6 @@
 
 
             <div class="top-actions">
-
-                <button class="notification">
-                    🔔
-                </button>
-
 
                 <div class="profile">
 
@@ -618,6 +614,25 @@
 
 </script>
 
+
+
+<script>
+    // Show the signed-in student's name instead of hardcoded "Student" (M8).
+    (function () {
+        function setName(name) {
+            if (!name) return;
+            document.querySelectorAll('.student-mini strong, .profile strong').forEach(function (el) { el.textContent = name; });
+            document.querySelectorAll('.student-mini .avatar, .profile .avatar').forEach(function (el) { el.textContent = (name.trim()[0] || 'S').toUpperCase(); });
+            sessionStorage.setItem('userName', name);
+        }
+        var stored = sessionStorage.getItem('userName');
+        if (stored) { setName(stored); return; }
+        fetch('../student-profile', { credentials: 'same-origin' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) { if (d && d.name) setName(d.name); })
+            .catch(function () {});
+    })();
+</script>
 
 </body>
 

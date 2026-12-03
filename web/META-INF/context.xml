@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- H2/M4: SameSite=Lax on the session cookie, so the browser does
+     not send JSESSIONID on cross-site requests. web.xml has no
+     SameSite element, so this lives in the context descriptor.
+     Tomcat 10.1 reads web/META-INF/context.xml from the war. -->
+<Context>
+    <CookieProcessor sameSiteCookies="lax" />
+</Context>

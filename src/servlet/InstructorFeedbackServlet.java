@@ -70,11 +70,6 @@ public class InstructorFeedbackServlet extends HttpServlet {
 
         try (Connection connection = DBConnection.getConnection()) {
 
-            if (connection == null) {
-                sendJson(response, 500, "{\"message\":\"Database connection failed.\"}");
-                return;
-            }
-
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
 
                 statement.setInt(1, instructorId);
@@ -117,12 +112,17 @@ public class InstructorFeedbackServlet extends HttpServlet {
             return "";
         }
 
+        // L7: also escape <>& so feedback text can never break
+        // out of a JSON string into markup.
         return value
                 .replace("\\", "\\\\")
                 .replace("\"", "\\\"")
                 .replace("\n", "\\n")
                 .replace("\r", "\\r")
-                .replace("\t", "\\t");
+                .replace("\t", "\\t")
+                .replace("<", "\\u003c")
+                .replace(">", "\\u003e")
+                .replace("&", "\\u0026");
     }
 
     private void sendJson(HttpServletResponse response,

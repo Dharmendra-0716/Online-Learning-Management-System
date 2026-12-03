@@ -129,3 +129,9 @@ button:disabled {
     cursor: wait;
     opacity: 0.7;
 }
+
+@media (max-width: 500px) {
+    .register-container { padding: 20px 12px; }
+    .register-card { padding: 28px 20px; }
+    .register-card h1 { font-size: 22px; }
+}

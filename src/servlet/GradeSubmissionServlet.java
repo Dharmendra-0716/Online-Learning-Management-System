@@ -117,17 +117,40 @@ public class GradeSubmissionServlet extends HttpServlet {
             feedback = "";
         }
 
+        // H3: the DAO UPDATE only touches ungraded rows
+        // (WHERE marks IS NULL), so a concurrent second grade
+        // updates 0 rows. Re-read to tell "already graded" (409)
+        // apart from a real failure (500). L7: cap feedback.
+        if (feedback.length() > 2000) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().write(
+                    "{\"message\":\"Feedback must be 2000 characters or fewer.\"}"
+            );
+            return;
+        }
+
         boolean updated =
                 submissionDAO.gradeSubmission(
                         submissionId,
                         marks,
-                        feedback.trim());
+                        feedback.trim(),
+                        assignment.maxMarks);
 
         if (!updated) {
-            response.setStatus(
-                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
-            response.getWriter().write(
-                    "{\"message\":\"Could not save evaluation.\"}");
+            SubmissionDAO.Submission current =
+                    submissionDAO.getSubmissionById(submissionId);
+            if (current != null && current.marks != null) {
+                response.setStatus(HttpServletResponse.SC_CONFLICT);
+                response.getWriter().write(
+                        "{\"message\":\"This submission has already been graded.\"}"
+                );
+            } else {
+                response.setStatus(
+                        HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+                response.getWriter().write(
+                        "{\"message\":\"Could not save evaluation.\"}"
+                );
+            }
             return;
         }
 

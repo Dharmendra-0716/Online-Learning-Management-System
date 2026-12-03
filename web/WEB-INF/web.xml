@@ -9,13 +9,25 @@
         <welcome-file>index.html</welcome-file>
     </welcome-file-list>
 
-    <!-- Fix 6: sessions expire after 30 idle minutes, and the
-         session cookie is HttpOnly. Set <secure>true</secure>
-         when you serve the app over HTTPS. -->
+    <!-- M4: sessions expire after 30 idle minutes, and the
+         session cookie is HttpOnly + Secure. Secure=true means
+         the cookie is only sent over HTTPS.
+         *** LOCAL-HTTP WARNING *** The app currently runs over
+         plain HTTP on the developer machine. With secure=true a
+         browser will NOT send JSESSIONID over http://localhost,
+         so local login will appear to fail (every request looks
+         logged-out). For local plain-HTTP testing either serve
+         the app over HTTPS (recommended) or temporarily flip
+         this back to false — do NOT deploy to production with
+         secure=false. -->
     <session-config>
         <session-timeout>30</session-timeout>
         <cookie-config>
             <http-only>true</http-only>
+            <!-- Local dev runs on plain HTTP, so Secure must stay
+                 false here — with true, the browser will not send
+                 JSESSIONID over http://localhost and login breaks.
+                 Flip to true the day the app is served over HTTPS. -->
             <secure>false</secure>
         </cookie-config>
     </session-config>

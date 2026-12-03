@@ -11,19 +11,20 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 /**
- * Fix 6: lightweight CSRF defence for state-changing requests.
+ * Fix 6, hardened (H2, M5): CSRF defence for state-changing requests.
  *
- * A full synchronizer token would need every fetch() in the
- * frontend to send a token — a bigger change for later. This
- * filter blocks the common CSRF case now, with no frontend
- * changes: for POST/PUT/DELETE, if the browser sent an Origin
- * (or Referer) header, it must match this app's own origin.
- * A malicious site posting to /lms/enroll etc. from another
- * origin is rejected with 403. Same-origin fetches from the
- * app's own pages pass, because their Origin is this app.
+ * For POST/PUT/DELETE the browser-sent Origin (or Referer) must
+ * match this app's own origin. H2: the old filter SKIPPED the
+ * check when both headers were absent — fail OPEN. It now DENIES
+ * state-changing requests with no Origin AND no Referer, because a
+ * legitimate browser always sends Origin on a POST. M5: /login is
+ * no longer exempt (the Origin check needs no session); /logout
+ * is checked too, so a cross-site auto-submitted logout form is
+ * blocked. /register stays exempt: it creates an account for the
+ * caller, not an action on the victim's session.
  *
- * /login and /register are exempt: they have no session yet,
- * and login already has brute-force protection.
+ * SameSite=Lax on the session cookie (web/META-INF/context.xml)
+ * is the second layer.
  */
 @WebFilter("/*")
 public class CsrfFilter implements Filter {
@@ -44,30 +45,35 @@ public class CsrfFilter implements Filter {
                 || "DELETE".equalsIgnoreCase(method)) {
 
             String path = req.getRequestURI();
-            boolean exempt = path.endsWith("/login")
-                    || path.endsWith("/register")
-                    || path.endsWith("/logout");
+            boolean exempt = path.endsWith("/register");
 
             if (!exempt) {
                 String origin = req.getHeader("Origin");
                 if (origin == null || origin.isBlank()) {
                     origin = req.getHeader("Referer");
                 }
-                if (origin != null && !origin.isBlank()) {
-                    String expected = req.getScheme() + "://"
-                            + req.getHeader("Host");
-                    String originHost = origin
-                            .replaceFirst("^https?://", "")
-                            .split("[/?#]", 2)[0];
-                    String expectedHost = expected
-                            .replaceFirst("^https?://", "")
-                            .split("[/?#]", 2)[0];
-                    if (!originHost.equalsIgnoreCase(expectedHost)) {
-                        res.sendError(
-                                HttpServletResponse.SC_FORBIDDEN,
-                                "Cross-site request blocked.");
-                        return;
-                    }
+                if (origin == null || origin.isBlank()) {
+                    // H2: fail CLOSED. A browser POST always carries
+                    // an Origin; a request with neither header is
+                    // not a normal same-origin form/fetches.
+                    res.sendError(
+                            HttpServletResponse.SC_FORBIDDEN,
+                            "Cross-site request blocked: missing Origin.");
+                    return;
+                }
+                String expected = req.getScheme() + "://"
+                        + req.getHeader("Host");
+                String originHost = origin
+                        .replaceFirst("^https?://", "")
+                        .split("[/?#]", 2)[0];
+                String expectedHost = expected
+                        .replaceFirst("^https?://", "")
+                        .split("[/?#]", 2)[0];
+                if (!originHost.equalsIgnoreCase(expectedHost)) {
+                    res.sendError(
+                            HttpServletResponse.SC_FORBIDDEN,
+                            "Cross-site request blocked.");
+                    return;
                 }
             }
         }

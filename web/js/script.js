@@ -7,7 +7,9 @@ document.getElementById("loginForm").addEventListener("submit", async function (
 
     try {
 
-        const response = await fetch("/lms/login", {
+        const CTX = location.pathname.replace(/\/[^/]*$/, "");
+
+    const response = await fetch(CTX + "/login", {
 
             method: "POST",
 
@@ -21,17 +23,17 @@ document.getElementById("loginForm").addEventListener("submit", async function (
             })
         });
 
-        const result = await response.json();
+        const result = await response.json().catch(() => ({}));
 
         if (response.ok) {
 
-            alert(result.message);
+            alert(result.message || "Logged in.");
 
-            window.location.href = "/lms/" + result.dashboard;
+            window.location.href = CTX + "/" + result.dashboard;
 
         } else {
 
-            alert(result.message);
+            alert(result.message || response.statusText || "Login failed.");
         }
 
     } catch (error) {

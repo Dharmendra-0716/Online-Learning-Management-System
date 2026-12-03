@@ -92,6 +92,10 @@ try (Connection con = DBConnection.getConnection()) {
             }
         }
 
+    } else if ("ADMIN".equalsIgnoreCase(role)) {
+        // L8: admins may LIST assignments (read-only).
+        allowed = true;
+
     } else if ("INSTRUCTOR".equalsIgnoreCase(role)) {
 
         String sql = """

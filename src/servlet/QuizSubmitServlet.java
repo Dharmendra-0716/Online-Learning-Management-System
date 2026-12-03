@@ -1,5 +1,6 @@
 package servlet;
 
+import dao.DAOException;
 import dao.QuizDAO;
 
 import jakarta.servlet.ServletException;
@@ -95,17 +96,29 @@ public class QuizSubmitServlet extends HttpServlet {
                 return;
             }
 
-            // Prevent duplicate attempt
-            if (dao.hasStudentAttempted(quizId, studentId)) {
+            // Prevent duplicate attempt (M8: a DB failure here now
+            // throws DAOException -> 500, instead of silently
+            // proceeding as if no attempt existed).
+            try {
+                if (dao.hasStudentAttempted(quizId, studentId)) {
 
+                    response.setStatus(
+                            HttpServletResponse.SC_CONFLICT
+                    );
+
+                    response.getWriter().write(
+                            "{\"message\":\"You have already attempted this quiz.\"}"
+                    );
+
+                    return;
+                }
+            } catch (DAOException e) {
                 response.setStatus(
-                        HttpServletResponse.SC_CONFLICT
+                        HttpServletResponse.SC_INTERNAL_SERVER_ERROR
                 );
-
                 response.getWriter().write(
-                        "{\"message\":\"You have already attempted this quiz.\"}"
+                        "{\"message\":\"Unable to check previous attempts.\"}"
                 );
-
                 return;
             }
 
@@ -145,14 +158,43 @@ public class QuizSubmitServlet extends HttpServlet {
                 }
             }
 
-            int score =
-                    dao.submitQuiz(
+            // H6: a partial submission must not silently burn the
+            // one attempt. Require all questions answered, unless
+            // the student explicitly confirms a partial submit.
+            int totalQuestions;
+            try {
+                totalQuestions =
+                        dao.getSnapshotQuestionCount(quizId, studentId);
+            } catch (DAOException e) {
+                response.setStatus(
+                        HttpServletResponse.SC_INTERNAL_SERVER_ERROR
+                );
+                response.getWriter().write(
+                        "{\"message\":\"Unable to load quiz questions.\"}"
+                );
+                return;
+            }
+            boolean confirmed =
+                    "true".equalsIgnoreCase(request.getParameter("confirm"));
+            if (answers.size() < totalQuestions && !confirmed) {
+                response.setStatus(
+                        HttpServletResponse.SC_BAD_REQUEST);
+                response.getWriter().write(
+                        "{\"message\":\"You answered "
+                        + answers.size() + " of " + totalQuestions
+                        + " questions. Submit anyway? Send confirm=true to confirm a partial submission.\"}"
+                );
+                return;
+            }
+
+            QuizDAO.SubmitResult result =
+                    dao.submitQuizDetailed(
                             quizId,
                             studentId,
                             answers
                     );
 
-            if (score == -1) {
+            if (result.status == -1) {
 
                 response.setStatus(
                         HttpServletResponse.SC_CONFLICT
@@ -165,7 +207,21 @@ public class QuizSubmitServlet extends HttpServlet {
                 return;
             }
 
-            if (score == -2) {
+            if (result.status == -3) {
+
+                // C5: time limit exceeded — nothing was recorded.
+                response.setStatus(
+                        HttpServletResponse.SC_CONFLICT
+                );
+
+                response.getWriter().write(
+                        "{\"message\":\"Time limit exceeded. Your answers were not recorded.\"}"
+                );
+
+                return;
+            }
+
+            if (result.status == -2) {
 
                 response.setStatus(
                         HttpServletResponse.SC_INTERNAL_SERVER_ERROR
@@ -178,8 +234,11 @@ public class QuizSubmitServlet extends HttpServlet {
                 return;
             }
 
+            // Frontend L15: include totalMarks so the result page
+            // can show score/total instead of a bare score.
             response.getWriter().write(
-                    "{\"success\":true,\"score\":" + score + "}"
+                    "{\"success\":true,\"score\":" + result.score
+                    + ",\"totalMarks\":" + result.total + "}"
             );
 
         } catch (Exception e) {

@@ -1,5 +1,8 @@
 package dao;
 
+import java.sql.SQLIntegrityConstraintViolationException;
+
+import dao.DAOException;
 import util.DBConnection;
 
 import java.sql.*;
@@ -84,9 +87,12 @@ public class SubmissionDAO {
 
     public Submission getStudentSubmission(int assignmentId, int studentId) {
 
+        // L10: the NULL columns keep one mapper for both queries
+        // instead of exception-for-control-flow in mapSubmission.
         String sql = """
             SELECT submission_id, assignment_id, student_id,
-                   file_name, file_path, submitted_at, marks, feedback
+                   file_name, file_path, submitted_at, marks, feedback,
+                   NULL AS student_name, NULL AS student_email
             FROM submissions
             WHERE assignment_id = ? AND student_id = ?
             """;
@@ -143,6 +149,12 @@ public class SubmissionDAO {
     }
 
     public List<Submission> getSubmissionsByAssignment(int assignmentId) {
+        return getSubmissionsByAssignment(assignmentId, 50, 0);
+    }
+
+    /** M15: LIMIT/OFFSET pagination (limit clamped 1..100). */
+    public List<Submission> getSubmissionsByAssignment(
+            int assignmentId, int limit, int offset) {
 
         List<Submission> submissions = new ArrayList<>();
 
@@ -156,12 +168,15 @@ public class SubmissionDAO {
             JOIN users u ON s.student_id = u.user_id
             WHERE s.assignment_id = ?
             ORDER BY s.submitted_at DESC
+            LIMIT ? OFFSET ?
             """;
 
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
             ps.setInt(1, assignmentId);
+            ps.setInt(2, Math.max(1, Math.min(limit, 100)));
+            ps.setInt(3, Math.max(0, offset));
 
             try (ResultSet rs = ps.executeQuery()) {
 
@@ -179,13 +194,18 @@ public class SubmissionDAO {
 
     public boolean gradeSubmission(int submissionId, int marks,
                                    String feedback) {
-
+        // H3: only an ungraded submission can be graded. 0 updated
+        // rows means "already graded" (or missing) — the caller
+        // re-reads the row to tell the two apart (409 vs 500).
+        // M16: marks can never be negative at the DAO layer.
+        if (marks < 0) {
+            throw new IllegalArgumentException("Marks cannot be negative.");
+        }
         String sql = """
             UPDATE submissions
             SET marks = ?, feedback = ?
-            WHERE submission_id = ?
+            WHERE submission_id = ? AND marks IS NULL
             """;
-
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
 
@@ -199,6 +219,16 @@ public class SubmissionDAO {
             e.printStackTrace();
             return false;
         }
+    }
+
+    /** M16: marks validated against the assignment's max marks where known. */
+    public boolean gradeSubmission(int submissionId, int marks,
+                                   String feedback, int maxMarks) {
+        if (marks < 0 || marks > maxMarks) {
+            throw new IllegalArgumentException(
+                    "Marks must be between 0 and " + maxMarks + ".");
+        }
+        return gradeSubmission(submissionId, marks, feedback);
     }
 
     private Submission mapSubmission(ResultSet rs) throws SQLException {
@@ -217,14 +247,113 @@ public class SubmissionDAO {
 
         s.feedback = rs.getString("feedback");
 
-        try {
-            s.studentName = rs.getString("student_name");
-            s.studentEmail = rs.getString("student_email");
-        } catch (SQLException ignored) {
-            // Columns are not present in the student-only query.
-        }
+        s.studentName = rs.getString("student_name");
+        s.studentEmail = rs.getString("student_email");
 
         return s;
+    }
+
+    public enum SaveResult {
+        CREATED, UPDATED, ALREADY_GRADED, DATABASE_ERROR
+    }
+
+    /**
+     * C2: the submission check-then-insert/update as ONE
+     * transaction: the existing row is locked (FOR UPDATE), so two
+     * concurrent submits cannot both insert, and a graded
+     * submission can never be overwritten.
+     */
+    public SaveResult saveSubmission(int assignmentId, int studentId,
+                                     String fileName, String filePath) {
+        String selectSql = "SELECT submission_id, marks FROM submissions "
+                + "WHERE assignment_id = ? AND student_id = ? FOR UPDATE";
+        String insertSql = "INSERT INTO submissions "
+                + "(assignment_id, student_id, file_name, file_path) VALUES (?, ?, ?, ?)";
+        String updateSql = "UPDATE submissions SET file_name = ?, file_path = ?, "
+                + "submitted_at = CURRENT_TIMESTAMP WHERE assignment_id = ? AND student_id = ?";
+        Connection con = null;
+        try {
+            con = DBConnection.getConnection();
+            con.setAutoCommit(false);
+            boolean exists = false;
+            try (PreparedStatement ps = con.prepareStatement(selectSql)) {
+                ps.setInt(1, assignmentId);
+                ps.setInt(2, studentId);
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        exists = true;
+                        if (rs.getObject("marks") != null) {
+                            con.rollback();
+                            return SaveResult.ALREADY_GRADED;
+                        }
+                    }
+                }
+            }
+            if (exists) {
+                try (PreparedStatement ps = con.prepareStatement(updateSql)) {
+                    ps.setString(1, fileName);
+                    ps.setString(2, filePath);
+                    ps.setInt(3, assignmentId);
+                    ps.setInt(4, studentId);
+                    ps.executeUpdate();
+                }
+                con.commit();
+                return SaveResult.UPDATED;
+            }
+            try (PreparedStatement ps = con.prepareStatement(insertSql)) {
+                ps.setInt(1, assignmentId);
+                ps.setInt(2, studentId);
+                ps.setString(3, fileName);
+                ps.setString(4, filePath);
+                ps.executeUpdate();
+            }
+            con.commit();
+            return SaveResult.CREATED;
+        } catch (SQLIntegrityConstraintViolationException e) {
+            rollbackQuietly(con);
+            return SaveResult.DATABASE_ERROR;
+        } catch (SQLException | IllegalStateException e) {
+            rollbackQuietly(con);
+            e.printStackTrace();
+            return SaveResult.DATABASE_ERROR;
+        } finally {
+            if (con != null) {
+                try {
+                    con.setAutoCommit(true);
+                    con.close();
+                } catch (SQLException ignored) {
+                    // Nothing more to do.
+                }
+            }
+        }
+    }
+
+    private static void rollbackQuietly(Connection con) {
+        if (con != null) {
+            try {
+                con.rollback();
+            } catch (SQLException ignored) {
+                // Nothing more to do.
+            }
+        }
+    }
+
+    /** M11: stored file paths for one student, for quota accounting. */
+    public List<String> getFilePathsByStudent(int studentId) {
+        List<String> paths = new ArrayList<>();
+        String sql = "SELECT file_path FROM submissions WHERE student_id = ?";
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, studentId);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    paths.add(rs.getString("file_path"));
+                }
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+        return paths;
     }
 
     public static class Submission {

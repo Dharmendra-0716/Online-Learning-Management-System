@@ -12,60 +12,6 @@ import util.DBConnection;
 
 public class AssignmentDAO {
 
-  private void ensureAssignmentFileColumns(Connection connection)
-        throws SQLException {
-
-    String checkFileName =
-            "SELECT COUNT(*) " +
-            "FROM information_schema.columns " +
-            "WHERE table_schema = DATABASE() " +
-            "AND table_name = 'assignments' " +
-            "AND column_name = 'file_name'";
-
-    String checkFilePath =
-            "SELECT COUNT(*) " +
-            "FROM information_schema.columns " +
-            "WHERE table_schema = DATABASE() " +
-            "AND table_name = 'assignments' " +
-            "AND column_name = 'file_path'";
-
-    try (PreparedStatement statement =
-                 connection.prepareStatement(checkFileName);
-         ResultSet resultSet =
-                 statement.executeQuery()) {
-
-        if (resultSet.next() &&
-                resultSet.getInt(1) == 0) {
-
-            try (PreparedStatement addColumn =
-                         connection.prepareStatement(
-                                 "ALTER TABLE assignments " +
-                                 "ADD COLUMN file_name VARCHAR(255) NULL")) {
-
-                addColumn.executeUpdate();
-            }
-        }
-    }
-
-    try (PreparedStatement statement =
-                 connection.prepareStatement(checkFilePath);
-         ResultSet resultSet =
-                 statement.executeQuery()) {
-
-        if (resultSet.next() &&
-                resultSet.getInt(1) == 0) {
-
-            try (PreparedStatement addColumn =
-                         connection.prepareStatement(
-                                 "ALTER TABLE assignments " +
-                                 "ADD COLUMN file_path VARCHAR(500) NULL")) {
-
-                addColumn.executeUpdate();
-            }
-        }
-    }
-}
-
     public boolean courseBelongsToInstructor(int courseId, int instructorId) {
 
         String sql =
@@ -107,10 +53,20 @@ String sql =
         "(course_id, instructor_id, title, description, due_date, max_marks, file_name, file_path) " +
         "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
-    try (Connection connection = DBConnection.getConnection()) {
+    // C3: the runtime-DDL helper ensureAssignmentFileColumns() was
+    // deleted — the file_name/file_path columns already exist in
+    // database.sql and schema changes belong in migrations, not on
+    // the request path (DDL also implicitly commits transactions).
+    if (maxMarks < 1 || maxMarks > 1000) {
+        throw new IllegalArgumentException(
+                "Maximum marks must be between 1 and 1000.");
+    }
+    if (title != null && title.length() > 150) {
+        throw new IllegalArgumentException(
+                "Assignment title must be 150 characters or fewer.");
+    }
 
-        // Automatically add file columns if they do not exist
-        ensureAssignmentFileColumns(connection);
+    try (Connection connection = DBConnection.getConnection()) {
 
         try (PreparedStatement statement =
                      connection.prepareStatement(sql)) {
@@ -134,6 +90,25 @@ return statement.executeUpdate() == 1;
     }
 }
 
+
+    /** M11: stored file paths for one course, for quota accounting. */
+    public List<String> getFilePathsByCourse(int courseId) {
+        List<String> paths = new ArrayList<>();
+        String sql = "SELECT file_path FROM assignments "
+                + "WHERE course_id = ? AND file_path IS NOT NULL";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setInt(1, courseId);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    paths.add(resultSet.getString("file_path"));
+                }
+            }
+        } catch (SQLException exception) {
+            exception.printStackTrace();
+        }
+        return paths;
+    }
 
     // Get one assignment by ID
     public Assignment getAssignmentById(int assignmentId) {

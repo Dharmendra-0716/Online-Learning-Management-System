@@ -89,8 +89,20 @@ if (!dao.isStudentEnrolled(studentId, quiz.courseId)) {
     return;
 }
 
+            // C5: stamp the attempt start (first fetch). The
+            // placeholder row records started_at + the question
+            // count snapshot; later fetches keep the original start.
+            dao.startAttempt(quizId, studentId);
+
             List<QuizDAO.Question> questions =
                     dao.getQuestionsByQuiz(quizId);
+
+            // C5: tell the client the limit (if any) so it can show
+            // a countdown. The server still enforces it on submit.
+            if (quiz.timeLimitMinutes != null) {
+                response.setHeader("X-Quiz-Time-Limit-Minutes",
+                        String.valueOf(quiz.timeLimitMinutes));
+            }
 
             response.setContentType("application/json");
             response.setCharacterEncoding("UTF-8");
@@ -173,6 +185,9 @@ if (!dao.isStudentEnrolled(studentId, quiz.courseId)) {
                 .replace("\\", "\\\\")
                 .replace("\"", "\\\"")
                 .replace("\r", "\\r")
-                .replace("\n", "\\n");
+                .replace("\n", "\\n")
+                .replace("<", "\\u003c")
+                .replace(">", "\\u003e")
+                .replace("&", "\\u0026");
     }
 }

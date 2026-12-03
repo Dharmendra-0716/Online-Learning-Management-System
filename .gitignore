@@ -24,3 +24,13 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Build outputs / stray artefacts — never commit these
+*.war
+*.backup
+lms-uploads/
+
+# Stale compiled classes copied into the webapp (30 Nov mixed-war
+# incident): the Maven war plugin copies web/ verbatim, so .class
+# files here get packaged into the war. Keep this folder out of git.
+web/WEB-INF/classes/
