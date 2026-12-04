@@ -32,12 +32,11 @@
         </cookie-config>
     </session-config>
 
-    <error-page>
-        <error-code>404</error-code>
-        <location>/login.html</location>
-    </error-page>
-    <error-page>
-        <error-code>500</error-code>
-        <location>/login.html</location>
-    </error-page>
+    <!-- No <error-page> mappings on purpose. The old config sent
+         every 404 and 500 to /login.html, so a broken download
+         (missing file = 404, DB error = 500) looked exactly like
+         being logged out — the user landed on the login page even
+         though the session was fine, which hid the real error
+         for hours on 4 Dec 2026. Tomcat's default error pages
+         state the real status and message instead. -->
 </web-app>
