@@ -22,6 +22,10 @@ public class QuizDAO {
         public String description;
         /** C5: minutes allowed for the quiz; null = untimed. */
         public Integer timeLimitMinutes;
+        /** Quiz timetable: null = no opening bound (always open). */
+        public Timestamp availableFrom;
+        /** Quiz timetable: null = no closing bound (never closes). */
+        public Timestamp availableUntil;
         public Timestamp createdAt;
 
         public Quiz(
@@ -42,6 +46,20 @@ public class QuizDAO {
                 String description,
                 Integer timeLimitMinutes,
                 Timestamp createdAt) {
+            this(quizId, courseId, instructorId, title, description,
+                    timeLimitMinutes, null, null, createdAt);
+        }
+
+        public Quiz(
+                int quizId,
+                int courseId,
+                int instructorId,
+                String title,
+                String description,
+                Integer timeLimitMinutes,
+                Timestamp availableFrom,
+                Timestamp availableUntil,
+                Timestamp createdAt) {
 
             this.quizId = quizId;
             this.courseId = courseId;
@@ -49,6 +67,8 @@ public class QuizDAO {
             this.title = title;
             this.description = description;
             this.timeLimitMinutes = timeLimitMinutes;
+            this.availableFrom = availableFrom;
+            this.availableUntil = availableUntil;
             this.createdAt = createdAt;
         }
     }
@@ -110,6 +130,24 @@ public class QuizDAO {
             String title,
             String description,
             Integer timeLimitMinutes) {
+        return createQuiz(
+                courseId, instructorId, title, description,
+                timeLimitMinutes, null, null);
+    }
+
+    /**
+     * Quiz timetable: availableFrom/availableUntil null = that bound
+     * is open (quiz always open when both are null). When both are
+     * set, the end must be after the start.
+     */
+    public int createQuiz(
+            int courseId,
+            int instructorId,
+            String title,
+            String description,
+            Integer timeLimitMinutes,
+            Timestamp availableFrom,
+            Timestamp availableUntil) {
 
         if (timeLimitMinutes != null
                 && (timeLimitMinutes < 1 || timeLimitMinutes > 1440)) {
@@ -117,10 +155,17 @@ public class QuizDAO {
                     "Time limit must be between 1 and 1440 minutes.");
         }
 
+        if (availableFrom != null && availableUntil != null
+                && !availableFrom.before(availableUntil)) {
+            throw new IllegalArgumentException(
+                    "Quiz end time must be after its start time.");
+        }
+
         String sql = """
                 INSERT INTO quizzes
-                (course_id, instructor_id, title, description, time_limit_minutes)
-                VALUES (?, ?, ?, ?, ?)
+                (course_id, instructor_id, title, description,
+                 time_limit_minutes, available_from, available_until)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
                 """;
 
         try (
@@ -140,6 +185,16 @@ public class QuizDAO {
                 ps.setNull(5, Types.INTEGER);
             } else {
                 ps.setInt(5, timeLimitMinutes);
+            }
+            if (availableFrom == null) {
+                ps.setNull(6, Types.TIMESTAMP);
+            } else {
+                ps.setTimestamp(6, availableFrom);
+            }
+            if (availableUntil == null) {
+                ps.setNull(7, Types.TIMESTAMP);
+            } else {
+                ps.setTimestamp(7, availableUntil);
             }
 
             int rows = ps.executeUpdate();
@@ -229,7 +284,8 @@ public class QuizDAO {
 
         String sql = """
                 SELECT quiz_id, course_id, instructor_id,
-                       title, description, time_limit_minutes, created_at
+                       title, description, time_limit_minutes,
+                       available_from, available_until, created_at
                 FROM quizzes
                 WHERE quiz_id = ?
                 """;
@@ -246,15 +302,7 @@ public class QuizDAO {
 
                 if (rs.next()) {
 
-                    return new Quiz(
-                            rs.getInt("quiz_id"),
-                            rs.getInt("course_id"),
-                            rs.getInt("instructor_id"),
-                            rs.getString("title"),
-                            rs.getString("description"),
-                            timeLimitOf(rs),
-                            rs.getTimestamp("created_at")
-                    );
+                    return quizOf(rs);
                 }
             }
 
@@ -270,6 +318,51 @@ public class QuizDAO {
     private static Integer timeLimitOf(ResultSet rs) throws SQLException {
         Object value = rs.getObject("time_limit_minutes");
         return value == null ? null : rs.getInt("time_limit_minutes");
+    }
+
+    /** Builds a Quiz from the current row of any quiz SELECT above. */
+    private static Quiz quizOf(ResultSet rs) throws SQLException {
+        return new Quiz(
+                rs.getInt("quiz_id"),
+                rs.getInt("course_id"),
+                rs.getInt("instructor_id"),
+                rs.getString("title"),
+                rs.getString("description"),
+                timeLimitOf(rs),
+                rs.getTimestamp("available_from"),
+                rs.getTimestamp("available_until"),
+                rs.getTimestamp("created_at")
+        );
+    }
+
+    /**
+     * Quiz timetable status at a moment: "UPCOMING" before
+     * availableFrom, "CLOSED" after availableUntil, otherwise
+     * "OPEN". A null bound means that side is open, so a quiz
+     * with no window at all is always OPEN.
+     */
+    public static String windowStatus(Quiz quiz, long nowMs) {
+        if (quiz.availableFrom != null
+                && nowMs < quiz.availableFrom.getTime()) {
+            return "UPCOMING";
+        }
+        if (quiz.availableUntil != null
+                && nowMs > quiz.availableUntil.getTime()) {
+            return "CLOSED";
+        }
+        return "OPEN";
+    }
+
+    /**
+     * Timestamp -> "yyyy-MM-dd'T'HH:mm:ss" (parseable by
+     * JavaScript `new Date(...)` as local time), null -> null.
+     */
+    public static String iso(Timestamp ts) {
+        if (ts == null) {
+            return null;
+        }
+        return new java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss")
+                .format(ts);
     }
 
     public int countQuestions(int quizId) {
@@ -316,7 +409,8 @@ public class QuizDAO {
 
         String sql = """
                 SELECT quiz_id, course_id, instructor_id,
-                       title, description, time_limit_minutes, created_at
+                       title, description, time_limit_minutes,
+                       available_from, available_until, created_at
                 FROM quizzes
                 WHERE course_id = ?
                 ORDER BY created_at DESC
@@ -337,17 +431,7 @@ public class QuizDAO {
 
                 while (rs.next()) {
 
-                    quizzes.add(
-                            new Quiz(
-                                    rs.getInt("quiz_id"),
-                                    rs.getInt("course_id"),
-                                    rs.getInt("instructor_id"),
-                                    rs.getString("title"),
-                                    rs.getString("description"),
-                                    timeLimitOf(rs),
-                                    rs.getTimestamp("created_at")
-                            )
-                    );
+                    quizzes.add(quizOf(rs));
                 }
             }
 
@@ -504,6 +588,8 @@ public class QuizDAO {
                        q.title,
                        q.description,
                        q.time_limit_minutes,
+                       q.available_from,
+                       q.available_until,
                        q.created_at
                 FROM quizzes q
                 INNER JOIN enrollments e
@@ -527,17 +613,7 @@ public class QuizDAO {
 
                 while (rs.next()) {
 
-                    quizzes.add(
-                            new Quiz(
-                                    rs.getInt("quiz_id"),
-                                    rs.getInt("course_id"),
-                                    rs.getInt("instructor_id"),
-                                    rs.getString("title"),
-                                    rs.getString("description"),
-                                    timeLimitOf(rs),
-                                    rs.getTimestamp("created_at")
-                            )
-                    );
+                    quizzes.add(quizOf(rs));
                 }
             }
 
@@ -558,7 +634,8 @@ public class QuizDAO {
 
     String sql = """
         SELECT quiz_id, course_id, instructor_id,
-               title, description, time_limit_minutes, created_at
+               title, description, time_limit_minutes,
+               available_from, available_until, created_at
         FROM quizzes
         WHERE instructor_id = ?
         ORDER BY created_at DESC
@@ -576,17 +653,7 @@ public class QuizDAO {
 
             while (rs.next()) {
 
-                quizzes.add(
-                    new Quiz(
-                        rs.getInt("quiz_id"),
-                        rs.getInt("course_id"),
-                        rs.getInt("instructor_id"),
-                        rs.getString("title"),
-                        rs.getString("description"),
-                        timeLimitOf(rs),
-                        rs.getTimestamp("created_at")
-                    )
-                );
+                quizzes.add(quizOf(rs));
             }
         }
 
@@ -706,13 +773,20 @@ public class QuizDAO {
 public static class SubmitResult {
         public final int score;
         public final int total;
-        /** 0 = ok, -1 = already attempted, -2 = database error, -3 = time limit exceeded. */
+        /** 0 = ok, -1 = already attempted, -2 = database error, -3 = time limit exceeded, -4 = outside the quiz timetable. */
         public final int status;
+        /** Human-readable reason for a non-zero status (null when ok). */
+        public final String message;
 
         public SubmitResult(int score, int total, int status) {
+            this(score, total, status, null);
+        }
+
+        public SubmitResult(int score, int total, int status, String message) {
             this.score = score;
             this.total = total;
             this.status = status;
+            this.message = message;
         }
     }
 
@@ -736,7 +810,7 @@ public static class SubmitResult {
 
         String attemptSql = "SELECT started_at, total_marks, attempted_at "
                 + "FROM quiz_attempts WHERE quiz_id = ? AND student_id = ? FOR UPDATE";
-        String limitSql = "SELECT time_limit_minutes FROM quizzes WHERE quiz_id = ?";
+        String limitSql = "SELECT time_limit_minutes, available_from, available_until FROM quizzes WHERE quiz_id = ?";
         String insertSql = "INSERT INTO quiz_attempts "
                 + "(quiz_id, student_id, score, total_marks, attempted_at, started_at) "
                 + "VALUES (?, ?, ?, ?, NOW(), NOW())";
@@ -768,14 +842,33 @@ public static class SubmitResult {
             }
 
             Integer timeLimit = null;
+            Timestamp availableFrom = null;
+            Timestamp availableUntil = null;
             try (PreparedStatement ps = con.prepareStatement(limitSql)) {
                 ps.setInt(1, quizId);
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
                         Object v = rs.getObject("time_limit_minutes");
                         timeLimit = v == null ? null : rs.getInt("time_limit_minutes");
+                        availableFrom = rs.getTimestamp("available_from");
+                        availableUntil = rs.getTimestamp("available_until");
                     }
                 }
+            }
+
+            // Quiz timetable: reject submits outside the window.
+            // A student who started before the close and submits
+            // after it is late, exactly like the time limit.
+            long nowMs = System.currentTimeMillis();
+            if (availableFrom != null && nowMs < availableFrom.getTime()) {
+                con.rollback();
+                return new SubmitResult(0, 0, -4,
+                        "This quiz has not opened yet.");
+            }
+            if (availableUntil != null && nowMs > availableUntil.getTime()) {
+                con.rollback();
+                return new SubmitResult(0, 0, -4,
+                        "This quiz closed. Your answers were not recorded.");
             }
 
             // C5: reject late submits server-side.

@@ -124,6 +124,36 @@ public class CreateQuizServlet extends HttpServlet {
         }
 
         // =========================
+        // Quiz Timetable (optional)
+        // The datetime-local inputs send "yyyy-MM-dd'T'HH:mm".
+        // Blank on either side = that bound is open.
+        // =========================
+        java.sql.Timestamp availableFrom = null;
+        java.sql.Timestamp availableUntil = null;
+
+        try {
+            availableFrom =
+                    parseDateTime(request.getParameter("availableFrom"));
+            availableUntil =
+                    parseDateTime(request.getParameter("availableUntil"));
+        } catch (IllegalArgumentException e) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().write(
+                    "{\"message\":\"Invalid quiz date/time. Use the date-time picker.\"}"
+            );
+            return;
+        }
+
+        if (availableFrom != null && availableUntil != null
+                && !availableFrom.before(availableUntil)) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().write(
+                    "{\"message\":\"Quiz end time must be after the start time.\"}"
+            );
+            return;
+        }
+
+        // =========================
         // Validate Course ID
         // =========================
         int courseId;
@@ -180,14 +210,26 @@ public class CreateQuizServlet extends HttpServlet {
         // =========================
         // Create Quiz
         // =========================
-        int quizId =
-                quizDAO.createQuiz(
-                        courseId,
-                        instructorId,
-                        title.trim(),
-                        description.trim(),
-                        timeLimitMinutes
-                );
+        int quizId;
+
+        try {
+            quizId =
+                    quizDAO.createQuiz(
+                            courseId,
+                            instructorId,
+                            title.trim(),
+                            description.trim(),
+                            timeLimitMinutes,
+                            availableFrom,
+                            availableUntil
+                    );
+        } catch (IllegalArgumentException e) {
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.getWriter().write(
+                    "{\"message\":\"" + e.getMessage() + "\"}"
+            );
+            return;
+        }
 
         if (quizId == -1) {
 
@@ -213,6 +255,18 @@ public class CreateQuizServlet extends HttpServlet {
                 + "\"quizId\":" + quizId
                 + "}"
         );
+    }
+
+    // ==========================================
+    // Parse a datetime-local value ("yyyy-MM-dd'T'HH:mm").
+    // Blank/missing = null (no bound). Bad format throws.
+    // ==========================================
+    private static java.sql.Timestamp parseDateTime(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        return java.sql.Timestamp.valueOf(
+                java.time.LocalDateTime.parse(raw.trim()));
     }
 
     // ==========================================

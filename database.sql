@@ -167,6 +167,8 @@ CREATE TABLE IF NOT EXISTS `quizzes` (
   `title` varchar(150) NOT NULL,
   `description` text,
   `time_limit_minutes` int DEFAULT NULL,
+  `available_from` datetime DEFAULT NULL,
+  `available_until` datetime DEFAULT NULL,
   `created_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`quiz_id`),
   KEY `course_id` (`course_id`),

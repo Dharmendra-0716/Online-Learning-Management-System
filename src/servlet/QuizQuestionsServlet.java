@@ -89,6 +89,34 @@ if (!dao.isStudentEnrolled(studentId, quiz.courseId)) {
     return;
 }
 
+            // Quiz timetable: questions must not load outside the
+            // window. The start button is hidden/disabled by then,
+            // but the server is the real gate — a direct URL hit
+            // must fail here too, before startAttempt stamps the
+            // attempt (a stamp before the open time would otherwise
+            // burn the time limit while the student waits).
+            long nowMs = System.currentTimeMillis();
+            if (quiz.availableFrom != null
+                    && nowMs < quiz.availableFrom.getTime()) {
+                response.setStatus(HttpServletResponse.SC_CONFLICT);
+                response.getWriter().write(
+                    "{\"message\":\"This quiz opens on "
+                    + displayTime(quiz.availableFrom)
+                    + ". Please come back then.\"}"
+                );
+                return;
+            }
+            if (quiz.availableUntil != null
+                    && nowMs > quiz.availableUntil.getTime()) {
+                response.setStatus(HttpServletResponse.SC_CONFLICT);
+                response.getWriter().write(
+                    "{\"message\":\"This quiz closed on "
+                    + displayTime(quiz.availableUntil)
+                    + ".\"}"
+                );
+                return;
+            }
+
             // C5: stamp the attempt start (first fetch). The
             // placeholder row records started_at + the question
             // count snapshot; later fetches keep the original start.
@@ -173,6 +201,13 @@ if (!dao.isStudentEnrolled(studentId, quiz.courseId)) {
                 "{\"message\":\"Unable to load quiz questions.\"}"
             );
         }
+    }
+
+    /** "06 Dec 2026, 10:00 AM" for timetable messages. */
+    private static String displayTime(java.sql.Timestamp ts) {
+        return new java.text.SimpleDateFormat(
+                "dd MMM yyyy, hh:mm a", java.util.Locale.ENGLISH)
+                .format(ts);
     }
 
     private String escapeJson(String value) {
