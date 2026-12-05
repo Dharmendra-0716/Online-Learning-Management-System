@@ -111,6 +111,44 @@ public class InstructorQuizListServlet extends HttpServlet {
                     )
                     .append("\"");
 
+                // Quiz timetable + duration, so the instructor
+                // can see the window and limit on each quiz card.
+                json.append(",");
+
+                json.append("\"timeLimitMinutes\":")
+                    .append(quiz.timeLimitMinutes == null
+                        ? "null"
+                        : quiz.timeLimitMinutes);
+
+                json.append(",");
+
+                json.append("\"availableFrom\":");
+                if (quiz.availableFrom == null) {
+                    json.append("null");
+                } else {
+                    json.append("\"")
+                        .append(QuizDAO.iso(quiz.availableFrom))
+                        .append("\"");
+                }
+
+                json.append(",");
+
+                json.append("\"availableUntil\":");
+                if (quiz.availableUntil == null) {
+                    json.append("null");
+                } else {
+                    json.append("\"")
+                        .append(QuizDAO.iso(quiz.availableUntil))
+                        .append("\"");
+                }
+
+                json.append(",");
+
+                json.append("\"status\":\"")
+                    .append(QuizDAO.windowStatus(
+                        quiz, System.currentTimeMillis()))
+                    .append("\"");
+
                 json.append("}");
             }
 

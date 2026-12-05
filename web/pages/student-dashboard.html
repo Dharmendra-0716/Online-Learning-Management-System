@@ -1474,6 +1474,62 @@ function escapeHtml(value) {
         .replace(/'/g, "&#039;");
 }
 
+// =========================
+// QUIZ TIMETABLE HELPERS
+// =========================
+
+// "2026-12-06T10:00:00" -> "06 Dec 2026, 10:00 AM"
+function formatQuizTime(iso) {
+
+    if (!iso) {
+        return "";
+    }
+
+    const date = new Date(iso);
+
+    if (isNaN(date)) {
+        return iso;
+    }
+
+    return date.toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+    });
+}
+
+function quizWindowText(quiz) {
+
+    if (!quiz.availableFrom && !quiz.availableUntil) {
+        return "Always open";
+    }
+
+    const from = quiz.availableFrom
+        ? formatQuizTime(quiz.availableFrom)
+        : "—";
+
+    const until = quiz.availableUntil
+        ? formatQuizTime(quiz.availableUntil)
+        : "—";
+
+    return from + " → " + until;
+}
+
+function quizStatusLabel(status) {
+
+    if (status === "UPCOMING") {
+        return "🕐 Upcoming";
+    }
+
+    if (status === "CLOSED") {
+        return "🔒 Closed";
+    }
+
+    return "🟢 Open";
+}
+
 async function loadQuizzes() {
 
     const container = document.getElementById("quizzesContainer");
@@ -1519,8 +1575,12 @@ card.innerHTML = `
             <h4>${escapeHtml(quiz.title)}</h4>
             <p>${escapeHtml(quiz.description || "No description available.")}</p>
             <span class="quiz-status">
-    ${quiz.attempted ? "✓ Completed" : "Available"}
+    ${quiz.attempted ? "✓ Completed" : quizStatusLabel(quiz.status)}
 </span>
+            <p style="margin: 6px 0 0; font-size: 13px; color: #475569;">
+                ${quiz.timeLimitMinutes ? "⏱ Duration: " + quiz.timeLimitMinutes + " min<br>" : ""}
+                📅 ${quizWindowText(quiz)}
+            </p>
         </div>
     </div>
 
@@ -1536,6 +1596,18 @@ ${quiz.attempted
                 ✓ Completed
             </button>
        </div>`
+    : quiz.status === "UPCOMING"
+    ? `<button
+            class="quiz-start-button"
+            disabled>
+            🕐 Opens ${formatQuizTime(quiz.availableFrom)}
+       </button>`
+    : quiz.status === "CLOSED"
+    ? `<button
+            class="quiz-start-button"
+            disabled>
+            🔒 Closed
+       </button>`
     : `<button
             class="quiz-start-button"
             onclick="startQuiz(${quiz.quizId})">

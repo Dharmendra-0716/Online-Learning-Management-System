@@ -178,8 +178,44 @@ if (attempted) {
         .append(result.get("totalMarks"));
 
 }
-                
+                // Quiz timetable + duration, so the student card
+                // can show when the quiz opens/closes, how long
+                // it runs, and its server-computed status.
+                json.append(",");
 
+                json.append("\"timeLimitMinutes\":")
+                    .append(quiz.timeLimitMinutes == null
+                        ? "null"
+                        : quiz.timeLimitMinutes);
+
+                json.append(",");
+
+                json.append("\"availableFrom\":");
+                if (quiz.availableFrom == null) {
+                    json.append("null");
+                } else {
+                    json.append("\"")
+                        .append(QuizDAO.iso(quiz.availableFrom))
+                        .append("\"");
+                }
+
+                json.append(",");
+
+                json.append("\"availableUntil\":");
+                if (quiz.availableUntil == null) {
+                    json.append("null");
+                } else {
+                    json.append("\"")
+                        .append(QuizDAO.iso(quiz.availableUntil))
+                        .append("\"");
+                }
+
+                json.append(",");
+
+                json.append("\"status\":\"")
+                    .append(QuizDAO.windowStatus(
+                        quiz, System.currentTimeMillis()))
+                    .append("\"");
 
                 json.append("}");
             }

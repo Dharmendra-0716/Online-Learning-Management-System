@@ -221,6 +221,24 @@ public class QuizSubmitServlet extends HttpServlet {
                 return;
             }
 
+            if (result.status == -4) {
+
+                // Quiz timetable: submitted outside the open window.
+                response.setStatus(
+                        HttpServletResponse.SC_CONFLICT
+                );
+
+                response.getWriter().write(
+                        "{\"message\":\""
+                        + (result.message != null
+                            ? result.message
+                            : "This quiz is not open right now.")
+                        + "\"}"
+                );
+
+                return;
+            }
+
             if (result.status == -2) {
 
                 response.setStatus(

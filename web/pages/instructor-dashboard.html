@@ -1404,6 +1404,39 @@
         </div>
 
 
+        <div class="form-group">
+
+            <label for="quizAvailableFrom">
+                Opens On (optional)
+            </label>
+
+            <input
+                type="datetime-local"
+                id="quizAvailableFrom"
+                name="availableFrom">
+
+        </div>
+
+
+        <div class="form-group">
+
+            <label for="quizAvailableUntil">
+                Closes On (optional)
+            </label>
+
+            <input
+                type="datetime-local"
+                id="quizAvailableUntil"
+                name="availableUntil">
+
+        </div>
+
+        <p style="margin: -8px 0 4px; font-size: 13px; color: #64748b;">
+            Leave both blank to keep the quiz always open.
+            Students can only start the quiz between these times.
+        </p>
+
+
         <button
             type="submit"
             class="upload-button">
@@ -3413,6 +3446,62 @@ async function viewQuizResults(quizId) {
     }
 }
 
+// =========================
+// QUIZ TIMETABLE HELPERS
+// =========================
+
+// "2026-12-06T10:00:00" -> "06 Dec 2026, 10:00 AM"
+function formatQuizTime(iso) {
+
+    if (!iso) {
+        return "";
+    }
+
+    const date = new Date(iso);
+
+    if (isNaN(date)) {
+        return iso;
+    }
+
+    return date.toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+    });
+}
+
+function quizWindowText(quiz) {
+
+    if (!quiz.availableFrom && !quiz.availableUntil) {
+        return "Always open";
+    }
+
+    const from = quiz.availableFrom
+        ? formatQuizTime(quiz.availableFrom)
+        : "—";
+
+    const until = quiz.availableUntil
+        ? formatQuizTime(quiz.availableUntil)
+        : "—";
+
+    return from + " → " + until;
+}
+
+function quizStatusLabel(status) {
+
+    if (status === "UPCOMING") {
+        return "🕐 Upcoming";
+    }
+
+    if (status === "CLOSED") {
+        return "🔒 Closed";
+    }
+
+    return "🟢 Open";
+}
+
 async function loadInstructorQuizzes() {
 
     const container =
@@ -3488,6 +3577,14 @@ async function loadInstructorQuizzes() {
                                     quiz.description ||
                                     "No description available."
                                 )}
+                            </p>
+
+                            <p style="margin-top: 8px; font-size: 13px; color: #475569;">
+                                ${quiz.timeLimitMinutes
+                                    ? "⏱ " + quiz.timeLimitMinutes + " min &nbsp;•&nbsp; "
+                                    : ""}
+                                📅 ${quizWindowText(quiz)}
+                                &nbsp;•&nbsp; ${quizStatusLabel(quiz.status)}
                             </p>
 
                         </div>
@@ -3759,6 +3856,25 @@ document
                     new URLSearchParams(
                         new FormData(form)
                     );
+
+                // Quiz timetable: closing time must be after the
+                // opening time (the server checks this too).
+                const availableFrom =
+                    formData.get("availableFrom");
+                const availableUntil =
+                    formData.get("availableUntil");
+
+                if (availableFrom && availableUntil &&
+                    availableUntil <= availableFrom) {
+
+                    message.style.color =
+                        "#dc2626";
+
+                    message.textContent =
+                        "❌ Closing time must be after the opening time.";
+
+                    return;
+                }
 
                 const response =
                     await fetch(
