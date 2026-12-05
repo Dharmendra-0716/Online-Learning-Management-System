@@ -126,10 +126,32 @@ if (!dao.isStudentEnrolled(studentId, quiz.courseId)) {
                     dao.getQuestionsByQuiz(quizId);
 
             // C5: tell the client the limit (if any) so it can show
-            // a countdown. The server still enforces it on submit.
+            // a countdown. The remaining seconds come from the
+            // server-side started_at, so reloading the page never
+            // restarts the clock. The server still enforces the
+            // limit on submit.
             if (quiz.timeLimitMinutes != null) {
                 response.setHeader("X-Quiz-Time-Limit-Minutes",
                         String.valueOf(quiz.timeLimitMinutes));
+                QuizDAO.AttemptInfo info =
+                        dao.getAttemptInfo(quizId, studentId);
+                if (info != null && info.startedAt != null) {
+                    long elapsedSec =
+                            (System.currentTimeMillis()
+                                - info.startedAt.getTime()) / 1000L;
+                    long remainingSec =
+                            (long) quiz.timeLimitMinutes * 60L - elapsedSec;
+                    if (remainingSec <= 0) {
+                        response.setStatus(
+                                HttpServletResponse.SC_CONFLICT);
+                        response.getWriter().write(
+                            "{\"message\":\"Time limit exceeded. Your answers were not recorded.\"}"
+                        );
+                        return;
+                    }
+                    response.setHeader("X-Quiz-Remaining-Seconds",
+                            String.valueOf(remainingSec));
+                }
             }
 
             response.setContentType("application/json");
