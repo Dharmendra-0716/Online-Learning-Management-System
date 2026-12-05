@@ -1530,6 +1530,18 @@ function quizStatusLabel(status) {
     return "🟢 Open";
 }
 
+// Seconds -> "05:00" for the quiz countdown.
+function formatCountdown(totalSeconds) {
+
+    const s = Math.max(0, totalSeconds);
+
+    const minutes = Math.floor(s / 60);
+    const seconds = s % 60;
+
+    return String(minutes).padStart(2, "0")
+        + ":" + String(seconds).padStart(2, "0");
+}
+
 async function loadQuizzes() {
 
     const container = document.getElementById("quizzesContainer");
@@ -1650,6 +1662,24 @@ async function startQuiz(quizId) {
 
         const questions = result;
 
+        // Quiz countdown: remaining seconds come from the server
+        // (attempt started_at), so reloading the page never
+        // restarts the clock. Falls back to the full limit when
+        // the server only sent that.
+        const remainingHeader =
+            response.headers.get("X-Quiz-Remaining-Seconds");
+        const limitHeader =
+            response.headers.get("X-Quiz-Time-Limit-Minutes");
+        let remainingSeconds = null;
+        if (remainingHeader !== null) {
+            remainingSeconds = parseInt(remainingHeader, 10);
+        } else if (limitHeader !== null) {
+            remainingSeconds = parseInt(limitHeader, 10) * 60;
+        }
+        if (remainingSeconds !== null && isNaN(remainingSeconds)) {
+            remainingSeconds = null;
+        }
+
         if (!Array.isArray(questions) || questions.length === 0) {
             alert("This quiz has no questions yet.");
             return;
@@ -1659,6 +1689,22 @@ async function startQuiz(quizId) {
             <div class="quiz-attempt-box">
 
                 <h2>🎯 Quiz</h2>
+
+                ${remainingSeconds !== null
+                    ? `<div id="quizTimer" style="
+                            position: sticky;
+                            top: 0;
+                            z-index: 5;
+                            text-align: center;
+                            font-size: 20px;
+                            font-weight: 800;
+                            padding: 10px;
+                            margin-bottom: 16px;
+                            border-radius: 8px;
+                            background: #eef2ff;
+                            color: #1e293b;
+                        ">⏱ Time left: ${formatCountdown(remainingSeconds)}</div>`
+                    : ""}
 
                 <form id="quizAttemptForm">
         `;
@@ -1835,11 +1881,114 @@ const submitData = new URLSearchParams(formData);
         }
     });
 
+    // Countdown: ticks every second from the server's remaining
+    // time. Under a minute it turns red. At zero the attempt
+    // auto-submits (partial answers allowed); the server still
+    // rejects a submit that arrives after the limit.
+    if (remainingSeconds !== null) {
+        const quizTimerId = setInterval(() => {
+            remainingSeconds -= 1;
+            const timerEl = document.getElementById("quizTimer");
+            if (!timerEl) {
+                clearInterval(quizTimerId);
+                return;
+            }
+            timerEl.textContent =
+                "⏱ Time left: " + formatCountdown(remainingSeconds);
+            if (remainingSeconds <= 60) {
+                timerEl.style.background = "#fee2e2";
+                timerEl.style.color = "#b91c1c";
+            }
+            if (remainingSeconds <= 0) {
+                clearInterval(quizTimerId);
+                autoSubmitQuiz(quizId);
+            }
+        }, 1000);
+    }
+
     } catch (error) {
 
         console.error("Quiz error:", error);
 
         alert(error.message || "Unable to open quiz.");
+    }
+}
+
+// Time ran out: submit whatever is answered (confirm=true lets
+// a partial attempt through). Posts the data directly, so the
+// form's `required` validation does not block it.
+async function autoSubmitQuiz(quizId) {
+
+    const form = document.getElementById("quizAttemptForm");
+
+    if (!form) {
+        return;
+    }
+
+    const submitButton = form.querySelector('button[type="submit"]');
+    if (submitButton) {
+        submitButton.disabled = true;
+    }
+
+    const formData = new FormData(form);
+    formData.append("quizId", quizId);
+    formData.append("confirm", "true");
+
+    try {
+
+        const response = await fetch("/lms/quiz-submit", {
+            method: "POST",
+            body: new URLSearchParams(formData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            alert(result.message || "Time is up. Unable to submit quiz.");
+            loadQuizzes();
+            return;
+        }
+
+        document.getElementById("quizzesContainer").innerHTML = `
+            <div class="quiz-attempt-box">
+
+                <h2>⏱ Time's Up!</h2>
+
+                <div style="
+                    text-align:center;
+                    padding:30px;
+                ">
+
+                    <h3>Your Score</h3>
+
+                    <div style="
+                        font-size:38px;
+                        font-weight:800;
+                        margin:15px 0;
+                    ">
+                        ${result.score} / ${result.totalMarks}
+                    </div>
+
+                    <p>
+                        Your quiz was submitted automatically when the time ran out.
+                    </p>
+
+                    <button
+                        class="action-button"
+                        onclick="loadQuizzes()">
+                        Back to Quizzes
+                    </button>
+
+                </div>
+
+            </div>
+        `;
+
+    } catch (error) {
+
+        console.error("Quiz auto-submit error:", error);
+
+        alert("Time is up. Server error while submitting quiz.");
     }
 }
 
