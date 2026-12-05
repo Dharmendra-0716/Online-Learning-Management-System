@@ -141,6 +141,11 @@ if (!dao.isStudentEnrolled(studentId, quiz.courseId)) {
                                 - info.startedAt.getTime()) / 1000L;
                     long remainingSec =
                             (long) quiz.timeLimitMinutes * 60L - elapsedSec;
+                    // Safety net: a started_at in the future (clock
+                    // skew, or an old NOW()-stamped row) must never
+                    // give MORE than the full limit.
+                    remainingSec = Math.min(remainingSec,
+                            (long) quiz.timeLimitMinutes * 60L);
                     if (remainingSec <= 0) {
                         response.setStatus(
                                 HttpServletResponse.SC_CONFLICT);

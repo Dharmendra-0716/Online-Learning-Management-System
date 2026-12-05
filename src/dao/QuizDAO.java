@@ -754,14 +754,22 @@ public class QuizDAO {
             System.err.println("[QuizDAO] startAttempt: cannot count questions: " + e.getMessage());
             return;
         }
+        // The start instant is stamped from the JVM clock, not
+        // MySQL NOW(): NOW() is wall time in MySQL's timezone,
+        // and the driver re-interprets it in serverTimezone, so
+        // under serverTimezone=UTC an IST NOW() came back 5:30 in
+        // the future and the countdown showed 334:32 for a 5-min
+        // quiz. A Java-stamped value round-trips exactly, whatever
+        // the env var says.
         String sql = "INSERT IGNORE INTO quiz_attempts "
                 + "(quiz_id, student_id, score, total_marks, attempted_at, started_at) "
-                + "VALUES (?, ?, 0, ?, NULL, NOW())";
+                + "VALUES (?, ?, 0, ?, NULL, ?)";
         try (Connection con = DBConnection.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, quizId);
             ps.setInt(2, studentId);
             ps.setInt(3, total);
+            ps.setTimestamp(4, new Timestamp(System.currentTimeMillis()));
             ps.executeUpdate();
         } catch (SQLException | IllegalStateException e) {
             // Most likely the started_at column does not exist yet.
@@ -813,7 +821,7 @@ public static class SubmitResult {
         String limitSql = "SELECT time_limit_minutes, available_from, available_until FROM quizzes WHERE quiz_id = ?";
         String insertSql = "INSERT INTO quiz_attempts "
                 + "(quiz_id, student_id, score, total_marks, attempted_at, started_at) "
-                + "VALUES (?, ?, ?, ?, NOW(), NOW())";
+                + "VALUES (?, ?, ?, ?, NOW(), ?)";
         String updateSql = "UPDATE quiz_attempts SET score = ?, total_marks = ?, "
                 + "attempted_at = NOW() WHERE quiz_id = ? AND student_id = ? AND attempted_at IS NULL";
 
@@ -923,6 +931,9 @@ public static class SubmitResult {
                     ps.setInt(2, studentId);
                     ps.setInt(3, score);
                     ps.setInt(4, total);
+                    // Same JVM-clock stamp as startAttempt (see above).
+                    ps.setTimestamp(5,
+                            new Timestamp(System.currentTimeMillis()));
                     ps.executeUpdate();
                 }
             }
