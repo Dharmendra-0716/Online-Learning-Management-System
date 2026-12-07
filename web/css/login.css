@@ -153,6 +153,49 @@ body {
     font-size: 13px;
 }
 
+/* PASSWORD VISIBILITY TOGGLE */
+
+.password-field {
+    position: relative;
+}
+
+.password-field input {
+    padding-right: 48px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: #64748b;
+    cursor: pointer;
+}
+
+.password-toggle:hover {
+    color: #4f46e5;
+    background: #eef2ff;
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid #4f46e5;
+    outline-offset: 1px;
+}
+
+.password-toggle svg {
+    width: 22px;
+    height: 22px;
+}
+
 /* REMEMBER */
 
 .remember {

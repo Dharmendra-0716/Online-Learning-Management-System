@@ -43,3 +43,33 @@ document.getElementById("loginForm").addEventListener("submit", async function (
         alert("Unable to connect to the server.");
     }
 });
+
+// Show/hide password (eye toggle on the login form).
+(function () {
+
+    const toggle = document.getElementById("passwordToggle");
+    const input = document.getElementById("password");
+
+    if (!toggle || !input) {
+        return;
+    }
+
+    const eyeOpen = toggle.querySelector(".eye-open");
+    const eyeOff = toggle.querySelector(".eye-off");
+
+    toggle.addEventListener("click", function () {
+
+        const show = input.type === "password";
+
+        input.type = show ? "text" : "password";
+
+        eyeOpen.style.display = show ? "none" : "";
+        eyeOff.style.display = show ? "" : "none";
+
+        toggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+        toggle.setAttribute("aria-pressed", String(show));
+        toggle.setAttribute("title", show ? "Hide password" : "Show password");
+
+        input.focus();
+    });
+})();
