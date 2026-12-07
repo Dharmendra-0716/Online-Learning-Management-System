@@ -235,6 +235,166 @@ public List<Course> getCoursesByInstructor(int instructorId, int limit, int offs
     return courses;
 }
 
+    /** My Courses page: instructor's courses with live counts of
+        enrolled students, materials, assignments and quizzes —
+        one query, no N+1 calls from the frontend. */
+    public List<CourseStats> getCoursesByInstructorWithStats(int instructorId) {
+
+        List<CourseStats> courses = new ArrayList<>();
+
+        String query = """
+                SELECT
+                    c.course_id,
+                    c.title,
+                    c.description,
+                    u.name AS instructor_name,
+                    (SELECT COUNT(*) FROM enrollments e
+                        WHERE e.course_id = c.course_id) AS student_count,
+                    (SELECT COUNT(*) FROM materials m
+                        WHERE m.course_id = c.course_id) AS material_count,
+                    (SELECT COUNT(*) FROM assignments a
+                        WHERE a.course_id = c.course_id) AS assignment_count,
+                    (SELECT COUNT(*) FROM quizzes q
+                        WHERE q.course_id = c.course_id) AS quiz_count
+                FROM courses c
+                JOIN users u
+                    ON c.instructor_id = u.user_id
+                WHERE c.instructor_id = ?
+                ORDER BY c.course_id DESC
+                """;
+
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(query)) {
+
+            statement.setInt(1, instructorId);
+
+            try (ResultSet result = statement.executeQuery()) {
+
+                while (result.next()) {
+
+                    CourseStats course = new CourseStats();
+
+                    course.setCourseId(
+                            result.getInt("course_id")
+                    );
+
+                    course.setTitle(
+                            result.getString("title")
+                    );
+
+                    course.setDescription(
+                            result.getString("description")
+                    );
+
+                    course.setInstructorName(
+                            result.getString("instructor_name")
+                    );
+
+                    course.setStudentCount(
+                            result.getInt("student_count")
+                    );
+
+                    course.setMaterialCount(
+                            result.getInt("material_count")
+                    );
+
+                    course.setAssignmentCount(
+                            result.getInt("assignment_count")
+                    );
+
+                    course.setQuizCount(
+                            result.getInt("quiz_count")
+                    );
+
+                    courses.add(course);
+                }
+            }
+
+        } catch (Exception e) {
+
+            e.printStackTrace();
+        }
+
+        return courses;
+    }
+
+    public static class CourseStats {
+
+        private int courseId;
+        private String title;
+        private String description;
+        private String instructorName;
+        private int studentCount;
+        private int materialCount;
+        private int assignmentCount;
+        private int quizCount;
+
+        public int getCourseId() {
+            return courseId;
+        }
+
+        public void setCourseId(int courseId) {
+            this.courseId = courseId;
+        }
+
+        public String getTitle() {
+            return title;
+        }
+
+        public void setTitle(String title) {
+            this.title = title;
+        }
+
+        public String getDescription() {
+            return description;
+        }
+
+        public void setDescription(String description) {
+            this.description = description;
+        }
+
+        public String getInstructorName() {
+            return instructorName;
+        }
+
+        public void setInstructorName(String instructorName) {
+            this.instructorName = instructorName;
+        }
+
+        public int getStudentCount() {
+            return studentCount;
+        }
+
+        public void setStudentCount(int studentCount) {
+            this.studentCount = studentCount;
+        }
+
+        public int getMaterialCount() {
+            return materialCount;
+        }
+
+        public void setMaterialCount(int materialCount) {
+            this.materialCount = materialCount;
+        }
+
+        public int getAssignmentCount() {
+            return assignmentCount;
+        }
+
+        public void setAssignmentCount(int assignmentCount) {
+            this.assignmentCount = assignmentCount;
+        }
+
+        public int getQuizCount() {
+            return quizCount;
+        }
+
+        public void setQuizCount(int quizCount) {
+            this.quizCount = quizCount;
+        }
+    }
+
     // =========================
 // CREATE COURSE
 // =========================
@@ -244,7 +404,6 @@ public boolean createCourse(
         String description,
         String syllabus,
         int instructorId) {
-
     if (title != null && title.length() > 150) {
         throw new IllegalArgumentException(
                 "Course title must be 150 characters or fewer.");

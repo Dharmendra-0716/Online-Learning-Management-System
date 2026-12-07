@@ -515,6 +515,17 @@
         .chart-value { width: 130px; flex: none; font-size: 12px; font-weight: 700; color: #0f172a; text-align: right; }
         .empty-state { padding: 25px; text-align: center; color: #94a3b8; font-size: 11px; }
 
+        /* My Courses summary, search and per-course stats */
+        .my-courses-summary { display: flex; gap: 16px; margin-bottom: 20px; }
+        .my-courses-summary-item { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 20px; }
+        .my-courses-summary-item strong { display: block; font-size: 28px; color: #1e293b; }
+        .my-courses-summary-item span { color: #64748b; font-size: 14px; }
+        .my-courses-search { margin-bottom: 20px; }
+        .my-courses-search input { width: 100%; padding: 12px 16px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; }
+        .course-desc { color: #64748b; font-size: 14px; margin-top: 6px; }
+        .course-stats { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 10px; color: #475569; font-size: 14px; }
+        .course-stats span { white-space: nowrap; }
+
         /* One section at a time, like the student dashboard */
         .dashboard-section { display: none !important; animation: pageIn .28s ease; }
         .dashboard-section.active-section { display: block !important; }
@@ -566,12 +577,12 @@
                 Overview
             </a>
 
-            <a href="#coursesSection" class="nav-link">
+            <a href="#myCoursesSection" class="nav-link">
                 <span>📚</span>
                 My Courses
             </a>
 
-            <a href="#coursesSection" class="nav-link" id="createCourseNavLink">
+            <a href="#createCourseSection" class="nav-link">
                 <span>➕</span>
                 Create Course
             </a>
@@ -861,7 +872,7 @@
 
                 <button
                     class="quick-action"
-                    onclick="scrollToSection('coursesSection')">
+                    onclick="scrollToSection('myCoursesSection')">
 
                     <span>📚</span>
 
@@ -938,7 +949,9 @@
 
         <!-- ================= COURSES ================= -->
 
-        <section class="panel dashboard-section" id="coursesSection" data-title="My Courses">
+        <!-- ================= MY COURSES ================= -->
+
+        <section class="panel dashboard-section" id="myCoursesSection" data-title="My Courses">
 
             <div class="panel-heading">
 
@@ -950,6 +963,60 @@
 
                     <h3>
                         My Courses
+                    </h3>
+
+                </div>
+
+            </div>
+
+            <div class="my-courses-summary">
+
+                <div class="my-courses-summary-item">
+                    <strong id="myCoursesTotal">0</strong>
+                    <span>Total Courses</span>
+                </div>
+
+                <div class="my-courses-summary-item">
+                    <strong id="myCoursesStudents">0</strong>
+                    <span>Total Students</span>
+                </div>
+
+            </div>
+
+            <div class="my-courses-search">
+                <input
+                    type="text"
+                    id="myCourseSearch"
+                    placeholder="Search courses by title..."
+                    oninput="filterMyCourses()"
+                >
+            </div>
+
+            <div id="myCoursesContainer">
+
+                <div class="loading-message">
+                    Loading courses...
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= CREATE COURSE ================= -->
+
+        <section class="panel dashboard-section" id="createCourseSection" data-title="Create Course">
+
+            <div class="panel-heading">
+
+                <div>
+
+                    <span class="section-label">
+                        COURSE MANAGEMENT
+                    </span>
+
+                    <h3>
+                        Create Course
                     </h3>
 
                 </div>
@@ -1005,15 +1072,6 @@
     </div>
 
 </div>
-
-
-            <div id="coursesContainer">
-
-                <div class="loading-message">
-                    Loading courses...
-                </div>
-
-            </div>
 
         </section>
 
@@ -1933,9 +1991,6 @@ function setInstructorName(name) {
 
 async function loadCourses() {
 
-    const container =
-        document.getElementById("coursesContainer");
-
     const courseSelect =
         document.getElementById("courseId");
 
@@ -1985,79 +2040,6 @@ async function loadCourses() {
 
         });
 
-
-        /*
-         * Course cards
-         */
-
-        if (courses.length === 0) {
-
-            container.innerHTML = `
-                <div class="empty-message">
-                    No courses are available yet.
-                </div>
-            `;
-
-            return;
-        }
-
-
-        let html = "";
-
-        courses.forEach(course => {
-
-            html += `
-
-                <div class="learning-course">
-
-                    <div class="course-logo java-logo">
-                        📘
-                    </div>
-
-                    <div class="course-info">
-
-                        <div class="course-management">
-
-                            <div>
-
-                                <h4>
-                                    ${escapeHtml(course.title)}
-                                </h4>
-
-                                <div class="course-meta">
-
-                                    <span>
-                                        🆔 Course ID:
-                                        ${course.courseId}
-                                    </span>
-
-                                    <span>
-                                        👨‍🏫
-                                        ${escapeHtml(course.instructorName || "Instructor")}
-                                    </span>
-
-                                </div>
-
-                            </div>
-
-                            <button
-                                onclick="selectCourse(${course.courseId})">
-
-                                Manage
-
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                </div>
-            `;
-        });
-
-
-        container.innerHTML = html;
-
         syncAssignmentCourses();
 
         /* Enable the Create Quiz quick action now that courses exist (L12),
@@ -2065,6 +2047,53 @@ async function loadCourses() {
         const quizBtn = document.getElementById("createQuizQuickAction");
         if (quizBtn) quizBtn.disabled = false;
         if (courses.length) loadMaterials(courses[0].courseId);
+
+    } catch (error) {
+
+        console.error(error);
+
+        courseSelect.innerHTML =
+            '<option value="">Unable to load courses</option>';
+    }
+
+    syncAssignmentCourses();
+}
+
+
+/* ================= MY COURSES (WITH STATS) ================= */
+
+let myCoursesData = [];
+
+async function loadMyCourses() {
+
+    const container =
+        document.getElementById("myCoursesContainer");
+
+    try {
+
+        const response =
+            await fetch("/lms/instructor-my-courses");
+
+        if (!response.ok) {
+
+            throw new Error(
+                "Unable to load courses."
+            );
+        }
+
+        const courses =
+            await response.json();
+
+        myCoursesData = courses;
+
+        document.getElementById("myCoursesTotal")
+            .textContent = courses.length;
+
+        document.getElementById("myCoursesStudents")
+            .textContent = courses.reduce(
+                (sum, course) => sum + (course.studentCount || 0), 0);
+
+        renderMyCourses(courses);
 
     } catch (error) {
 
@@ -2079,12 +2108,129 @@ async function loadCourses() {
             </div>
 
         `;
+    }
+}
 
-        courseSelect.innerHTML =
-            '<option value="">Unable to load courses</option>';
+function renderMyCourses(courses, emptyMessage) {
+
+    const container =
+        document.getElementById("myCoursesContainer");
+
+    if (courses.length === 0) {
+
+        container.innerHTML = `
+
+            <div class="empty-message">
+
+                ${emptyMessage || "No courses yet. Create your first course from the Create Course section."}
+
+            </div>
+
+        `;
+
+        return;
     }
 
-    syncAssignmentCourses();
+    let html = "";
+
+    courses.forEach(course => {
+
+        const description = course.description
+            ? `<p class="course-desc">${escapeHtml(course.description)}</p>`
+            : "";
+
+        html += `
+
+            <div class="learning-course">
+
+                <div class="course-logo java-logo">
+                    📘
+                </div>
+
+                <div class="course-info">
+
+                    <div class="course-management">
+
+                        <div>
+
+                            <h4>
+                                ${escapeHtml(course.title)}
+                            </h4>
+
+                            ${description}
+
+                            <div class="course-meta">
+
+                                <span>
+                                    🆔 Course ID:
+                                    ${course.courseId}
+                                </span>
+
+                                <span>
+                                    👨‍🏫
+                                    ${escapeHtml(course.instructorName || "Instructor")}
+                                </span>
+
+                            </div>
+
+                            <div class="course-stats">
+
+                                <span>
+                                    👥 ${course.studentCount || 0} students
+                                </span>
+
+                                <span>
+                                    📄 ${course.materialCount || 0} materials
+                                </span>
+
+                                <span>
+                                    📝 ${course.assignmentCount || 0} assignments
+                                </span>
+
+                                <span>
+                                    🎯 ${course.quizCount || 0} quizzes
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <button
+                            onclick="selectCourse(${course.courseId})">
+
+                            Manage
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </div>
+        `;
+    });
+
+    container.innerHTML = html;
+}
+
+function filterMyCourses() {
+
+    const query =
+        document.getElementById("myCourseSearch")
+            .value.trim().toLowerCase();
+
+    if (!query) {
+
+        renderMyCourses(myCoursesData);
+
+        return;
+    }
+
+    renderMyCourses(
+        myCoursesData.filter(course =>
+            (course.title || "").toLowerCase().includes(query)),
+        "No courses match your search."
+    );
 }
 
 async function loadStudents() {
@@ -2258,6 +2404,7 @@ document
 
             // Refresh course list
             loadCourses();
+            loadMyCourses();
 
         } catch (error) {
 
@@ -3866,6 +4013,12 @@ function showSection(id) {
         loadAnalytics();
     }
 
+    /* Load course stats every time My Courses opens, so the
+       counts always show the latest enrolments and content. */
+    if (target.id === "myCoursesSection") {
+        loadMyCourses();
+    }
+
 }
 
 function setupNavigation() {
@@ -3876,14 +4029,9 @@ function setupNavigation() {
             const id = link.getAttribute("href").substring(1);
             showSection(id);
             /* showSection() highlights the first link for the section;
-               highlight the link actually clicked instead (L6: "Create
-               Course" and "Performance" share a section with another link). */
+               highlight the link actually clicked instead. */
             document.querySelectorAll(".nav-link").forEach(x => x.classList.remove("active"));
             link.classList.add("active");
-            if (link.id === "createCourseNavLink") {
-                const form = document.getElementById("createCourseForm");
-                if (form) setTimeout(() => form.scrollIntoView({ behavior: "smooth", block: "center" }), 80);
-            }
             history.replaceState(null, "", "#" + id);
         });
     });
