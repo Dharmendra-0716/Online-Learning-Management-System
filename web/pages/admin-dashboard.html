@@ -47,6 +47,13 @@
         .toast{position:fixed;right:20px;bottom:20px;background:#0f172a;color:#fff;padding:11px 15px;border-radius:9px;font-size:11px;display:none;z-index:1200}
         .toast.show{display:block}.empty-state{padding:25px;text-align:center;color:#94a3b8;font-size:11px}
         .nav-link{cursor:pointer}
+        /* Admin profile card (same look as instructor settings) */
+        .settings-body{padding:28px !important}
+        .settings-card{padding:22px !important;border:1px solid #e6eaf2 !important;border-radius:18px !important;background:linear-gradient(180deg,#fbfcff,#f7f8fc) !important}
+        .settings-card p{color:#68768b}
+        .account-details{display:grid;gap:14px;margin-top:10px}
+        .account-detail{display:flex;justify-content:space-between;gap:12px}
+        .account-detail span{color:#64748b}
         .dashboard-section{display:none}
         .dashboard-section.active-section{display:block}
         .stats.dashboard-section.active-section{display:grid}
@@ -71,7 +78,7 @@
             <a href="#settingsSection" class="nav-link"><span>⚙️</span>System Settings</a>
         </nav>
         <div class="sidebar-bottom">
-            <a href="#settingsSection" class="nav-link"><span>👤</span>Profile</a>
+            <a href="#profileSection" class="nav-link"><span>👤</span>Profile</a>
             <a href="../login.html" class="logout" onclick="logoutAdmin(event)"><span>↪</span>Logout</a>
         </div>
     </aside>
@@ -143,6 +150,36 @@
                 <div class="system-item"><div><h4>User Registration</h4><p>Allow new users to register on the platform.</p></div><button class="switch on" id="settingRegistration" onclick="toggleSetting('registration_enabled',this)"></button></div>
                 <div class="system-item"><div><h4>Course Creation</h4><p>Allow instructors to create new courses.</p></div><button class="switch on" id="settingCourseCreation" onclick="toggleSetting('course_creation_enabled',this)"></button></div>
                 <div class="system-item"><div><h4>Email Notifications</h4><p>Enable platform notification setting.</p></div><button class="switch on" id="settingNotifications" onclick="toggleSetting('email_notifications_enabled',this)"></button></div>
+            </div>
+        </section>
+
+        <section class="panel dashboard-section" id="profileSection" data-title="Profile" style="margin-top:20px">
+            <div class="panel-heading"><div><span class="section-label">ACCOUNT</span><h3>My Profile</h3></div></div>
+            <div class="settings-body">
+                <div class="settings-card">
+                    <p><strong>Current Account</strong></p>
+                    <div class="account-details">
+                        <div class="account-detail">
+                            <span>Full Name</span>
+                            <strong id="accountName">Loading...</strong>
+                        </div>
+                        <div class="account-detail">
+                            <span>Email Address</span>
+                            <strong id="accountEmail">Loading...</strong>
+                        </div>
+                        <div class="account-detail">
+                            <span>User Role</span>
+                            <strong id="accountRole">Loading...</strong>
+                        </div>
+                        <div class="account-detail">
+                            <span>Account Status</span>
+                            <strong id="accountStatus">Loading...</strong>
+                        </div>
+                    </div>
+                    <p id="profileNote" style="margin-top:15px;color:#64748b;">
+                        Loading account information...
+                    </p>
+                </div>
             </div>
         </section>
     </main>
@@ -420,6 +457,23 @@ async function loadDashboard(){
         toast(e.message);
     }
 }
+async function loadAdminProfile(){
+    try{
+        const p=await getJson(CTX+'/admin-profile');
+        $('accountName').textContent=p.name||'N/A';
+        $('accountEmail').textContent=p.email||'N/A';
+        $('accountRole').textContent=p.role||'N/A';
+        $('accountStatus').textContent=p.status||'N/A';
+        $('profileNote').textContent='Logged in as '+(p.name||'Admin')+'.';
+        const name=p.name||'Admin';
+        $('adminSideName').textContent=name;$('adminTopName').textContent=name;
+        const letter=name.charAt(0).toUpperCase();$('adminAvatar').textContent=letter;$('adminTopAvatar').textContent=letter;
+    }catch(e){
+        if(e.status===401||e.status===403){window.location.href='../login.html';return;}
+        $('profileNote').textContent=e.message||'Unable to load profile.';
+        ['accountName','accountEmail','accountRole','accountStatus'].forEach(id=>{$(id).textContent='N/A';});
+    }
+}
 async function toggleSetting(key,button){
     const enabled=button.classList.contains('on');
     try{
@@ -483,6 +537,7 @@ async function logoutAdmin(event){
 }
 setupNavigation();
 loadDashboard();
+loadAdminProfile();
 </script>
 </body>
 </html>
