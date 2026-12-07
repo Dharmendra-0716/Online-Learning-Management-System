@@ -73,7 +73,6 @@
             <a href="#overviewSection" class="active nav-link"><span>▦</span>Overview</a>
             <a href="#usersSection" class="nav-link"><span>👥</span>User Management</a>
             <a href="#coursesSection" class="nav-link"><span>📚</span>Course Management</a>
-            <a href="#analyticsSection" class="nav-link"><span>📊</span>Analytics</a>
             <a href="#activitySection" class="nav-link"><span>🔴</span>Activity Monitoring</a>
             <a href="#settingsSection" class="nav-link"><span>⚙️</span>System Settings</a>
         </nav>
@@ -132,7 +131,7 @@
             <div id="coursesContainer" style="padding:0 20px 20px"><div class="empty-state">Loading courses...</div></div>
         </section>
 
-        <section class="panel dashboard-section" id="analyticsSection" data-title="Analytics" style="margin-top:20px">
+        <section class="panel dashboard-section" id="overviewAnalytics" data-title="Overview" style="margin-top:20px">
             <div class="panel-heading"><div><span class="section-label">ANALYTICS</span><h3>Platform Performance</h3></div></div>
             <div class="admin-grid-3" style="padding:0 20px 20px">
                 <div class="admin-stat"><span>ENROLLMENTS</span><strong id="totalEnrollments">0</strong><small>Total course enrollments</small></div>
@@ -511,6 +510,8 @@ function showSection(id){
     target.classList.add('active-section');
     const stats=document.getElementById('overviewStats');
     if(stats) stats.classList.toggle('active-section',target.id==='overviewSection');
+    const analytics=document.getElementById('overviewAnalytics');
+    if(analytics) analytics.classList.toggle('active-section',target.id==='overviewSection');
     document.querySelectorAll('.nav-link').forEach(l=>l.classList.remove('active'));
     const activeLink=document.querySelector('.nav-link[href="#'+target.id+'"]');
     if(activeLink) activeLink.classList.add('active');
