@@ -243,6 +243,96 @@ String sql =
         return assignments;
     }
 
+    /*
+     * Pending work for an instructor: one row per assignment they
+     * created, with how many students are enrolled in the course,
+     * how many submitted, and how many submissions still need marks
+     * (marks IS NULL). Most pending first, then earliest due date.
+     */
+    public List<PendingWork> getPendingWorkByInstructor(int instructorId) {
+
+        List<PendingWork> rows = new ArrayList<>();
+
+        String sql =
+            "SELECT a.assignment_id, a.title, a.due_date, a.max_marks, "
+            + "c.course_id, c.title AS course_title, "
+            + "(SELECT COUNT(*) FROM enrollments e "
+            + "WHERE e.course_id = a.course_id) AS enrolled, "
+            + "(SELECT COUNT(*) FROM submissions s "
+            + "WHERE s.assignment_id = a.assignment_id) AS submitted, "
+            + "(SELECT COUNT(*) FROM submissions s "
+            + "WHERE s.assignment_id = a.assignment_id "
+            + "AND s.marks IS NULL) AS pending "
+            + "FROM assignments a "
+            + "JOIN courses c ON c.course_id = a.course_id "
+            + "WHERE a.instructor_id = ? "
+            + "ORDER BY pending DESC, a.due_date ASC, a.assignment_id DESC";
+
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement statement =
+                     connection.prepareStatement(sql)) {
+
+            statement.setInt(1, instructorId);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                while (resultSet.next()) {
+
+                    PendingWork row = new PendingWork();
+
+                    row.assignmentId =
+                            resultSet.getInt("assignment_id");
+                    row.title =
+                            resultSet.getString("title");
+                    row.dueDate =
+                            resultSet.getTimestamp("due_date");
+                    row.maxMarks =
+                            resultSet.getInt("max_marks");
+                    row.courseId =
+                            resultSet.getInt("course_id");
+                    row.courseTitle =
+                            resultSet.getString("course_title");
+                    row.enrolled =
+                            resultSet.getInt("enrolled");
+                    row.submitted =
+                            resultSet.getInt("submitted");
+                    row.pending =
+                            resultSet.getInt("pending");
+
+                    rows.add(row);
+                }
+            }
+
+        } catch (SQLException exception) {
+
+            exception.printStackTrace();
+        }
+
+        return rows;
+    }
+
+
+    public static class PendingWork {
+
+        public int assignmentId;
+
+        public String title;
+
+        public Timestamp dueDate;
+
+        public int maxMarks;
+
+        public int courseId;
+
+        public String courseTitle;
+
+        public int enrolled;
+
+        public int submitted;
+
+        public int pending;
+    }
+
 
     public static class Assignment {
 

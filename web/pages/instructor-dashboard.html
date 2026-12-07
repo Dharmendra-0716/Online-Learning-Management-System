@@ -769,9 +769,30 @@
             </div>
 
 
+            <div class="stat-card">
+
+                <div class="stat-icon" style="background:#fee2e2;">
+                    ⏳
+                </div>
+
+                <div>
+
+                    <span>
+                        Pending Grading
+                    </span>
+
+                    <h3 id="pendingGradingCount">
+                        0
+                    </h3>
+
+                </div>
+
+            </div>
+
+
         </section>
 
-<!-- ================= MATERIALS ================= -->
+<!-- ================= PENDING WORK ================= -->
 
         <section class="panel upload-panel">
 
@@ -780,24 +801,26 @@
                 <div>
 
                     <span class="section-label">
-                        MATERIAL LIBRARY
+                        PENDING WORK
                     </span>
 
                     <h3>
-                        Course Materials
+                        Work To Do
                     </h3>
 
                 </div>
+
+                <div id="pendingWorkSummary" style="font-size:12px;color:#64748b;"></div>
 
             </div>
 
 
             <div
-                id="materialsContainer"
+                id="pendingWorkContainer"
                 class="material-list">
 
                 <div class="empty-message">
-                    Select a course to view its materials.
+                    Loading pending work...
                 </div>
 
             </div>
@@ -1099,6 +1122,33 @@
                 </div>
 
             </form>
+
+            <div class="panel-heading" style="margin-top:25px;">
+
+                <div>
+
+                    <span class="section-label">
+                        MATERIAL LIBRARY
+                    </span>
+
+                    <h3>
+                        Course Materials
+                    </h3>
+
+                </div>
+
+            </div>
+
+
+            <div
+                id="materialsContainer"
+                class="material-list">
+
+                <div class="empty-message">
+                    Select a course to view its materials.
+                </div>
+
+            </div>
 
         </section>
 
@@ -3761,12 +3811,174 @@ function setupNavigation() {
 
 }
 
+/* ================= PENDING WORK (OVERVIEW) ================= */
+
+async function loadPendingWork() {
+
+    const container =
+        document.getElementById("pendingWorkContainer");
+
+    const summary =
+        document.getElementById("pendingWorkSummary");
+
+    if (!container) {
+        return;
+    }
+
+    try {
+
+        const response =
+            await fetch("/lms/instructor-pending-work");
+
+        if (!response.ok) {
+            throw new Error("Unable to load pending work.");
+        }
+
+        const rows = await response.json();
+
+        const totalPending =
+            rows.reduce((sum, row) => sum + (row.pending || 0), 0);
+
+        const totalSubmitted =
+            rows.reduce((sum, row) => sum + (row.submitted || 0), 0);
+
+        const pendingEl =
+            document.getElementById("pendingGradingCount");
+
+        if (pendingEl) {
+            pendingEl.textContent = totalPending;
+        }
+
+        if (summary) {
+            summary.textContent =
+                totalPending > 0
+                    ? totalPending + " submission" +
+                      (totalPending === 1 ? "" : "s") +
+                      " waiting for marks • " +
+                      totalSubmitted + " submitted"
+                    : "All caught up 🎉";
+        }
+
+        if (!rows || rows.length === 0) {
+
+            container.innerHTML = `
+                <div class="empty-message">
+                    No assignments created yet. Create one from the Assignments section.
+                </div>
+            `;
+
+            return;
+        }
+
+        let html = "";
+
+        rows.forEach(row => {
+
+            const pending = row.pending || 0;
+            const submitted = row.submitted || 0;
+            const enrolled = row.enrolled || 0;
+            const due = String(row.dueDate || "").replace(".0", "");
+
+            html += `
+                <div class="assignment-item"
+                     style="
+                        padding:18px;
+                        border:1px solid #e5e7eb;
+                        border-radius:10px;
+                        margin-bottom:15px;
+                     ">
+
+                    <h4>
+                        ${escapeHtml(row.title)}
+                    </h4>
+
+                    <p>
+                        ${escapeHtml(row.courseTitle)}
+                        ${due ? " • 📅 Due: " + escapeHtml(due) : ""}
+                    </p>
+
+                    <div class="assignment-meta">
+
+                        <span>
+                            📥 Submitted: ${submitted} / ${enrolled} students
+                        </span>
+
+                        <span>
+                            🎯 Max Marks: ${row.maxMarks}
+                        </span>
+
+                    </div>
+
+                    <div style="margin-top:12px;">
+
+                        ${pending > 0 ? `
+                            <span style="display:inline-block;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:700;background:#fee2e2;color:#b91c1c;">
+                                ⏳ ${pending} waiting for marks
+                            </span>
+                        ` : `
+                            <span style="display:inline-block;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:700;background:#dcfce7;color:#15803d;">
+                                ✅ All graded
+                            </span>
+                        `}
+
+                        <button
+                            type="button"
+                            class="assignment-button"
+                            style="margin-left:8px;"
+                            onclick="openAssignmentGrading(${row.courseId}, ${row.assignmentId})">
+
+                            ${pending > 0 ? "📝 Grade Now" : "📥 View Submissions"}
+
+                        </button>
+
+                    </div>
+
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+
+    } catch (error) {
+
+        container.innerHTML = `
+            <div class="empty-message">
+                Unable to load pending work.
+            </div>
+        `;
+    }
+}
+
+async function openAssignmentGrading(courseId, assignmentId) {
+
+    showSection("assignmentsSection");
+
+    const assignmentSelect =
+        document.getElementById("assignmentCourseId");
+
+    if (assignmentSelect) {
+        assignmentSelect.value = courseId;
+    }
+
+    await loadAssignments(courseId);
+
+    loadSubmissions(assignmentId);
+
+    const box =
+        document.getElementById("submissions-" + assignmentId);
+
+    if (box) {
+        box.scrollIntoView({behavior: "smooth", block: "center"});
+    }
+}
+
 /* ================= INITIAL LOAD ================= */
 
 setupNavigation();
 loadInstructorInfo();
 loadCourses();
 loadStudents();
+loadPendingWork();
 loadInstructorQuizzes();
 if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", loadInstructorFeedback);
