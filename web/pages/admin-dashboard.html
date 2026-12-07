@@ -104,15 +104,39 @@
             <div class="stat-card"><div class="stat-icon green">🎓</div><div><span>Students</span><h3 id="totalStudents">0</h3></div></div>
         </section>
 
-        <section class="content-grid dashboard-section" id="usersSection" data-title="User Management">
+        <section class="dashboard-section" id="usersSection" data-title="User Management">
             <div class="panel">
                 <div class="panel-heading">
-                    <div><span class="section-label">USER MANAGEMENT</span><h3>All User Accounts</h3></div>
+                    <div><span class="section-label">USER MANAGEMENT</span><h3>User Accounts</h3></div>
                     <div class="admin-actions"><button class="admin-btn" onclick="openUserModal()">+ Add User</button></div>
                 </div>
-                <div style="padding:0 20px 14px"><input id="userSearch" class="admin-search" placeholder="Search by name or email..." oninput="renderUsers()"></div>
+                <div style="padding:0 20px 20px"><input id="userSearch" class="admin-search" placeholder="Search by name or email..." oninput="renderUsers()"></div>
+            </div>
+
+            <div class="panel" style="margin-top:20px">
+                <div class="panel-heading">
+                    <div><span class="section-label">STUDENTS</span><h3>Students (<span id="studentCount">0</span>)</h3></div>
+                </div>
                 <div class="admin-table-wrap" style="padding:0 20px 20px">
-                    <table class="admin-table"><thead><tr><th>USER</th><th>ROLE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="usersTable"><tr><td colspan="4"><div class="empty-state">Loading users...</div></td></tr></tbody></table>
+                    <table class="admin-table"><thead><tr><th>USER</th><th>ROLE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="studentsTable"><tr><td colspan="4"><div class="empty-state">Loading users...</div></td></tr></tbody></table>
+                </div>
+            </div>
+
+            <div class="panel" style="margin-top:20px">
+                <div class="panel-heading">
+                    <div><span class="section-label">INSTRUCTORS</span><h3>Instructors (<span id="instructorCount">0</span>)</h3></div>
+                </div>
+                <div class="admin-table-wrap" style="padding:0 20px 20px">
+                    <table class="admin-table"><thead><tr><th>USER</th><th>ROLE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="instructorsTable"><tr><td colspan="4"><div class="empty-state">Loading users...</div></td></tr></tbody></table>
+                </div>
+            </div>
+
+            <div class="panel" style="margin-top:20px">
+                <div class="panel-heading">
+                    <div><span class="section-label">ADMINS</span><h3>Admins (<span id="adminCount">0</span>)</h3></div>
+                </div>
+                <div class="admin-table-wrap" style="padding:0 20px 20px">
+                    <table class="admin-table"><thead><tr><th>USER</th><th>ROLE</th><th>STATUS</th><th>ACTION</th></tr></thead><tbody id="adminsTable"><tr><td colspan="4"><div class="empty-state">Loading users...</div></td></tr></tbody></table>
                 </div>
             </div>
 
@@ -285,13 +309,27 @@ function renderUsers() {
         u.email.toLowerCase().includes(q)
     );
 
-    if (!list.length) {
-        $('usersTable').innerHTML =
-            '<tr><td colspan="4"><div class="empty-state">No users found.</div></td></tr>';
+    renderRoleTable('STUDENT', 'studentsTable', 'studentCount', list);
+    renderRoleTable('INSTRUCTOR', 'instructorsTable', 'instructorCount', list);
+    renderRoleTable('ADMIN', 'adminsTable', 'adminCount', list);
+}
+
+function renderRoleTable(role, tbodyId, countId, list) {
+    const rows = list.filter(u => u.role === role);
+
+    $(countId).textContent = rows.length;
+
+    if (!rows.length) {
+        $(tbodyId).innerHTML =
+            '<tr><td colspan="4"><div class="empty-state">No ' +
+            role.toLowerCase() + 's found.</div></td></tr>';
         return;
     }
 
-    $('usersTable').innerHTML = list.map(u => {
+    $(tbodyId).innerHTML = rows.map(userRow).join('');
+}
+
+function userRow(u) {
 
         const active = u.status === 'ACTIVE';
 
@@ -334,7 +372,6 @@ function renderUsers() {
                 </td>
             </tr>
         `;
-    }).join('');
 }
 
 function editUserById(id){openUserModal(users.find(u => u.userId === id) || null)}
