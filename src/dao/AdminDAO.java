@@ -517,18 +517,31 @@ public class AdminDAO {
                 + "+ (SELECT COUNT(*) FROM enrollments WHERE DATE(enrollment_date) = CURDATE()) "
                 + "+ (SELECT COUNT(*) FROM submissions WHERE DATE(submitted_at) = CURDATE()) "
                 + "+ (SELECT COUNT(*) FROM quiz_attempts WHERE DATE(attempted_at) = CURDATE()) AS activity_today, "
-                + "(SELECT COUNT(*) FROM submissions WHERE DATE(submitted_at) = CURDATE()) AS submissions_today, "
-                + "(SELECT COUNT(*) FROM login_attempts WHERE locked_until > NOW()) AS locked_accounts, "
-                + "(SELECT COALESCE(SUM(attempts), 0) FROM login_attempts WHERE DATE(updated_at) = CURDATE()) AS failed_today";
+                + "(SELECT COUNT(*) FROM submissions WHERE DATE(submitted_at) = CURDATE()) AS submissions_today";
         try (Connection connection = DBConnection.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             if (rs.next()) {
                 s.activityToday = rs.getInt("activity_today");
                 s.submissionsToday = rs.getInt("submissions_today");
+            }
+        }
+        // Security counts live in login_attempts, which does not exist
+        // on databases set up before the 3 Dec migration — a missing
+        // table must never take the whole admin dashboard down, so
+        // these two counts fail soft to zero instead of throwing.
+        String securitySql = "SELECT "
+                + "(SELECT COUNT(*) FROM login_attempts WHERE locked_until > NOW()) AS locked_accounts, "
+                + "(SELECT COALESCE(SUM(attempts), 0) FROM login_attempts WHERE DATE(updated_at) = CURDATE()) AS failed_today";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(securitySql);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
                 s.lockedAccounts = rs.getInt("locked_accounts");
                 s.failedLoginsToday = rs.getInt("failed_today");
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
         return s;
     }
@@ -578,7 +591,10 @@ public class AdminDAO {
         public String lockedUntil;
     }
 
-    /** Accounts currently locked out by the 5-failed-logins rule. */
+    /** Accounts currently locked out by the 5-failed-logins rule.
+        Returns an empty list when login_attempts does not exist yet
+        (databases set up before the 3 Dec migration) instead of
+        breaking the whole admin dashboard. */
     public List<LockedAccount> getLockedAccounts() throws SQLException {
         List<LockedAccount> locked = new ArrayList<>();
         String sql = "SELECT email, attempts, locked_until FROM login_attempts WHERE locked_until > NOW() ORDER BY locked_until DESC";
@@ -592,6 +608,8 @@ public class AdminDAO {
                 la.lockedUntil = String.valueOf(rs.getTimestamp("locked_until"));
                 locked.add(la);
             }
+        } catch (SQLException e) {
+            e.printStackTrace();
         }
         return locked;
     }
