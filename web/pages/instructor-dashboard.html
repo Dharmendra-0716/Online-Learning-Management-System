@@ -3784,6 +3784,12 @@ function showSection(id) {
     if (main) main.scrollTo({ top: 0, behavior: "smooth" });
     else window.scrollTo({ top: 0, behavior: "smooth" });
 
+    /* Refresh pending work every time Overview opens, so a
+       just-graded assignment disappears from Work To Do. */
+    if (target.id === "overviewSection") {
+        loadPendingWork();
+    }
+
 }
 
 function setupNavigation() {
@@ -3859,11 +3865,18 @@ async function loadPendingWork() {
                     : "All caught up 🎉";
         }
 
-        if (!rows || rows.length === 0) {
+        /* Only assignments that still need grading belong here —
+           a graded assignment disappears from Work To Do. */
+        const pendingRows =
+            (rows || []).filter(row => (row.pending || 0) > 0);
+
+        if (pendingRows.length === 0) {
 
             container.innerHTML = `
                 <div class="empty-message">
-                    No assignments created yet. Create one from the Assignments section.
+                    ${!rows || rows.length === 0
+                        ? "No assignments created yet. Create one from the Assignments section."
+                        : "🎉 All caught up! No submissions waiting for grading."}
                 </div>
             `;
 
@@ -3872,7 +3885,7 @@ async function loadPendingWork() {
 
         let html = "";
 
-        rows.forEach(row => {
+        pendingRows.forEach(row => {
 
             const pending = row.pending || 0;
             const submitted = row.submitted || 0;
@@ -3911,15 +3924,9 @@ async function loadPendingWork() {
 
                     <div style="margin-top:12px;">
 
-                        ${pending > 0 ? `
-                            <span style="display:inline-block;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:700;background:#fee2e2;color:#b91c1c;">
-                                ⏳ ${pending} waiting for marks
-                            </span>
-                        ` : `
-                            <span style="display:inline-block;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:700;background:#dcfce7;color:#15803d;">
-                                ✅ All graded
-                            </span>
-                        `}
+                        <span style="display:inline-block;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:700;background:#fee2e2;color:#b91c1c;">
+                            ⏳ ${pending} waiting for marks
+                        </span>
 
                         <button
                             type="button"
@@ -3927,7 +3934,7 @@ async function loadPendingWork() {
                             style="margin-left:8px;"
                             onclick="openAssignmentGrading(${row.courseId}, ${row.assignmentId})">
 
-                            ${pending > 0 ? "📝 Grade Now" : "📥 View Submissions"}
+                            📝 Grade Now
 
                         </button>
 
@@ -3978,7 +3985,6 @@ setupNavigation();
 loadInstructorInfo();
 loadCourses();
 loadStudents();
-loadPendingWork();
 loadInstructorQuizzes();
 if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", loadInstructorFeedback);
