@@ -144,6 +144,7 @@ CREATE TABLE IF NOT EXISTS `quiz_questions` (
   `question_id` int NOT NULL AUTO_INCREMENT,
   `quiz_id` int NOT NULL,
   `question_text` text NOT NULL,
+  `topic` varchar(100) DEFAULT NULL,
   `option_a` varchar(500) NOT NULL,
   `option_b` varchar(500) NOT NULL,
   `option_c` varchar(500) NOT NULL,
@@ -154,6 +155,23 @@ CREATE TABLE IF NOT EXISTS `quiz_questions` (
   CONSTRAINT `quiz_questions_ibfk_1` FOREIGN KEY (`quiz_id`) REFERENCES `quizzes` (`quiz_id`) ON DELETE CASCADE,
   CONSTRAINT `quiz_questions_correct_option_chk` CHECK (`correct_option` IN ('A', 'B', 'C', 'D'))
 ) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+-- Per-question answers, recorded at submit time. Powers the
+-- topic-wise weakness chart (wrong-answer rate per topic).
+-- Analytics-only: a missing table must never fail a submit.
+CREATE TABLE IF NOT EXISTS `quiz_answers` (
+  `answer_id` int NOT NULL AUTO_INCREMENT,
+  `attempt_id` int NOT NULL,
+  `question_id` int NOT NULL,
+  `selected_option` char(1) DEFAULT NULL,
+  `is_correct` tinyint(1) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`answer_id`),
+  UNIQUE KEY `attempt_question` (`attempt_id`,`question_id`),
+  KEY `question_id` (`question_id`),
+  CONSTRAINT `quiz_answers_ibfk_1` FOREIGN KEY (`attempt_id`) REFERENCES `quiz_attempts` (`attempt_id`) ON DELETE CASCADE,
+  CONSTRAINT `quiz_answers_ibfk_2` FOREIGN KEY (`question_id`) REFERENCES `quiz_questions` (`question_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --

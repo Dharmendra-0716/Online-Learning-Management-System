@@ -111,6 +111,9 @@ public class AddQuizQuestionServlet extends HttpServlet {
         String correctOption =
                 request.getParameter("correctOption");
 
+        String topic =
+                request.getParameter("topic");
+
         // =========================
         // Validate Quiz ID
         // =========================
@@ -264,6 +267,7 @@ public class AddQuizQuestionServlet extends HttpServlet {
             added = quizDAO.addQuestion(
                     quizId,
                     questionText.trim(),
+                    topic,
                     optionA.trim(),
                     optionB.trim(),
                     optionC.trim(),

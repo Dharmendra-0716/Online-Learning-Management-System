@@ -506,6 +506,13 @@
         .account-details { display: grid; gap: 14px; margin-top: 10px; }
         .account-detail { display: flex; justify-content: space-between; gap: 12px; }
         .account-detail span { color: #64748b; }
+
+        /* Analytics charts (Performance section) */
+        .chart-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .chart-label { width: 160px; flex: none; font-size: 12px; color: #334155; text-align: right; }
+        .chart-track { flex: 1; height: 18px; background: #f1f5f9; border-radius: 20px; overflow: hidden; }
+        .chart-fill { height: 100%; border-radius: 20px; }
+        .chart-value { width: 130px; flex: none; font-size: 12px; font-weight: 700; color: #0f172a; text-align: right; }
         .empty-state { padding: 25px; text-align: center; color: #94a3b8; font-size: 11px; }
 
         /* One section at a time, like the student dashboard */
@@ -589,7 +596,7 @@
     Students
 </a>
 
-            <a href="#quizPerformanceSection" class="nav-link">
+            <a href="#performanceAnalyticsSection" class="nav-link">
     <span>📈</span>
     Performance
 </a>
@@ -1357,6 +1364,53 @@
 
 </section>
 
+        <!-- ================= PERFORMANCE ANALYTICS ================= -->
+
+<section class="panel dashboard-section" id="performanceAnalyticsSection" data-title="Performance Analytics">
+
+    <div class="panel-heading">
+
+        <div>
+            <span class="section-label">
+                VISUAL ANALYTICS
+            </span>
+
+            <h3>
+                Performance Analytics &amp; Charts
+            </h3>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;">
+            <span id="analyticsTotal" style="font-size:12px;color:#64748b;"></span>
+            <button type="button" class="assignment-button" onclick="loadAnalytics()">↻ Refresh</button>
+        </div>
+
+    </div>
+
+    <div style="padding:0 20px 20px;">
+
+        <h4 style="margin:4px 0 4px;">📊 Score Distribution</h4>
+        <p style="font-size:12px;color:#64748b;margin:0 0 14px;">How many students fall in each score band — from 90%+ down to at-risk.</p>
+        <div id="distributionChart">
+            <div class="empty-message">Loading charts...</div>
+        </div>
+
+        <h4 style="margin:28px 0 4px;">📈 Performance Trend Over Time</h4>
+        <p style="font-size:12px;color:#64748b;margin:0 0 14px;">Class average for each quiz — is performance improving or falling?</p>
+        <div id="trendChart">
+            <div class="empty-message">Loading charts...</div>
+        </div>
+
+        <h4 style="margin:28px 0 4px;">🎯 Topic-wise Weakness</h4>
+        <p style="font-size:12px;color:#64748b;margin:0 0 14px;">Which topics got the most wrong answers — re-teach the ones on top.</p>
+        <div id="topicChart">
+            <div class="empty-message">Loading charts...</div>
+        </div>
+
+    </div>
+
+</section>
+
         <!-- ================= QUIZ CREATOR ================= -->
 
 <section class="panel upload-panel dashboard-section"
@@ -1544,6 +1598,22 @@
                     placeholder="Enter your question"
                     rows="3"
                     required></textarea>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="questionTopic">
+                    Topic / Chapter (optional)
+                </label>
+
+                <input
+                    type="text"
+                    id="questionTopic"
+                    name="topic"
+                    placeholder="Example: OOP, Loops, DBMS"
+                    maxlength="100">
 
             </div>
 
@@ -3790,6 +3860,12 @@ function showSection(id) {
         loadPendingWork();
     }
 
+    /* Load analytics every time Performance opens, so the
+       charts always show the latest attempts. */
+    if (target.id === "performanceAnalyticsSection") {
+        loadAnalytics();
+    }
+
 }
 
 function setupNavigation() {
@@ -3977,6 +4053,157 @@ async function openAssignmentGrading(courseId, assignmentId) {
     if (box) {
         box.scrollIntoView({behavior: "smooth", block: "center"});
     }
+}
+
+/* ================= PERFORMANCE ANALYTICS ================= */
+
+async function loadAnalytics() {
+
+    const dist = document.getElementById("distributionChart");
+    const trend = document.getElementById("trendChart");
+    const topic = document.getElementById("topicChart");
+
+    if (!dist || !trend || !topic) {
+        return;
+    }
+
+    try {
+
+        const response = await fetch("/lms/instructor-analytics");
+
+        if (!response.ok) {
+            throw new Error("Unable to load analytics.");
+        }
+
+        const data = await response.json();
+
+        const total = document.getElementById("analyticsTotal");
+        if (total) {
+            total.textContent =
+                (data.totalAttempts || 0) + " attempts analysed";
+        }
+
+        renderDistribution(dist, data.distribution || []);
+        renderTrend(trend, data.trend || []);
+        renderTopics(topic, data.topics || []);
+
+    } catch (error) {
+
+        [dist, trend, topic].forEach(el => {
+            el.innerHTML = `
+                <div class="empty-message">
+                    Unable to load analytics.
+                </div>
+            `;
+        });
+    }
+}
+
+const DISTRIBUTION_COLORS = ["#22c55e", "#3b82f6", "#f59e0b", "#ef4444"];
+
+function renderDistribution(container, buckets) {
+
+    const total = buckets.reduce((sum, b) => sum + (b.count || 0), 0);
+
+    if (!buckets.length || total === 0) {
+        container.innerHTML = `
+            <div class="empty-message">
+                No quiz attempts yet — distribution appears after students take a quiz.
+            </div>
+        `;
+        return;
+    }
+
+    const max = Math.max(1, ...buckets.map(b => b.count || 0));
+
+    container.innerHTML = buckets.map((bucket, i) => `
+        <div class="chart-row">
+            <div class="chart-label">${escapeHtml(bucket.label)}</div>
+            <div class="chart-track">
+                <div class="chart-fill" style="width:${Math.round((bucket.count || 0) * 100 / max)}%;background:${DISTRIBUTION_COLORS[i % DISTRIBUTION_COLORS.length]};"></div>
+            </div>
+            <div class="chart-value">${bucket.count || 0} student${(bucket.count || 0) === 1 ? "" : "s"}</div>
+        </div>
+    `).join("");
+}
+
+function renderTopics(container, topics) {
+
+    if (!topics.length) {
+        container.innerHTML = `
+            <div class="empty-message">
+                No topic data yet — topics appear once students attempt quizzes with topic-tagged questions.
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = topics.map(stat => `
+        <div class="chart-row">
+            <div class="chart-label">${escapeHtml(stat.topic)}</div>
+            <div class="chart-track">
+                <div class="chart-fill" style="width:${Math.round(stat.wrongPct || 0)}%;background:#ef4444;"></div>
+            </div>
+            <div class="chart-value">${Math.round(stat.wrongPct || 0)}% wrong (${stat.wrong}/${stat.total})</div>
+        </div>
+    `).join("");
+}
+
+function renderTrend(container, points) {
+
+    if (!points.length) {
+        container.innerHTML = `
+            <div class="empty-message">
+                No quiz attempts yet — trend appears after students take a quiz.
+            </div>
+        `;
+        return;
+    }
+
+    const W = 640, H = 280, PL = 44, PR = 20, PT = 24, PB = 48;
+
+    const xs = points.map((_, i) =>
+        points.length === 1
+            ? W / 2
+            : PL + (i * (W - PL - PR)) / (points.length - 1)
+    );
+
+    const ys = points.map(p =>
+        PT + (100 - Math.max(0, Math.min(100, p.avgPct || 0))) * (H - PT - PB) / 100
+    );
+
+    let grid = "";
+    [0, 25, 50, 75, 100].forEach(v => {
+        const y = PT + (100 - v) * (H - PT - PB) / 100;
+        grid += `<line x1="${PL}" y1="${y}" x2="${W - PR}" y2="${y}" stroke="#e5e7eb" stroke-width="1"/>`
+            + `<text x="${PL - 8}" y="${y + 4}" font-size="11" fill="#94a3b8" text-anchor="end">${v}%</text>`;
+    });
+
+    const line = xs.map((x, i) =>
+        (i === 0 ? "M" : "L") + x.toFixed(1) + "," + ys[i].toFixed(1)
+    ).join(" ");
+
+    const dots = xs.map((x, i) =>
+        `<circle cx="${x}" cy="${ys[i]}" r="5" fill="#4f46e5"/>`
+        + `<text x="${x}" y="${ys[i] - 12}" font-size="11" font-weight="700" fill="#0f172a" text-anchor="middle">${Math.round(points[i].avgPct || 0)}%</text>`
+    ).join("");
+
+    const labels = xs.map((x, i) =>
+        `<text x="${x}" y="${H - 28}" font-size="11" fill="#64748b" text-anchor="middle">${escapeHtml(shortTitle(points[i].quizTitle))}</text>`
+        + `<text x="${x}" y="${H - 12}" font-size="10" fill="#94a3b8" text-anchor="middle">${escapeHtml(String(points[i].date || "").substring(0, 10))}</text>`
+    ).join("");
+
+    container.innerHTML =
+        `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;" role="img">`
+        + grid
+        + `<path d="${line}" fill="none" stroke="#4f46e5" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`
+        + dots + labels
+        + `</svg>`;
+}
+
+function shortTitle(title) {
+    const t = String(title || "Quiz");
+    return t.length > 14 ? t.substring(0, 13) + "…" : t;
 }
 
 /* ================= INITIAL LOAD ================= */

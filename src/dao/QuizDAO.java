@@ -275,6 +275,74 @@ public class QuizDAO {
         return false;
     }
 
+    /*
+     * Same as addQuestion, plus the topic/chapter the question
+     * belongs to (free text, optional). Powers the topic-wise
+     * weakness chart. Blank topic is stored as NULL.
+     */
+    public boolean addQuestion(
+            int quizId,
+            String questionText,
+            String topic,
+            String optionA,
+            String optionB,
+            String optionC,
+            String optionD,
+            String correctOption) {
+
+        // M16: the DAO must not trust callers on the enum.
+        if (correctOption == null
+                || !(correctOption.equals("A") || correctOption.equals("B")
+                || correctOption.equals("C") || correctOption.equals("D"))) {
+            throw new IllegalArgumentException(
+                    "correctOption must be A, B, C or D.");
+        }
+        // M13: questions are frozen once anyone has attempted the quiz.
+        if (countAttempts(quizId) > 0) {
+            throw new DAOException(
+                    "Cannot add questions: students have already attempted this quiz.",
+                    DAOException.Kind.CONFLICT);
+        }
+
+        String cleanTopic = topic == null ? null : topic.trim();
+        if (cleanTopic != null && cleanTopic.isEmpty()) {
+            cleanTopic = null;
+        }
+        if (cleanTopic != null && cleanTopic.length() > 100) {
+            cleanTopic = cleanTopic.substring(0, 100);
+        }
+
+        String sql = """
+                INSERT INTO quiz_questions
+                (quiz_id, question_text, topic, option_a, option_b,
+                 option_c, option_d, correct_option)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """;
+
+        try (
+                Connection con = DBConnection.getConnection();
+                PreparedStatement ps =
+                        con.prepareStatement(sql)
+        ) {
+
+            ps.setInt(1, quizId);
+            ps.setString(2, questionText);
+            ps.setString(3, cleanTopic);
+            ps.setString(4, optionA);
+            ps.setString(5, optionB);
+            ps.setString(6, optionC);
+            ps.setString(7, optionD);
+            ps.setString(8, correctOption);
+
+            return ps.executeUpdate() > 0;
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        return false;
+    }
+
 
     // =========================
     // Get Quiz By ID
@@ -663,6 +731,159 @@ public class QuizDAO {
 
     return quizzes;
 }
+
+    // =========================
+    // Instructor analytics
+    // =========================
+
+    public static class DistributionBucket {
+        public String label;
+        public int count;
+    }
+
+    public static class TrendPoint {
+        public String quizTitle;
+        public double avgPct;
+        public int attempts;
+        public String date;
+    }
+
+    public static class TopicStat {
+        public String topic;
+        public int total;
+        public int wrong;
+        public double wrongPct;
+    }
+
+    public static class Analytics {
+        public List<DistributionBucket> distribution = new ArrayList<>();
+        public List<TrendPoint> trend = new ArrayList<>();
+        public List<TopicStat> topics = new ArrayList<>();
+        public int totalAttempts;
+    }
+
+    /*
+     * Visual analytics for one instructor: score distribution across
+     * all their quizzes' completed attempts, average % per quiz over
+     * time, and wrong-answer rate per question topic (from the
+     * quiz_answers rows recorded at submit time; questions without
+     * a topic group under "General").
+     */
+    public Analytics getInstructorAnalytics(int instructorId) {
+
+        Analytics analytics = new Analytics();
+
+        // ---- Score distribution ----
+        String distSql = "SELECT score, total_marks FROM quiz_attempts qa "
+                + "JOIN quizzes q ON q.quiz_id = qa.quiz_id "
+                + "WHERE q.instructor_id = ? "
+                + "AND qa.attempted_at IS NOT NULL AND qa.total_marks > 0";
+
+        int[] buckets = new int[4];
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(distSql)) {
+
+            ps.setInt(1, instructorId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    double pct = rs.getInt("score") * 100.0
+                            / rs.getInt("total_marks");
+                    analytics.totalAttempts++;
+                    if (pct >= 90) {
+                        buckets[0]++;
+                    } else if (pct >= 70) {
+                        buckets[1]++;
+                    } else if (pct >= 50) {
+                        buckets[2]++;
+                    } else {
+                        buckets[3]++;
+                    }
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        String[] labels = {
+            "90%+ (Excellent)", "70-89% (Good)",
+            "50-69% (Average)", "Below 50% (At risk)"
+        };
+        for (int i = 0; i < 4; i++) {
+            DistributionBucket bucket = new DistributionBucket();
+            bucket.label = labels[i];
+            bucket.count = buckets[i];
+            analytics.distribution.add(bucket);
+        }
+
+        // ---- Performance trend: average % per quiz, by first attempt ----
+        String trendSql = "SELECT q.title, MIN(qa.attempted_at) AS first_attempt, "
+                + "AVG(qa.score * 100.0 / qa.total_marks) AS avg_pct, "
+                + "COUNT(*) AS attempts "
+                + "FROM quiz_attempts qa "
+                + "JOIN quizzes q ON q.quiz_id = qa.quiz_id "
+                + "WHERE q.instructor_id = ? "
+                + "AND qa.attempted_at IS NOT NULL AND qa.total_marks > 0 "
+                + "GROUP BY q.quiz_id, q.title ORDER BY first_attempt ASC";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(trendSql)) {
+
+            ps.setInt(1, instructorId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    TrendPoint point = new TrendPoint();
+                    point.quizTitle = rs.getString("title");
+                    point.avgPct = rs.getDouble("avg_pct");
+                    point.attempts = rs.getInt("attempts");
+                    Timestamp first = rs.getTimestamp("first_attempt");
+                    point.date = first == null
+                            ? "" : String.valueOf(first);
+                    analytics.trend.add(point);
+                }
+            }
+
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+
+        // ---- Topic-wise weakness: wrong-answer rate per topic ----
+        String topicSql = "SELECT COALESCE(NULLIF(TRIM(qq.topic), ''), 'General') AS topic, "
+                + "COUNT(*) AS total, "
+                + "SUM(CASE WHEN qa2.is_correct = 0 THEN 1 ELSE 0 END) AS wrong, "
+                + "SUM(CASE WHEN qa2.is_correct = 0 THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS wrong_pct "
+                + "FROM quiz_answers qa2 "
+                + "JOIN quiz_questions qq ON qq.question_id = qa2.question_id "
+                + "JOIN quizzes q ON q.quiz_id = qq.quiz_id "
+                + "WHERE q.instructor_id = ? "
+                + "GROUP BY topic ORDER BY wrong_pct DESC LIMIT 8";
+
+        try (Connection con = DBConnection.getConnection();
+             PreparedStatement ps = con.prepareStatement(topicSql)) {
+
+            ps.setInt(1, instructorId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    TopicStat stat = new TopicStat();
+                    stat.topic = rs.getString("topic");
+                    stat.total = rs.getInt("total");
+                    stat.wrong = rs.getInt("wrong");
+                    stat.wrongPct = rs.getDouble("wrong_pct");
+                    analytics.topics.add(stat);
+                }
+            }
+
+        } catch (SQLException e) {
+            // quiz_answers table missing (migration not run yet):
+            // topic chart simply stays empty.
+            e.printStackTrace();
+        }
+
+        return analytics;
+    }
     /**
      * M8: true only for a COMPLETED attempt (attempted_at NOT NULL).
      * A row with attempted_at NULL is only an attempt START (C5
@@ -816,7 +1037,10 @@ public static class SubmitResult {
     public SubmitResult submitQuizDetailed(
             int quizId, int studentId, java.util.Map<Integer, String> answers) {
 
-        String attemptSql = "SELECT started_at, total_marks, attempted_at "
+        // One row of per-question answers, for the topic-wise chart.
+        record AnswerRow(int questionId, String selected, boolean correct) {}
+
+        String attemptSql = "SELECT attempt_id, started_at, total_marks, attempted_at "
                 + "FROM quiz_attempts WHERE quiz_id = ? AND student_id = ? FOR UPDATE";
         String limitSql = "SELECT time_limit_minutes, available_from, available_until FROM quizzes WHERE quiz_id = ?";
         String insertSql = "INSERT INTO quiz_attempts "
@@ -832,6 +1056,7 @@ public static class SubmitResult {
 
             Timestamp startedAt = null;
             int snapshotTotal = 0;
+            int attemptId = -1;
             boolean hasPlaceholder = false;
             try (PreparedStatement ps = con.prepareStatement(attemptSql)) {
                 ps.setInt(1, quizId);
@@ -839,6 +1064,7 @@ public static class SubmitResult {
                 try (ResultSet rs = ps.executeQuery()) {
                     if (rs.next()) {
                         hasPlaceholder = true;
+                        attemptId = rs.getInt("attempt_id");
                         startedAt = rs.getTimestamp("started_at");
                         snapshotTotal = rs.getInt("total_marks");
                         if (rs.getTimestamp("attempted_at") != null) {
@@ -896,6 +1122,8 @@ public static class SubmitResult {
                         + "WHERE quiz_id = ? ORDER BY question_id";
             int score = 0;
             int total = 0;
+            // Per-question rows for the topic-wise weakness chart.
+            java.util.List<AnswerRow> answerRows = new java.util.ArrayList<>();
             try (PreparedStatement ps = con.prepareStatement(questionSql)) {
                 ps.setInt(1, quizId);
                 if (snapshotTotal > 0) {
@@ -907,9 +1135,13 @@ public static class SubmitResult {
                         int questionId = rs.getInt("question_id");
                         String correct = rs.getString("correct_option");
                         String answer = answers.get(questionId);
-                        if (answer != null && answer.equalsIgnoreCase(correct)) {
+                        boolean isCorrect =
+                                answer != null && answer.equalsIgnoreCase(correct);
+                        if (isCorrect) {
                             score++;
                         }
+                        answerRows.add(
+                                new AnswerRow(questionId, answer, isCorrect));
                     }
                 }
             }
@@ -926,7 +1158,8 @@ public static class SubmitResult {
                     }
                 }
             } else {
-                try (PreparedStatement ps = con.prepareStatement(insertSql)) {
+                try (PreparedStatement ps = con.prepareStatement(
+                        insertSql, Statement.RETURN_GENERATED_KEYS)) {
                     ps.setInt(1, quizId);
                     ps.setInt(2, studentId);
                     ps.setInt(3, score);
@@ -935,6 +1168,33 @@ public static class SubmitResult {
                     ps.setTimestamp(5,
                             new Timestamp(System.currentTimeMillis()));
                     ps.executeUpdate();
+                    try (ResultSet keys = ps.getGeneratedKeys()) {
+                        if (keys.next()) {
+                            attemptId = keys.getInt(1);
+                        }
+                    }
+                }
+            }
+
+            // Analytics-only: record per-question answers for the
+            // topic-wise weakness chart. A missing quiz_answers table
+            // (migration not run yet) must never fail a student's
+            // submit — the attempt above is already recorded.
+            if (attemptId > 0 && !answerRows.isEmpty()) {
+                try (PreparedStatement ps = con.prepareStatement(
+                        "INSERT INTO quiz_answers "
+                        + "(attempt_id, question_id, selected_option, is_correct) "
+                        + "VALUES (?, ?, ?, ?)")) {
+                    for (AnswerRow row : answerRows) {
+                        ps.setInt(1, attemptId);
+                        ps.setInt(2, row.questionId());
+                        ps.setString(3, row.selected());
+                        ps.setInt(4, row.correct() ? 1 : 0);
+                        ps.addBatch();
+                    }
+                    ps.executeBatch();
+                } catch (SQLException answerError) {
+                    answerError.printStackTrace();
                 }
             }
 
