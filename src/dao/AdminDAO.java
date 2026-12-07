@@ -45,6 +45,7 @@ public class AdminDAO {
 
     public static class ActivityRow {
         public String icon;
+        public String type;
         public String title;
         public String description;
         public Timestamp timestamp;
@@ -355,6 +356,7 @@ public class AdminDAO {
             addMaterialActivities(connection, list);
             addAssignmentActivities(connection, list);
             addSubmissionActivities(connection, list);
+            addQuizAttemptActivities(connection, list);
         }
 
         list.sort((a, b) -> {
@@ -363,19 +365,20 @@ public class AdminDAO {
             if (b.timestamp == null) return -1;
             return b.timestamp.compareTo(a.timestamp);
         });
-        if (list.size() > 8) {
-            return new ArrayList<>(list.subList(0, 8));
+        if (list.size() > 50) {
+            return new ArrayList<>(list.subList(0, 50));
         }
         return list;
     }
 
     private void addUserActivities(Connection connection, List<ActivityRow> list) throws SQLException {
-        String sql = "SELECT name, role, created_at FROM users ORDER BY created_at DESC LIMIT 4";
+        String sql = "SELECT name, role, created_at FROM users ORDER BY created_at DESC LIMIT 8";
         try (PreparedStatement ps = connection.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 ActivityRow a = new ActivityRow();
                 a.icon = "👤";
+                a.type = "USER";
                 a.title = "New user registered";
                 a.description = rs.getString("name") + " joined as " + rs.getString("role");
                 a.timestamp = rs.getTimestamp("created_at");
@@ -397,12 +400,13 @@ public class AdminDAO {
                 + "(SELECT MAX(a.created_at) FROM assignments a WHERE a.course_id = c.course_id), "
                 + "NOW()) AS activity_at "
                 + "FROM courses c LEFT JOIN users u ON u.user_id = c.instructor_id "
-                + "ORDER BY c.course_id DESC LIMIT 4";
+                + "ORDER BY c.course_id DESC LIMIT 8";
         try (PreparedStatement ps = connection.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 ActivityRow a = new ActivityRow();
                 a.icon = "📚";
+                a.type = "COURSE";
                 a.title = "Course available";
                 a.description = rs.getString("title") + " • Instructor: " + rs.getString("name");
                 a.timestamp = rs.getTimestamp("activity_at");
@@ -413,12 +417,13 @@ public class AdminDAO {
     }
 
     private void addEnrollmentActivities(Connection connection, List<ActivityRow> list) throws SQLException {
-        String sql = "SELECT e.enrollment_date, u.name, c.title FROM enrollments e JOIN users u ON u.user_id=e.student_id JOIN courses c ON c.course_id=e.course_id ORDER BY e.enrollment_date DESC LIMIT 4";
+        String sql = "SELECT e.enrollment_date, u.name, c.title FROM enrollments e JOIN users u ON u.user_id=e.student_id JOIN courses c ON c.course_id=e.course_id ORDER BY e.enrollment_date DESC LIMIT 8";
         try (PreparedStatement ps = connection.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 ActivityRow a = new ActivityRow();
                 a.icon = "🎓";
+                a.type = "ENROLLMENT";
                 a.title = "Student enrolled";
                 a.description = rs.getString("name") + " enrolled in " + rs.getString("title");
                 a.timestamp = rs.getTimestamp("enrollment_date");
@@ -429,12 +434,13 @@ public class AdminDAO {
     }
 
     private void addMaterialActivities(Connection connection, List<ActivityRow> list) throws SQLException {
-        String sql = "SELECT m.uploaded_at, m.title, c.title AS course_title FROM materials m JOIN courses c ON c.course_id=m.course_id ORDER BY m.uploaded_at DESC LIMIT 4";
+        String sql = "SELECT m.uploaded_at, m.title, c.title AS course_title FROM materials m JOIN courses c ON c.course_id=m.course_id ORDER BY m.uploaded_at DESC LIMIT 8";
         try (PreparedStatement ps = connection.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 ActivityRow a = new ActivityRow();
                 a.icon = "📤";
+                a.type = "MATERIAL";
                 a.title = "Material uploaded";
                 a.description = rs.getString("title") + " • " + rs.getString("course_title");
                 a.timestamp = rs.getTimestamp("uploaded_at");
@@ -445,12 +451,13 @@ public class AdminDAO {
     }
 
     private void addAssignmentActivities(Connection connection, List<ActivityRow> list) throws SQLException {
-        String sql = "SELECT created_at, title FROM assignments ORDER BY created_at DESC LIMIT 4";
+        String sql = "SELECT created_at, title FROM assignments ORDER BY created_at DESC LIMIT 8";
         try (PreparedStatement ps = connection.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 ActivityRow a = new ActivityRow();
                 a.icon = "📝";
+                a.type = "ASSIGNMENT";
                 a.title = "Assignment created";
                 a.description = rs.getString("title");
                 a.timestamp = rs.getTimestamp("created_at");
@@ -461,12 +468,13 @@ public class AdminDAO {
     }
 
     private void addSubmissionActivities(Connection connection, List<ActivityRow> list) throws SQLException {
-        String sql = "SELECT s.submitted_at, u.name, a.title FROM submissions s JOIN users u ON u.user_id=s.student_id JOIN assignments a ON a.assignment_id=s.assignment_id ORDER BY s.submitted_at DESC LIMIT 4";
+        String sql = "SELECT s.submitted_at, u.name, a.title FROM submissions s JOIN users u ON u.user_id=s.student_id JOIN assignments a ON a.assignment_id=s.assignment_id ORDER BY s.submitted_at DESC LIMIT 8";
         try (PreparedStatement ps = connection.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 ActivityRow a = new ActivityRow();
-                a.icon = "📝";
+                a.icon = "📥";
+                a.type = "SUBMISSION";
                 a.title = "Assignment submitted";
                 a.description = rs.getString("name") + " • " + rs.getString("title");
                 a.timestamp = rs.getTimestamp("submitted_at");
@@ -474,5 +482,117 @@ public class AdminDAO {
                 list.add(a);
             }
         }
+    }
+
+    /** Quiz attempts as a 7th activity source. */
+    private void addQuizAttemptActivities(Connection connection, List<ActivityRow> list) throws SQLException {
+        String sql = "SELECT qa.attempted_at, u.name, q.title, qa.score, qa.total_marks FROM quiz_attempts qa JOIN users u ON u.user_id=qa.student_id JOIN quizzes q ON q.quiz_id=qa.quiz_id ORDER BY qa.attempted_at DESC LIMIT 8";
+        try (PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                ActivityRow a = new ActivityRow();
+                a.icon = "🎯";
+                a.type = "QUIZ";
+                a.title = "Quiz attempted";
+                a.description = rs.getString("name") + " scored " + rs.getInt("score") + "/" + rs.getInt("total_marks") + " in " + rs.getString("title");
+                a.timestamp = rs.getTimestamp("attempted_at");
+                a.time = String.valueOf(a.timestamp);
+                list.add(a);
+            }
+        }
+    }
+
+    public static class ActivityStats {
+        public int activityToday;
+        public int submissionsToday;
+        public int lockedAccounts;
+        public int failedLoginsToday;
+    }
+
+    /** Today-at-a-glance counts for the Activity Monitoring header. */
+    public ActivityStats getActivityStats() throws SQLException {
+        ActivityStats s = new ActivityStats();
+        String sql = "SELECT "
+                + "(SELECT COUNT(*) FROM users WHERE DATE(created_at) = CURDATE()) "
+                + "+ (SELECT COUNT(*) FROM enrollments WHERE DATE(enrollment_date) = CURDATE()) "
+                + "+ (SELECT COUNT(*) FROM submissions WHERE DATE(submitted_at) = CURDATE()) "
+                + "+ (SELECT COUNT(*) FROM quiz_attempts WHERE DATE(attempted_at) = CURDATE()) AS activity_today, "
+                + "(SELECT COUNT(*) FROM submissions WHERE DATE(submitted_at) = CURDATE()) AS submissions_today, "
+                + "(SELECT COUNT(*) FROM login_attempts WHERE locked_until > NOW()) AS locked_accounts, "
+                + "(SELECT COALESCE(SUM(attempts), 0) FROM login_attempts WHERE DATE(updated_at) = CURDATE()) AS failed_today";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            if (rs.next()) {
+                s.activityToday = rs.getInt("activity_today");
+                s.submissionsToday = rs.getInt("submissions_today");
+                s.lockedAccounts = rs.getInt("locked_accounts");
+                s.failedLoginsToday = rs.getInt("failed_today");
+            }
+        }
+        return s;
+    }
+
+    public static class DayCount {
+        public String date;
+        public int count;
+    }
+
+    /** Total platform events per day for the last 7 days (oldest first). */
+    public List<DayCount> getDailyActivity() throws SQLException {
+        java.util.Map<String, Integer> byDay = new java.util.LinkedHashMap<>();
+        java.time.LocalDate today = java.time.LocalDate.now();
+        for (int i = 6; i >= 0; i--) {
+            byDay.put(today.minusDays(i).toString(), 0);
+        }
+        String[] queries = {
+            "SELECT DATE(created_at) d, COUNT(*) c FROM users WHERE created_at >= CURDATE() - INTERVAL 6 DAY GROUP BY DATE(created_at)",
+            "SELECT DATE(enrollment_date) d, COUNT(*) c FROM enrollments WHERE enrollment_date >= CURDATE() - INTERVAL 6 DAY GROUP BY DATE(enrollment_date)",
+            "SELECT DATE(submitted_at) d, COUNT(*) c FROM submissions WHERE submitted_at >= CURDATE() - INTERVAL 6 DAY GROUP BY DATE(submitted_at)",
+            "SELECT DATE(attempted_at) d, COUNT(*) c FROM quiz_attempts WHERE attempted_at >= CURDATE() - INTERVAL 6 DAY GROUP BY DATE(attempted_at)"
+        };
+        try (Connection connection = DBConnection.getConnection()) {
+            for (String sql : queries) {
+                try (PreparedStatement ps = connection.prepareStatement(sql);
+                     ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        String day = String.valueOf(rs.getDate("d"));
+                        byDay.merge(day, rs.getInt("c"), Integer::sum);
+                    }
+                }
+            }
+        }
+        List<DayCount> days = new ArrayList<>();
+        for (java.util.Map.Entry<String, Integer> e : byDay.entrySet()) {
+            DayCount d = new DayCount();
+            d.date = e.getKey();
+            d.count = e.getValue();
+            days.add(d);
+        }
+        return days;
+    }
+
+    public static class LockedAccount {
+        public String email;
+        public int attempts;
+        public String lockedUntil;
+    }
+
+    /** Accounts currently locked out by the 5-failed-logins rule. */
+    public List<LockedAccount> getLockedAccounts() throws SQLException {
+        List<LockedAccount> locked = new ArrayList<>();
+        String sql = "SELECT email, attempts, locked_until FROM login_attempts WHERE locked_until > NOW() ORDER BY locked_until DESC";
+        try (Connection connection = DBConnection.getConnection();
+             PreparedStatement ps = connection.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                LockedAccount la = new LockedAccount();
+                la.email = rs.getString("email");
+                la.attempts = rs.getInt("attempts");
+                la.lockedUntil = String.valueOf(rs.getTimestamp("locked_until"));
+                locked.add(la);
+            }
+        }
+        return locked;
     }
 }

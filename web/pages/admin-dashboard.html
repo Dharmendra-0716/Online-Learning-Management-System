@@ -33,6 +33,27 @@
         .activity{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid #e5e7eb}.activity:last-child{border-bottom:none}
         .activity-icon{width:34px;height:34px;border-radius:8px;background:#eef2ff;display:grid;place-items:center;flex:none}
         .activity h4{font-size:10px;margin-bottom:4px}.activity p{font-size:9px;color:#94a3b8}
+        .act-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+        .act-stat{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 16px}
+        .act-stat span{display:block;color:#64748b;font-size:10px}
+        .act-stat strong{display:block;font-size:24px;margin-top:6px;color:#4f46e5}
+        .act-stat-warn strong{color:#dc2626}
+        .act-block{margin-bottom:20px}
+        .act-block h4{font-size:12px;margin-bottom:10px}
+        .daily-row{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+        .daily-label{width:90px;flex:none;font-size:10px;color:#334155;text-align:right}
+        .daily-track{flex:1;height:16px;background:#f1f5f9;border-radius:20px;overflow:hidden}
+        .daily-fill{height:100%;border-radius:20px;background:#4f46e5}
+        .daily-value{width:30px;flex:none;font-size:11px;font-weight:700;color:#0f172a;text-align:right}
+        .act-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;align-items:center}
+        .filter-pill{border:1px solid #e2e8f0;background:#fff;border-radius:20px;padding:6px 12px;font-size:10px;cursor:pointer;color:#475569}
+        .filter-pill.active{background:#4f46e5;border-color:#4f46e5;color:#fff}
+        .act-filters input{flex:1;min-width:180px;border:1px solid #e2e8f0;border-radius:8px;padding:8px 10px;font-size:11px}
+        .type-badge{display:inline-block;font-size:8px;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:6px;vertical-align:middle}
+        .badge-USER{background:#eef2ff;color:#4f46e5}.badge-COURSE{background:#f5f3ff;color:#7c3aed}.badge-ENROLLMENT{background:#dcfce7;color:#16a34a}.badge-MATERIAL{background:#fef3c7;color:#b45309}.badge-ASSIGNMENT{background:#dbeafe;color:#1d4ed8}.badge-SUBMISSION{background:#cffafe;color:#0e7490}.badge-QUIZ{background:#fce7f3;color:#be185d}
+        .locked-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #e5e7eb;font-size:10px}
+        .locked-row:last-child{border-bottom:none}
+        .activity-time{font-size:9px;color:#94a3b8;white-space:nowrap}
         .system-item{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid #e5e7eb}
         .system-item:last-child{border-bottom:none}.system-item h4{font-size:11px}.system-item p{font-size:9px;color:#94a3b8;margin-top:4px}
         .switch{width:40px;height:22px;border:0;border-radius:20px;background:#cbd5e1;position:relative;cursor:pointer}
@@ -143,8 +164,29 @@
         </section>
 
         <section class="panel dashboard-section" id="activitySection" data-title="Activity Monitoring">
-                <div class="panel-heading"><div><span class="section-label">MONITORING</span><h3>Recent Activity</h3></div><button class="admin-btn secondary" onclick="loadDashboard()">Refresh</button></div>
-                <div id="activityContainer" style="padding:0 20px 20px"><div class="empty-state">Loading activity...</div></div>
+                <div class="panel-heading"><div><span class="section-label">MONITORING</span><h3>Activity Monitoring</h3></div><button class="admin-btn secondary" onclick="loadDashboard()">Refresh</button></div>
+                <div style="padding:0 20px 20px">
+                <div class="act-stats">
+                    <div class="act-stat"><span>Activity today</span><strong id="actToday">0</strong></div>
+                    <div class="act-stat"><span>New users &bull; 30 days</span><strong id="actNewUsers">0</strong></div>
+                    <div class="act-stat"><span>Submissions today</span><strong id="actSubToday">0</strong></div>
+                    <div class="act-stat act-stat-warn"><span>Failed logins today</span><strong id="actFailedLogins">0</strong></div>
+                </div>
+                <div class="act-block"><h4>Activity trend &bull; last 7 days</h4><div id="dailyChart"><div class="empty-state">Loading trend...</div></div></div>
+                <div class="act-block"><h4>&#128272; Locked accounts</h4><div id="lockedAccountsContainer"><div class="empty-state">Checking...</div></div></div>
+                <div class="act-filters" id="activityFilters">
+                    <button class="filter-pill active" onclick="setActivityFilter('ALL',this)">All</button>
+                    <button class="filter-pill" onclick="setActivityFilter('USER',this)">Users</button>
+                    <button class="filter-pill" onclick="setActivityFilter('COURSE',this)">Courses</button>
+                    <button class="filter-pill" onclick="setActivityFilter('ENROLLMENT',this)">Enrollments</button>
+                    <button class="filter-pill" onclick="setActivityFilter('MATERIAL',this)">Materials</button>
+                    <button class="filter-pill" onclick="setActivityFilter('ASSIGNMENT',this)">Assignments</button>
+                    <button class="filter-pill" onclick="setActivityFilter('SUBMISSION',this)">Submissions</button>
+                    <button class="filter-pill" onclick="setActivityFilter('QUIZ',this)">Quizzes</button>
+                    <input type="text" id="activitySearch" placeholder="Search by name or text..." oninput="filterActivity()">
+                </div>
+                <div id="activityContainer"><div class="empty-state">Loading activity...</div></div>
+                </div>
         </section>
 
         <section class="panel dashboard-section" id="coursesSection" data-title="Course Management" style="margin-top:20px">
@@ -449,14 +491,64 @@ async function deleteCourse(id){
     }catch(e){toast(e.message)}
 }
 
+let activityFilter='ALL';
+const ACTIVITY_TYPES={USER:'Users',COURSE:'Courses',ENROLLMENT:'Enrollments',MATERIAL:'Materials',ASSIGNMENT:'Assignments',SUBMISSION:'Submissions',QUIZ:'Quizzes'};
+function timeAgo(ts){
+    if(!ts) return '';
+    const d=new Date(String(ts).replace(' ','T'));
+    if(isNaN(d)) return ts;
+    const s=Math.floor((Date.now()-d.getTime())/1000);
+    if(s<60) return 'just now';
+    const m=Math.floor(s/60); if(m<60) return m+' min ago';
+    const h=Math.floor(m/60); if(h<24) return h+(h===1?' hour ago':' hours ago');
+    const days=Math.floor(h/24); if(days===1) return 'Yesterday';
+    if(days<7) return days+' days ago';
+    return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+}
+function setActivityFilter(type,btn){
+    activityFilter=type;
+    document.querySelectorAll('#activityFilters .filter-pill').forEach(b=>b.classList.remove('active'));
+    if(btn) btn.classList.add('active');
+    renderActivity();
+}
+function filterActivity(){ renderActivity(); }
 function renderActivity(){
     const list = dashboard?.activity || [];
-    if(!list.length){$('activityContainer').innerHTML='<div class="empty-state">No recent activity found.</div>';return}
-    $('activityContainer').innerHTML=list.map(a=>`
+    const q=($('activitySearch')?.value||'').trim().toLowerCase();
+    const filtered=list.filter(a=>(activityFilter==='ALL'||a.type===activityFilter)&&(!q||((a.title||'')+' '+(a.description||'')).toLowerCase().includes(q)));
+    if(!filtered.length){$('activityContainer').innerHTML='<div class="empty-state">No activity matches this filter.</div>';return}
+    $('activityContainer').innerHTML=filtered.map(a=>`
         <div class="activity">
             <div class="activity-icon">${a.icon || '•'}</div>
-            <div><h4>${esc(a.title)}</h4><p>${esc(a.description)} • ${esc(a.time)}</p></div>
+            <div style="flex:1;min-width:0"><h4>${esc(a.title)}<span class="type-badge badge-${a.type||'USER'}">${esc(ACTIVITY_TYPES[a.type]||'Activity')}</span></h4><p>${esc(a.description)}</p></div>
+            <span class="activity-time">${esc(timeAgo(a.time))}</span>
         </div>`).join('');
+}
+function renderActivityStats(){
+    const s=dashboard?.activityStats||{};
+    $('actToday').textContent=s.activityToday||0;
+    $('actNewUsers').textContent=(dashboard?.stats?.recentRegistrations)||0;
+    $('actSubToday').textContent=s.submissionsToday||0;
+    $('actFailedLogins').textContent=s.failedLoginsToday||0;
+}
+function renderDailyChart(){
+    const days=dashboard?.dailyActivity||[];
+    if(!days.length){$('dailyChart').innerHTML='<div class="empty-state">No activity in the last 7 days.</div>';return}
+    const max=Math.max(1,...days.map(d=>d.count));
+    $('dailyChart').innerHTML=days.map(d=>{
+        const dt=new Date(d.date+'T00:00:00');
+        const label=isNaN(dt)?d.date:dt.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+        return `<div class="daily-row"><span class="daily-label">${esc(label)}</span><div class="daily-track"><div class="daily-fill" style="width:${Math.round(d.count/max*100)}%"></div></div><span class="daily-value">${d.count}</span></div>`;
+    }).join('');
+}
+function renderLockedAccounts(){
+    const locked=dashboard?.lockedAccounts||[];
+    if(!locked.length){
+        $('lockedAccountsContainer').innerHTML='<div class="empty-state">✅ All clear — no accounts are locked right now.</div>';
+        return;
+    }
+    $('lockedAccountsContainer').innerHTML='<div style="font-size:10px;color:#b91c1c;margin-bottom:6px">'+locked.length+' account(s) locked after too many failed logins.</div>'+locked.map(l=>`
+        <div class="locked-row"><span>🔒 ${esc(l.email)} &bull; ${l.attempts} failed attempts</span><span>locked until ${esc(String(l.lockedUntil||'').replace(/\.0$/,''))}</span></div>`).join('');
 }
 function setStats(){
     const s=dashboard.stats||{};
@@ -482,7 +574,7 @@ async function loadDashboard(){
         dashboard=await getJson(CTX+'/admin/dashboard');
         users=dashboard.users||[];
         courses=dashboard.courses||[];
-        setStats(); renderUsers(); renderCourses(); renderActivity(); setSettings(dashboard.settings||{});
+        setStats(); renderUsers(); renderCourses(); renderActivity(); renderActivityStats(); renderDailyChart(); renderLockedAccounts(); setSettings(dashboard.settings||{});
         const name=dashboard.adminName||'Admin';
         $('adminSideName').textContent=name;$('adminTopName').textContent=name;
         const letter=name.charAt(0).toUpperCase();$('adminAvatar').textContent=letter;$('adminTopAvatar').textContent=letter;

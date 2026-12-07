@@ -226,6 +226,9 @@ public class AdminDashboardServlet extends HttpServlet {
                 json.append("\"icon\":\"")
                         .append(escape(a.icon)).append("\",");
 
+                json.append("\"type\":\"")
+                        .append(escape(a.type == null ? "" : a.type)).append("\",");
+
                 json.append("\"title\":\"")
                         .append(escape(a.title)).append("\",");
 
@@ -236,6 +239,76 @@ public class AdminDashboardServlet extends HttpServlet {
                         .append(escape(a.time)).append("\"");
 
                 json.append("}");
+            }
+
+            json.append("],");
+
+
+            // =========================
+            // ACTIVITY STATS, TREND, LOCKED ACCOUNTS
+            // =========================
+
+            AdminDAO.ActivityStats actStats = adminDAO.getActivityStats();
+
+            json.append("\"activityStats\":{");
+
+            json.append("\"activityToday\":")
+                    .append(actStats.activityToday).append(",");
+
+            json.append("\"submissionsToday\":")
+                    .append(actStats.submissionsToday).append(",");
+
+            json.append("\"lockedAccounts\":")
+                    .append(actStats.lockedAccounts).append(",");
+
+            json.append("\"failedLoginsToday\":")
+                    .append(actStats.failedLoginsToday);
+
+            json.append("},");
+
+            json.append("\"dailyActivity\":[");
+
+            first = true;
+
+            for (AdminDAO.DayCount day : adminDAO.getDailyActivity()) {
+
+                if (!first) {
+                    json.append(",");
+                }
+
+                first = false;
+
+                json.append("{\"date\":\"")
+                        .append(escape(day.date)).append("\",");
+
+                json.append("\"count\":")
+                        .append(day.count);
+
+                json.append("}");
+            }
+
+            json.append("],");
+
+            json.append("\"lockedAccounts\":[");
+
+            first = true;
+
+            for (AdminDAO.LockedAccount la : adminDAO.getLockedAccounts()) {
+
+                if (!first) {
+                    json.append(",");
+                }
+
+                first = false;
+
+                json.append("{\"email\":\"")
+                        .append(escape(la.email)).append("\",");
+
+                json.append("\"attempts\":")
+                        .append(la.attempts).append(",");
+
+                json.append("\"lockedUntil\":\"")
+                        .append(escape(la.lockedUntil)).append("\"}");
             }
 
             json.append("],");
