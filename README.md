@@ -132,8 +132,12 @@ Demo logins from `seed.sql` — **local development only**. Change these
 passwords immediately after first login (Admin dashboard → Change
 Password), or delete the demo accounts before any real/shared
 deployment. Never reuse these passwords anywhere else.
-- Admin: `admin@learnhub.local` / `***REMOVED***`
-- Instructor: `instructor@learnhub.local` / `***REMOVED***`
+- Admin: `admin@learnhub.local`
+- Instructor: `instructor@learnhub.local`
+(The demo passwords are intentionally not written here — they live
+only in the local database as PBKDF2 hashes. If you forget one, reset
+it from the Admin dashboard or with a fresh hash from
+`main.GeneratePasswordHash`.)
 
 **Note:** `database.sql` contains the structure only. `seed.sql` contains the demo accounts (passwords stored as PBKDF2 hashes, never plaintext).
 

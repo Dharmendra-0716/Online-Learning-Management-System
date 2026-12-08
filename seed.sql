@@ -6,8 +6,11 @@
 -- any real/shared deployment. Change the passwords immediately after
 -- first login via the Admin dashboard / Change Password, or delete
 -- these accounts entirely before going live):
---   Admin:      admin@learnhub.local      / ***REMOVED***
---   Instructor: instructor@learnhub.local / ***REMOVED***
+--   Admin:      admin@learnhub.local
+--   Instructor: instructor@learnhub.local
+-- (Demo passwords are intentionally NOT written in this file. The
+-- hashes below are the only copy — keep the passwords in your own
+-- password manager, or reset them with main.GeneratePasswordHash.)
 --
 -- Passwords below are PBKDF2 hashes (210,000 iterations, same format
 -- as util/PasswordHasher), NOT plaintext. To make your own hash, run:
