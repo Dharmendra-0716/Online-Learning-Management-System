@@ -91,7 +91,7 @@
             <div><strong id="adminSideName">Admin</strong><small>Administrator</small></div>
         </div>
         <nav class="side-nav">
-            <a href="#overviewSection" class="active nav-link"><span>▦</span>Overview </a>
+            <a href="#overviewSection" class="active nav-link"><span>▦</span>Overview</a>
             <a href="#usersSection" class="nav-link"><span>👥</span>User Management</a>
             <a href="#coursesSection" class="nav-link"><span>📚</span>Course Management</a>
             <a href="#activitySection" class="nav-link"><span>🔴</span>Activity Monitoring</a>
@@ -657,7 +657,7 @@ function setupNavigation(){
     const initial=location.hash?location.hash.substring(1):'overviewSection';
     showSection(initial);
 }
-async function logoutAdmin(event){
+async function logoutAdmin(event){  
     event.preventDefault();
     try{
         const response=await fetch(CTX+'/logout',{method:'POST',credentials:'same-origin'});
