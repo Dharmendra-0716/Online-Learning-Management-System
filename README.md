@@ -11,33 +11,38 @@ The system provides role-based authentication and dashboards, allowing each type
 ## Key Features
 
 ### 1. Student Module
-- Student registration and login.
+- Student registration and login (with password show/hide).
 - Browse and enroll in available courses.
 - Access course learning materials.
 - View and submit assignments.
-- Attempt online quizzes.
+- Attempt online quizzes — with open/close timetables and a live countdown timer that auto-submits when time runs out.
 - Track academic progress.
 - View assignment marks and instructor feedback.
 
 ### 2. Instructor Module
-- Instructor dashboard.
-- Create and manage courses.
+- Instructor dashboard with a **Work To Do** panel — assignments waiting for grading, with a direct Grade Now action.
+- Create and manage courses; **My Courses** shows per-course stats (enrolled students, materials, assignments, quizzes) with search.
 - Upload course learning materials.
 - Create and manage assignments.
 - View student submissions.
 - Evaluate submissions and award marks.
 - Provide feedback to students.
-- Create quizzes and manage quiz questions.
-- Monitor student performance and enrollment.
+- Create quizzes and manage quiz questions (with an optional Topic/Chapter tag per question), including open/close dates and a time limit.
+- **Performance Analytics** — visual charts with no external library: Score Distribution (bar chart), Performance Trend over time (line graph), and Topic-wise Weakness (wrong-answer rate per topic).
 
 ### 3. Administrator Module
-- Admin dashboard.
-- Manage registered users.
+- Admin dashboard with platform stats merged into Overview.
+- Manage registered users — split into Students, Instructors, and Admins panels with a shared search.
 - Activate and deactivate user accounts.
 - Manage courses and platform activities.
-- View platform statistics and performance information.
-- Manage system settings.
+- **Activity Monitoring** — live stat cards (activity today, new users, submissions today, failed logins), a 7-day activity trend chart, type filters + search over the 50 latest events, quiz attempts, and a locked-accounts security panel.
+- Admin profile (My Profile) and system settings.
 - Monitor the overall LMS platform.
+
+### 4. Quizzes & Assessment
+- Quizzes have an open/close timetable (`available_from` / `available_until`), enforced on the server — students cannot start outside the window.
+- A per-quiz time limit with a server-side start timestamp and a live countdown timer on the attempt page; the quiz auto-submits at 0:00 and a page reload never restarts the clock.
+- Every answer is recorded per question (`quiz_answers`), which powers the instructor's topic-wise weakness chart.
 
 ## Technologies Used
 
@@ -45,10 +50,12 @@ The system provides role-based authentication and dashboards, allowing each type
 |---|---|
 | Programming Language | Java |
 | Backend | Jakarta Servlets |
-| Database Connectivity | JDBC |
-| Database | MySQL |
+| Database Connectivity | JDBC + HikariCP 5.1.0 connection pool |
+| Database | MySQL 8.0 |
 | Frontend | HTML5, CSS3, JavaScript |
 | Web Server | Apache Tomcat 10.1 |
+| Build Tool | Apache Maven |
+| Logging | SLF4J |
 | Database Tool | MySQL Workbench |
 | IDE / Editor | Visual Studio Code |
 
@@ -61,13 +68,14 @@ Online-Learning-Management-System/
 │   ├── dao/
 │   ├── model/
 │   ├── servlet/
-│   ├── util/          # DBConnection (env-based), PasswordHasher, FileStorage
+│   ├── util/          # DBConnection (env-based, HikariCP), PasswordHasher, FileStorage
 │   └── main/          # GeneratePasswordHash (CLI)
 │
 ├── web/
 │   ├── css/
 │   ├── js/
 │   ├── pages/
+│   ├── META-INF/      # context.xml (SameSite=Lax cookies)
 │   ├── WEB-INF/
 │   ├── index.html
 │   ├── login.html
@@ -75,7 +83,7 @@ Online-Learning-Management-System/
 │
 ├── pom.xml            # Maven build — see Installation below
 ├── .env.example       # Copy to .env locally; never commit real secrets
-├── database.sql       # 12 tables, creates the `lms` database itself
+├── database.sql       # 13 tables, creates the `lms` database itself
 ├── seed.sql           # Demo admin + instructor (hashed passwords)
 └── README.md
 ```
@@ -86,7 +94,7 @@ The project uses MySQL as its relational database.
 
 **Database Name:** `lms`
 
-The database contains the following 12 tables:
+The database contains the following 13 tables:
 
 1. `users`
 2. `courses`
@@ -98,8 +106,9 @@ The database contains the following 12 tables:
 8. `quizzes`
 9. `quiz_questions`
 10. `quiz_attempts`
-11. `system_settings`
-12. `login_attempts`
+11. `quiz_answers`
+12. `system_settings`
+13. `login_attempts`
 
 ### Steps to Configure the Database
 
@@ -188,19 +197,21 @@ Log in with a demo account from `seed.sql`, or register a new student account.
 ## Security and Access Control
 
 - Role-based access to application features.
-- Password hashing (PBKDF2, 210,000 iterations) for secure password storage.
+- Password hashing (PBKDF2, 210,000 iterations) for secure password storage; password policy (8–128 characters) and a change-password flow with session-id rotation.
 - Database credentials from environment variables only — never hardcoded.
-- Uploads restricted to safe file types, stored outside the webapp with UUID names.
-- Account activation and deactivation.
+- Brute-force protection: 5 failed logins lock the account for 15 minutes (`login_attempts` table).
+- Session re-validation on every request, session-fixation fix, 30-minute session timeout, HttpOnly cookies.
+- CSRF protection (fail-closed) with SameSite=Lax cookies.
+- Uploads restricted to safe file types with magic-byte content checks, stored outside the webapp with UUID names.
+- Account activation and deactivation, with a last-admin guard.
 - Server-side authentication and session management.
-- Database operations using JDBC with PreparedStatement (no SQL injection).
+- Database operations using JDBC with PreparedStatement (no SQL injection), transactions, and `ON DELETE CASCADE` referential integrity.
 
 ## Future Enhancements
 
 - Email notifications for assignments and announcements.
-- Advanced analytics and reporting.
-- Improved learning progress visualization.
-- Additional assessment and learning tools.
+- Certificates of completion for finished courses.
+- Course discussion / Q&A for students and instructors.
 
 ## Project Information
 
