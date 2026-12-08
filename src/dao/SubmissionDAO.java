@@ -2,7 +2,6 @@ package dao;
 
 import java.sql.SQLIntegrityConstraintViolationException;
 
-import dao.DAOException;
 import util.DBConnection;
 
 import java.sql.*;

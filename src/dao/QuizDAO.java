@@ -1,6 +1,5 @@
 package dao;
 
-import dao.DAOException;
 import util.DBConnection;
 
 import java.sql.*;

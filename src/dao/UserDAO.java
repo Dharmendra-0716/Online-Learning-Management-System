@@ -9,7 +9,6 @@ import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.sql.Timestamp;
 
-import dao.DAOException;
 import util.DBConnection;
 import util.PasswordHasher;
 
