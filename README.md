@@ -69,12 +69,12 @@ Online-Learning-Management-System/
 │   ├── model/
 │   ├── servlet/
 │   ├── util/          # DBConnection (env-based, HikariCP), PasswordHasher, FileStorage
-│   └── main/          # GeneratePasswordHash (CLI)
+│   └── main/          # GeneratePasswordHash (CLI), TestConnection
 │
 ├── web/
 │   ├── css/
 │   ├── js/
-│   ├── pages/
+│   ├── pages/         # admin/instructor/student dashboards, browse-courses, course-details, my-courses
 │   ├── META-INF/      # context.xml (SameSite=Lax cookies)
 │   ├── WEB-INF/
 │   ├── index.html
@@ -158,13 +158,16 @@ it from the Admin dashboard or with a fresh hash from
 3. Create a least-privilege database user and set the credentials
    as environment variables — **never put a password in the code**:
 
-```bash
-# In MySQL:
-#   CREATE USER 'lms_app'@'localhost' IDENTIFIED BY 'a-strong-password';
-#   GRANT SELECT, INSERT, UPDATE, DELETE ON lms.* TO 'lms_app'@'localhost';
+```sql
+-- In MySQL (as root):
+CREATE USER 'lms_app'@'localhost' IDENTIFIED BY 'a-strong-password';
+GRANT SELECT, INSERT, UPDATE, DELETE ON lms.* TO 'lms_app'@'localhost';
+```
 
-# Before starting Tomcat (or in $CATALINA_BASE/bin/setenv.sh):
-export DB_URL="jdbc:mysql://localhost:3306/lms"
+Linux / macOS — before starting Tomcat (or in `$CATALINA_BASE/bin/setenv.sh`):
+
+```bash
+export DB_URL="jdbc:mysql://localhost:3306/lms?serverTimezone=UTC"
 export DB_USER="lms_app"
 export DB_PASSWORD="a-strong-password"
 
@@ -174,12 +177,41 @@ export DB_PASSWORD="a-strong-password"
 export LMS_UPLOAD_DIR="$HOME/lms-uploads"
 ```
 
-4. Build and deploy:
+Windows (PowerShell) — `setx` saves the values permanently:
+
+```powershell
+setx DB_URL "jdbc:mysql://localhost:3306/lms?serverTimezone=UTC"
+setx DB_USER "lms_app"
+setx DB_PASSWORD "a-strong-password"
+setx LMS_UPLOAD_DIR "$HOME\lms-uploads"
+```
+
+> **Important (Windows):** `setx` does not affect windows that are
+> already open. Always start Tomcat from a **completely fresh**
+> PowerShell window after changing a value (new tabs inherit the old
+> environment). Or refresh the value in the same window first:
+> `$env:DB_PASSWORD = [Environment]::GetEnvironmentVariable("DB_PASSWORD", "User")`
+
+4. Build and deploy — stop Tomcat first, and delete the old deployment
+   so a stale war is never served:
 
 ```bash
 mvn clean package
+# Stop Tomcat, then:
+rm -rf $CATALINA_HOME/webapps/lms $CATALINA_HOME/webapps/lms.war
 cp target/lms.war $CATALINA_HOME/webapps/lms.war
 $CATALINA_HOME/bin/startup.sh
+```
+
+Windows (PowerShell) — same idea, and start Tomcat from a fresh window:
+
+```powershell
+mvn clean package
+# Stop Tomcat, then:
+Remove-Item -Recurse -Force $env:CATALINA_HOME\webapps\lms, $env:CATALINA_HOME\webapps\lms.war
+Copy-Item target\lms.war $env:CATALINA_HOME\webapps\lms.war
+# Fresh PowerShell window:
+& $env:CATALINA_HOME\bin\catalina.bat run
 ```
 
 5. Open the application in your browser:
@@ -201,7 +233,7 @@ Log in with a demo account from `seed.sql`, or register a new student account.
 ## Security and Access Control
 
 - Role-based access to application features.
-- Password hashing (PBKDF2, 210,000 iterations) for secure password storage; password policy (8–128 characters) and a change-password flow with session-id rotation.
+- Password hashing (PBKDF2, 210,000 iterations) for secure password storage; password policy (8–128 characters, at least one letter and one number) and a change-password flow with session-id rotation.
 - Database credentials from environment variables only — never hardcoded.
 - Brute-force protection: 5 failed logins lock the account for 15 minutes (`login_attempts` table).
 - Session re-validation on every request, session-fixation fix, 30-minute session timeout, HttpOnly cookies.
@@ -210,6 +242,22 @@ Log in with a demo account from `seed.sql`, or register a new student account.
 - Account activation and deactivation, with a last-admin guard.
 - Server-side authentication and session management.
 - Database operations using JDBC with PreparedStatement (no SQL injection), transactions, and `ON DELETE CASCADE` referential integrity.
+
+## Troubleshooting
+
+- **Login fails after changing `DB_PASSWORD`:** Tomcat only reads
+  environment variables when it starts. Restart it from a completely
+  fresh terminal window (on Windows, new tabs inherit the old values).
+  Or refresh the value in the same PowerShell window first:
+  `$env:DB_PASSWORD = [Environment]::GetEnvironmentVariable("DB_PASSWORD", "User")`.
+- **"Login failed" but the page loads:** the app cannot reach MySQL
+  (wrong database user/password — check the Tomcat log for
+  `Access denied for user 'lms_app'`), or the account is locked after
+  5 failed logins (15 minutes).
+- **A new feature is missing after a deploy:** hard-refresh the browser
+  (`Ctrl+Shift+R`) — a cached page can look like a bug. If it is still
+  missing, check that the deployed files under `webapps/lms` actually
+  contain the change; a stale war may still be deployed.
 
 ## Future Enhancements
 
