@@ -30,8 +30,7 @@ public class SubmissionDAO {
             return ps.executeUpdate() > 0;
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new DAOException("Unable to create submission.", e);
         }
     }
 
@@ -54,8 +53,7 @@ public class SubmissionDAO {
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new DAOException("Unable to check whether the submission exists.", e);
         }
     }
 
@@ -79,8 +77,7 @@ public class SubmissionDAO {
         return ps.executeUpdate() > 0;
 
     } catch (SQLException e) {
-        e.printStackTrace();
-        return false;
+        throw new DAOException("Unable to update submission.", e);
     }
 }
 
@@ -110,7 +107,7 @@ public class SubmissionDAO {
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new DAOException("Unable to read student submission.", e);
         }
 
         return null;
@@ -141,7 +138,7 @@ public class SubmissionDAO {
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new DAOException("Unable to read submission.", e);
         }
 
         return null;
@@ -185,7 +182,7 @@ public class SubmissionDAO {
             }
 
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new DAOException("Unable to read submissions for assignment.", e);
         }
 
         return submissions;
@@ -215,8 +212,7 @@ public class SubmissionDAO {
             return ps.executeUpdate() == 1;
 
         } catch (SQLException e) {
-            e.printStackTrace();
-            return false;
+            throw new DAOException("Unable to grade submission.", e);
         }
     }
 
@@ -350,7 +346,7 @@ public class SubmissionDAO {
                 }
             }
         } catch (SQLException e) {
-            e.printStackTrace();
+            throw new DAOException("Unable to read submission file paths.", e);
         }
         return paths;
     }
