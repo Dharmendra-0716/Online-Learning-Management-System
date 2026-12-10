@@ -669,5 +669,16 @@ setupNavigation();
 loadDashboard();
 loadAdminProfile();
 </script>
+
+<!-- GSAP demo (10 Dec 2026) — DELETE THIS WHOLE BLOCK to go back to exactly how it was. Nothing else in this file was changed. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+// GSAP demo: the 4 Overview stat cards fade up one after another on load.
+// Runs only if GSAP loaded from the CDN; if the CDN is unreachable or
+// this block is removed, the page looks and works exactly as before.
+if (window.gsap) {
+    gsap.from("#overviewStats .stat-card", { opacity: 0, y: 24, duration: 0.6, stagger: 0.1, ease: "power2.out", clearProps: "all" });
+}
+</script>
 </body>
 </html>
