@@ -3,137 +3,1137 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="LearnHub is a learning management system for students and instructors — courses, study materials, assignments, quizzes, and progress in one organized place.">
+<meta name="theme-color" content="#122a47">
 <title>LearnHub — Learn without limits</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23122a47'/%3E%3Ctext x='32' y='43' font-family='Arial, sans-serif' font-size='30' font-weight='700' fill='%23c6a15b' text-anchor='middle'%3EH%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#080b16;--panel:#101629;--panel2:#151c31;--text:#f5f7ff;--muted:#9ba6c2;--purple:#8b5cf6;--cyan:#5eead4;--line:rgba(255,255,255,.09)}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
-a{text-decoration:none;color:inherit}button{font:inherit}.wrap{width:min(1160px,calc(100% - 42px));margin:auto}
-.nav{height:82px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:rgba(8,11,22,.88);backdrop-filter:blur(16px);position:sticky;top:0;z-index:20}
-.brand{font-size:27px;font-weight:850;letter-spacing:-1.3px}.brand b{color:var(--cyan)}
-.navlinks{display:flex;align-items:center;gap:30px;color:#c6cce0;font-size:14px;font-weight:600}.navlinks a:hover{color:white}
-.navbtn{padding:11px 18px;border-radius:11px;background:linear-gradient(135deg,var(--purple),#6848e8);color:white;box-shadow:0 8px 24px #8b5cf633}
-.menu{display:none;background:#151c31;border:1px solid var(--line);color:white;border-radius:10px;padding:8px 12px}
-.hero{position:relative;overflow:hidden;padding:88px 0 82px;background:radial-gradient(ellipse at 76% 44%,#35256b66 0,transparent 37%),radial-gradient(ellipse at 15% 5%,#1d4e5a44 0,transparent 34%)}
-.heroGrid{display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:48px}
-.eyebrow{display:inline-flex;align-items:center;gap:9px;border:1px solid #5eead433;background:#5eead40b;color:var(--cyan);padding:7px 12px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase}
-.eyebrow:before{content:"";width:7px;height:7px;background:var(--cyan);border-radius:50%;box-shadow:0 0 12px var(--cyan)}
-h1{font-size:clamp(46px,6vw,76px);line-height:1.03;letter-spacing:-3.7px;margin:23px 0 20px;font-weight:850}
-h1 span{background:linear-gradient(90deg,#a78bfa,#5eead4);-webkit-background-clip:text;background-clip:text;color:transparent}
-.lead{font-size:17px;color:#aab4ce;max-width:550px;margin:0 0 29px}
-.actions{display:flex;gap:12px;flex-wrap:wrap}.button{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:14px 20px;border-radius:12px;font-weight:750;font-size:14px;transition:.2s}
-.primary{background:linear-gradient(135deg,#9b6bff,#6d4ce8);box-shadow:0 10px 28px #8b5cf633;color:white}.primary:hover{transform:translateY(-3px);box-shadow:0 15px 35px #8b5cf655}
-.ghost{border:1px solid #ffffff22;background:#ffffff08;color:#e8eaff}.ghost:hover{background:#ffffff12;transform:translateY(-2px)}
-.heroVisual{min-height:455px;position:relative;display:grid;place-items:center;padding:34px 8px 0}
-.orbit{position:absolute;width:310px;height:310px;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #8b5cf61c;border-radius:50%;box-shadow:0 0 0 35px #8b5cf608,0 0 0 70px #8b5cf604;pointer-events:none}
-.mock{position:relative;width:min(100%,420px);background:linear-gradient(145deg,#171e34,#101629);border:1px solid #ffffff15;border-radius:24px;padding:24px;box-shadow:0 35px 90px #0008;transform:none;animation:float 6s ease-in-out infinite}
-.mockHead{display:flex;justify-content:space-between;align-items:center;color:#c6cce0;font-size:13px;margin-bottom:23px}.dots{display:flex;gap:5px}.dots i{width:6px;height:6px;border-radius:50%;background:#58617c}
-.mockTitle{font-size:19px;font-weight:800;margin-bottom:5px}.mockSub{font-size:12px;color:var(--muted)}
-.mockStat{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:22px 0}
-.stat{padding:13px 10px;border-radius:13px;background:#ffffff08;border:1px solid #ffffff0a}.stat strong{display:block;font-size:19px}.stat span{color:var(--muted);font-size:10px}
-.lesson{display:flex;align-items:center;gap:12px;padding:13px;border:1px solid #ffffff10;background:#ffffff06;border-radius:15px}
-.lessonIcon{width:47px;height:47px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(135deg,#f59e0b,#ea580c);font-size:23px}
-.lessonText{flex:1}.lessonText strong{display:block;font-size:13px}.lessonText span{font-size:11px;color:var(--muted)}
-.pct{font-size:12px;color:var(--cyan);font-weight:800}
-.progress{height:6px;border-radius:99px;background:#303951;margin-top:13px;overflow:hidden}.progress span{display:block;width:68%;height:100%;background:linear-gradient(90deg,#8b5cf6,#5eead4);border-radius:99px}
-.floating{position:absolute;right:18px;top:0;z-index:2;padding:13px 16px;background:#f8fafc;color:#101629;border-radius:14px;box-shadow:0 15px 40px #0004;display:flex;gap:11px;align-items:center;animation:float 5s ease-in-out infinite}
-.floating .emoji{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:#e8e4ff;font-size:20px}.floating strong{font-size:12px;display:block}.floating small{font-size:10px;color:#647084}
-.section{padding:76px 0}.sectionHead{text-align:center;max-width:650px;margin:0 auto 35px}.kicker{color:var(--cyan);font-size:11px;font-weight:850;letter-spacing:1.7px;text-transform:uppercase}.sectionHead h2{font-size:clamp(30px,4vw,44px);letter-spacing:-1.7px;margin:9px 0}.sectionHead p{color:var(--muted);margin:0}
-.benefits{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
-.benefit{padding:23px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#11182a,#0c1120);display:flex;gap:15px;align-items:flex-start;transition:.2s}
-.benefit:hover{transform:translateY(-4px);border-color:#8b5cf655}.benefitIcon{width:48px;height:48px;flex:0 0 48px;border-radius:14px;display:grid;place-items:center;background:#8b5cf61c;color:#b9a4ff;font-size:23px}
-.benefit h3{font-size:15px;margin:0 0 5px}.benefit p{font-size:13px;color:var(--muted);margin:0}
-.courseSection{padding:70px 0 95px;background:linear-gradient(180deg,#0b1020,#080b16)}
-.courseTop{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:30px}.courseTop h2{font-size:clamp(30px,4vw,43px);letter-spacing:-1.5px;margin:8px 0 0}.courseTop p{color:var(--muted);margin:0}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.course{overflow:hidden;border-radius:19px;border:1px solid #ffffff12;background:#111729;transition:transform .25s,border-color .25s,box-shadow .25s}
-.course:hover{transform:translateY(-7px);border-color:#8b5cf666;box-shadow:0 24px 55px #0004}
-.cover{height:155px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:25px}
-.cover:after{content:"";position:absolute;width:210px;height:210px;border:1px solid #ffffff22;border-radius:50%;right:-70px;top:-85px;box-shadow:0 0 0 35px #ffffff08}
-.cover.java{background:linear-gradient(125deg,#a64a15,#f59e0b)}.cover.db{background:linear-gradient(125deg,#2448b5,#4778ff)}.cover.web{background:linear-gradient(125deg,#08775f,#22b58b)}
-.coverLabel{font-size:27px;font-weight:900;letter-spacing:1px;position:relative;z-index:1}.coverSymbol{font-size:47px;position:relative;z-index:1;filter:drop-shadow(0 6px 8px #0003)}
-.courseBody{padding:21px}.courseMeta{display:flex;justify-content:space-between;align-items:center;gap:10px}.level{font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:850;color:var(--cyan)}.pill{font-size:10px;padding:5px 9px;border-radius:99px;background:#ffffff0a;color:#b8c2dc}
-.course h3{font-size:19px;margin:11px 0 7px}.course p{font-size:13px;color:var(--muted);min-height:42px;margin:0 0 18px}
-.courseFoot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff0d;padding-top:15px}.courseFoot small{color:#8590ad;font-size:11px}.courseFoot a{font-size:12px;font-weight:800;color:#b9a4ff}.courseFoot a:hover{color:var(--cyan)}
-.callout{padding:0 0 80px}.calloutBox{border:1px solid #ffffff13;border-radius:22px;padding:38px 42px;display:flex;align-items:center;justify-content:space-between;gap:24px;background:radial-gradient(ellipse at 85% 0,#6547b544,transparent 45%),linear-gradient(110deg,#151d33,#111629)}
-.calloutBox h2{font-size:30px;letter-spacing:-1px;margin:0 0 7px}.calloutBox p{color:var(--muted);margin:0}
-footer{border-top:1px solid var(--line);padding:25px 0;color:#929db9;font-size:12px}.foot{display:flex;justify-content:space-between;align-items:center;gap:20px}.foot .brand{font-size:23px;color:white}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@media(max-width:850px){.heroGrid{grid-template-columns:1fr;gap:25px}.hero{padding:65px 0}.heroVisual{min-height:420px}.benefits{gap:10px}.benefit{padding:17px;display:block}.benefitIcon{margin-bottom:12px}.cards{gap:13px}.courseBody{padding:17px}.cover{height:135px;padding:19px}}
-@media(max-width:650px){.wrap{width:calc(100% - 32px)}.nav{height:70px}.menu{display:block}.navlinks{display:none;position:absolute;top:70px;left:0;right:0;background:#0c1120;padding:17px 22px 22px;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:8px}.navlinks.open{display:flex}.navlinks a{padding:9px}.navlinks .navbtn{text-align:center}.hero{padding:55px 0 65px}h1{font-size:48px;letter-spacing:-2.4px}.lead{font-size:15px}.heroVisual{min-height:360px;padding:42px 0 0}.mock{padding:18px;transform:none;width:100%;max-width:420px}.floating{right:5px;top:0;padding:10px 12px}.floating strong{font-size:11px}.floating small{font-size:9px}.orbit{width:270px;height:270px}.section{padding:58px 0}.benefits{grid-template-columns:1fr;gap:12px}.benefit{display:flex;padding:18px}.benefitIcon{margin:0}.courseTop{display:block}.courseTop p{margin-top:8px}.cards{grid-template-columns:1fr;gap:17px}.cover{height:150px}.course p{min-height:0}.callout{padding-bottom:58px}.calloutBox{padding:28px 24px;display:block}.calloutBox h2{font-size:27px}.calloutBox .button{margin-top:20px}.foot{flex-direction:column;text-align:center;gap:5px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  :root {
+    /* Classic premium palette: warm ivory, deep navy, muted champagne gold.
+       No neon, no bright gradients. */
+    --bg: #faf8f3;
+    --bg-soft: #f3efe5;
+    --panel: #ffffff;
+    --panel-2: #f7f3ea;
+    --panel-3: #ffffff;
+    --text: #16233c;
+    --muted: #5d687c;
+    --muted-2: #47536b;
+    --purple: #1b3a5f;
+    --purple-dark: #122a47;
+    --purple-light: #8a6d3b;
+    --cyan: #b08d4c;
+    --line: rgba(22, 35, 60, .12);
+    --line-strong: rgba(22, 35, 60, .22);
+    --radius: 18px;
+    --shadow: 0 24px 55px rgba(18, 42, 71, .14);
+    --serif: Georgia, "Times New Roman", Times, serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+  body {
+    margin: 0;
+    padding-top: 80px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; cursor: pointer; }
+  img, svg { display: block; }
+  ::selection { background: rgba(176, 141, 76, .35); color: var(--text); }
+  :focus-visible { outline: 2px solid var(--purple-light); outline-offset: 3px; border-radius: 6px; }
+
+  .wrap { width: min(1160px, calc(100% - 42px)); margin-inline: auto; }
+  .skip-link {
+    position: absolute; left: 16px; top: -60px; z-index: 100;
+    padding: 10px 16px; border-radius: 10px;
+    background: var(--purple); color: #fff; font-weight: 700; font-size: 14px;
+    transition: top .2s ease;
+  }
+  .skip-link:focus { top: 14px; }
+
+  /* ---------- Header ---------- */
+  .site-header {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    background: rgba(250, 248, 243, .92);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--line);
+    transition: box-shadow .25s ease, background .25s ease;
+  }
+  .site-header.scrolled { background: rgba(250, 248, 243, .98); box-shadow: 0 10px 30px rgba(18, 42, 71, .10); }
+  .nav-bar { height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .brand { font-family: var(--serif); font-size: 28px; font-weight: 850; letter-spacing: -1.2px; white-space: nowrap; }
+  .brand b { color: var(--cyan); font-weight: 850; }
+  .nav-links { display: flex; align-items: center; gap: 30px; }
+  .nav-links a { position: relative; color: #3d4a63; font-size: 14px; font-weight: 600; padding: 6px 0; transition: color .2s ease; }
+  .nav-links a:not(.nav-cta)::after {
+    content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%;
+    background: var(--cyan);
+    transform: scaleX(0); transform-origin: left; transition: transform .25s ease;
+  }
+  .nav-links a:hover { color: var(--purple-dark); }
+  .nav-links a.active { color: var(--purple-dark); }
+  .nav-links a.active:not(.nav-cta)::after { transform: scaleX(1); }
+  .nav-links a:not(.nav-cta):hover::after { transform: scaleX(1); }
+  .nav-links .nav-cta {
+    padding: 11px 18px; border-radius: 11px; color: #fff;
+    background: var(--purple-dark);
+    box-shadow: 0 8px 22px rgba(18, 42, 71, .22);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+  .nav-links .nav-cta:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(18, 42, 71, .30); }
+  .menu-btn {
+    display: none; width: 44px; height: 44px; place-items: center;
+    background: var(--panel-2); border: 1px solid var(--line-strong);
+    color: var(--purple-dark); border-radius: 11px;
+  }
+  .menu-btn svg { width: 20px; height: 20px; }
+
+  /* ---------- Buttons ---------- */
+  .btn {
+    position: relative; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+    padding: 14px 22px; border-radius: 12px; border: 1px solid transparent;
+    font-size: 14px; font-weight: 750; line-height: 1;
+    transition: transform .2s ease, box-shadow .2s ease, background .2s ease, border-color .2s ease;
+  }
+  .btn svg { width: 16px; height: 16px; transition: transform .2s ease; }
+  .btn:hover svg { transform: translateX(3px); }
+  .btn-primary {
+    background: var(--purple-dark); color: #faf8f3;
+    box-shadow: 0 10px 26px rgba(18, 42, 71, .24);
+  }
+  .btn-primary::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .22) 50%, transparent 60%);
+    transform: translateX(-120%); transition: transform .55s ease;
+  }
+  .btn-primary:hover { transform: translateY(-3px); background: var(--purple); box-shadow: 0 16px 34px rgba(18, 42, 71, .30); }
+  .btn-primary:hover::after { transform: translateX(120%); }
+  .btn-ghost { border-color: var(--line-strong); background: #ffffff; color: var(--purple-dark); }
+  .btn-ghost:hover { background: var(--panel-2); border-color: rgba(176, 141, 76, .55); transform: translateY(-2px); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative; overflow: hidden;
+    padding: 92px 0 88px;
+    background:
+      radial-gradient(ellipse at 82% 30%, rgba(176, 141, 76, .14) 0, transparent 46%),
+      radial-gradient(ellipse at 8% 0%, rgba(27, 58, 95, .08) 0, transparent 40%),
+      linear-gradient(180deg, var(--bg-soft), var(--bg));
+    border-bottom: 1px solid var(--line);
+  }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 52px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 7px 13px; border-radius: 999px;
+    border: 1px solid rgba(176, 141, 76, .45); background: rgba(176, 141, 76, .10);
+    color: var(--purple-light); font-size: 11px; font-weight: 800;
+    letter-spacing: 1.4px; text-transform: uppercase;
+  }
+  .eyebrow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); }
+  h1 {
+    margin: 24px 0 20px;
+    font-size: clamp(46px, 6vw, 74px); line-height: 1.04;
+    font-family: var(--serif); letter-spacing: -1.2px; font-weight: 700;
+  }
+  h1 .grad { color: var(--purple); font-style: italic; }
+  .lead { margin: 0 0 30px; max-width: 560px; font-size: 17px; color: var(--muted-2); }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero-points {
+    display: flex; flex-wrap: wrap; gap: 10px 22px;
+    margin: 30px 0 0; padding: 0; list-style: none;
+    color: var(--muted); font-size: 13px; font-weight: 600;
+  }
+  .hero-points li { display: flex; align-items: center; gap: 8px; }
+  .hero-points svg { width: 15px; height: 15px; color: var(--purple-light); flex: 0 0 auto; }
+
+  .hero-visual { position: relative; display: grid; place-items: center; padding: 40px 6px 8px; }
+  .orbit {
+    position: absolute; left: 50%; top: 52%;
+    width: 330px; height: 330px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(176, 141, 76, .28);
+    box-shadow: 0 0 0 38px rgba(176, 141, 76, .05), 0 0 0 76px rgba(27, 58, 95, .03);
+    pointer-events: none;
+  }
+  .preview-card {
+    position: relative; width: min(100%, 440px);
+    padding: 26px; border-radius: 24px;
+    background: var(--panel);
+    border: 1px solid var(--line-strong);
+    box-shadow: var(--shadow);
+    animation: floaty 6s ease-in-out infinite;
+  }
+  .preview-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .preview-head span { color: var(--purple-light); font-size: 11px; font-weight: 800; letter-spacing: 1.6px; }
+  .dots { display: flex; gap: 5px; }
+  .dots i { width: 6px; height: 6px; border-radius: 50%; background: #c9bfa8; }
+  .preview-title { margin: 0 0 4px; font-family: var(--serif); font-size: 22px; font-weight: 700; letter-spacing: -.4px; }
+  .preview-sub { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+  .preview-rows { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+  .preview-row {
+    display: flex; align-items: center; gap: 13px;
+    padding: 13px 14px; border-radius: 15px;
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    transition: border-color .2s ease, background .2s ease, transform .2s ease;
+  }
+  .preview-row:hover { border-color: rgba(176, 141, 76, .55); background: #ffffff; transform: translateX(4px); }
+  .row-icon {
+    width: 42px; height: 42px; flex: 0 0 42px;
+    display: grid; place-items: center; border-radius: 12px;
+    background: rgba(27, 58, 95, .09); color: var(--purple);
+  }
+  .row-icon.teal { background: rgba(176, 141, 76, .16); color: var(--purple-light); }
+  .row-icon svg { width: 20px; height: 20px; }
+  .preview-row strong { display: block; font-size: 14px; line-height: 1.35; }
+  .preview-row small { color: var(--muted); font-size: 12px; }
+  .row-check { margin-left: auto; color: var(--purple-light); }
+  .row-check svg { width: 17px; height: 17px; }
+  .floating-chip {
+    position: absolute; top: 0; right: 14px; z-index: 2;
+    display: flex; align-items: center; gap: 11px;
+    padding: 12px 16px; border-radius: 15px;
+    background: var(--purple-dark); color: #faf8f3;
+    box-shadow: 0 16px 40px rgba(18, 42, 71, .30);
+    animation: floaty 5s ease-in-out infinite;
+  }
+  .floating-chip .chip-icon {
+    width: 38px; height: 38px; display: grid; place-items: center;
+    border-radius: 11px; background: rgba(176, 141, 76, .25); color: #e6cf9e;
+  }
+  .floating-chip .chip-icon svg { width: 20px; height: 20px; }
+  .floating-chip strong { display: block; font-size: 12.5px; line-height: 1.3; }
+  .floating-chip small { color: #c8d2e2; font-size: 11px; }
+  @keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+  /* ---------- Sections ---------- */
+  .section { padding: 84px 0; }
+  .section-head { max-width: 680px; margin: 0 auto 42px; text-align: center; }
+  .kicker { color: var(--purple-light); font-size: 11px; font-weight: 850; letter-spacing: 1.8px; text-transform: uppercase; }
+  .section-head h2, .split-head h2 {
+    margin: 10px 0 12px;
+    font-size: clamp(30px, 4vw, 44px); line-height: 1.14;
+    font-family: var(--serif); letter-spacing: -.8px; font-weight: 700;
+  }
+  .section-head p, .split-head p { margin: 0; color: var(--muted); }
+  .split-head { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 34px; }
+  .split-head h2 { margin-bottom: 0; }
+  .split-head p { max-width: 420px; }
+
+  /* Features */
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .feature {
+    padding: 26px; border-radius: var(--radius);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease;
+  }
+  .feature:hover { transform: translateY(-5px); border-color: rgba(176, 141, 76, .55); box-shadow: 0 20px 42px rgba(18, 42, 71, .13); }
+  .feature-icon {
+    width: 50px; height: 50px; display: grid; place-items: center;
+    margin-bottom: 16px; border-radius: 15px;
+    background: rgba(27, 58, 95, .09); color: var(--purple);
+  }
+  .feature-icon.teal { background: rgba(176, 141, 76, .16); color: var(--purple-light); }
+  .feature-icon svg { width: 23px; height: 23px; }
+  .feature h3 { margin: 0 0 7px; font-size: 16px; letter-spacing: -.2px; }
+  .feature p { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+  /* Courses */
+  .courses-section { background: linear-gradient(180deg, var(--bg-soft), var(--bg)); border-block: 1px solid var(--line); }
+  .filters { display: flex; flex-wrap: wrap; gap: 9px; margin-bottom: 14px; }
+  .filter-btn {
+    padding: 9px 17px; border-radius: 999px;
+    border: 1px solid var(--line-strong); background: #ffffff;
+    color: #3d4a63; font-size: 13px; font-weight: 700;
+    transition: background .2s ease, color .2s ease, border-color .2s ease, transform .2s ease;
+  }
+  .filter-btn:hover { transform: translateY(-2px); border-color: rgba(176, 141, 76, .65); color: var(--purple-dark); }
+  .filter-btn.active { background: var(--purple-dark); border-color: transparent; color: #faf8f3; }
+  .filter-status { margin: 0 0 24px; color: var(--muted); font-size: 13px; }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .course {
+    overflow: hidden; border-radius: 20px;
+    background: #ffffff; border: 1px solid var(--line);
+    transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease;
+  }
+  .course:hover { transform: translateY(-7px); border-color: rgba(176, 141, 76, .60); box-shadow: 0 26px 52px rgba(18, 42, 71, .16); }
+  .course[hidden] { display: none; }
+  .cover {
+    position: relative; overflow: hidden; height: 158px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 26px;
+  }
+  .cover::after {
+    content: ""; position: absolute; right: -72px; top: -88px;
+    width: 215px; height: 215px; border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, .18);
+    box-shadow: 0 0 0 36px rgba(255, 255, 255, .04);
+  }
+  .cover::before {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, .14) 50%, transparent 58%);
+    transform: translateX(-120%); transition: transform .65s ease; z-index: 1;
+  }
+  .course:hover .cover::before { transform: translateX(120%); }
+  .cover-java { background: linear-gradient(128deg, #122a47, #1b3a5f); }
+  .cover-dbms { background: linear-gradient(128deg, #2c3e57, #43597a); }
+  .cover-web { background: linear-gradient(128deg, #6b5b3e, #8a6d3b); }
+  .cover-label { position: relative; z-index: 2; color: #faf8f3; font-family: var(--serif); font-size: 29px; font-weight: 900; letter-spacing: 1.5px; }
+  .cover-icon { position: relative; z-index: 2; color: rgba(250, 248, 243, .92); }
+  .cover-icon svg { width: 46px; height: 46px; }
+  .course-body { padding: 22px; }
+  .course-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .level { color: var(--purple-light); font-size: 10.5px; font-weight: 850; letter-spacing: 1.2px; text-transform: uppercase; }
+  .pill { padding: 5px 10px; border-radius: 999px; background: var(--panel-2); color: #47536b; font-size: 10.5px; font-weight: 650; }
+  .course h3 { margin: 12px 0 8px; font-size: 19px; letter-spacing: -.3px; }
+  .course-body > p { margin: 0 0 18px; min-height: 66px; color: var(--muted); font-size: 13.5px; }
+  .course-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-top: 16px; border-top: 1px solid var(--line);
+  }
+  .syllabus-btn {
+    padding: 0; border: 0; background: none;
+    color: var(--purple-light); font-size: 13px; font-weight: 800;
+    transition: color .2s ease;
+  }
+  .syllabus-btn:hover { color: var(--purple-dark); text-decoration: underline; text-underline-offset: 3px; }
+  .enroll-link { display: inline-flex; align-items: center; gap: 6px; color: var(--purple-dark); font-size: 13px; font-weight: 800; }
+  .enroll-link svg { width: 14px; height: 14px; transition: transform .2s ease; }
+  .enroll-link:hover { color: var(--purple-light); }
+  .enroll-link:hover svg { transform: translate(2px, -2px); }
+  .catalog-note { margin: 26px 0 0; text-align: center; color: var(--muted); font-size: 13.5px; }
+  .catalog-note a { color: var(--purple-light); font-weight: 750; }
+  .catalog-note a:hover { color: var(--purple-dark); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* How it works */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; counter-reset: step; }
+  .step {
+    position: relative; padding: 28px 26px; border-radius: var(--radius);
+    background: var(--panel); border: 1px solid var(--line);
+    transition: transform .25s ease, border-color .25s ease;
+  }
+  .step:hover { transform: translateY(-5px); border-color: rgba(176, 141, 76, .55); box-shadow: 0 18px 40px rgba(18, 42, 71, .12); }
+  .step-num {
+    display: grid; place-items: center;
+    width: 44px; height: 44px; margin-bottom: 17px; border-radius: 50%;
+    background: var(--purple-dark);
+    color: #e6cf9e; font-family: var(--serif); font-size: 18px; font-weight: 700;
+    box-shadow: 0 10px 24px rgba(18, 42, 71, .24);
+  }
+  .step h3 { margin: 0 0 7px; font-size: 16.5px; }
+  .step p { margin: 0; color: var(--muted); font-size: 13.5px; }
+  .step a { color: var(--purple-light); font-weight: 750; }
+  .step a:hover { color: var(--purple-dark); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* Roles */
+  .roles-section { background: linear-gradient(180deg, var(--bg), var(--bg-soft)); border-block: 1px solid var(--line); }
+  .role-tabs {
+    display: inline-flex; gap: 6px; padding: 6px; margin-bottom: 28px;
+    border-radius: 15px; background: var(--panel); border: 1px solid var(--line);
+  }
+  .role-tab {
+    padding: 11px 24px; border: 0; border-radius: 11px;
+    background: transparent; color: var(--muted);
+    font-size: 14px; font-weight: 750;
+    transition: background .22s ease, color .22s ease;
+  }
+  .role-tab:hover { color: var(--purple-dark); }
+  .role-tab[aria-selected="true"] { background: var(--purple-dark); color: #faf8f3; }
+  .roles-wrap { text-align: center; }
+  .role-panel { text-align: left; }
+  .role-panel[hidden] { display: none; }
+  .role-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .role-card {
+    padding: 25px; border-radius: var(--radius);
+    background: var(--panel);
+    border: 1px solid var(--line);
+  }
+  .role-card h3 { margin: 0 0 7px; font-size: 15.5px; }
+  .role-card p { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+  /* FAQ */
+  .faq-list { max-width: 820px; margin-inline: auto; display: grid; gap: 12px; }
+  .faq-item { border-radius: 16px; background: var(--panel); border: 1px solid var(--line); overflow: hidden; transition: border-color .2s ease; }
+  .faq-item.open { border-color: rgba(176, 141, 76, .60); }
+  .faq-btn {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    padding: 20px 23px; border: 0; background: none;
+    color: var(--text); text-align: left; font-size: 15.5px; font-weight: 750;
+  }
+  .faq-icon {
+    flex: 0 0 auto; width: 30px; height: 30px; display: grid; place-items: center;
+    border-radius: 50%; background: rgba(27, 58, 95, .09); color: var(--purple);
+    transition: transform .3s ease, background .3s ease;
+  }
+  .faq-icon svg { width: 15px; height: 15px; }
+  .faq-item.open .faq-icon { transform: rotate(45deg); background: rgba(176, 141, 76, .20); color: var(--purple-light); }
+  .faq-panel { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .35s ease; }
+  .faq-item.open .faq-panel { grid-template-rows: 1fr; }
+  .faq-panel-inner { overflow: hidden; }
+  .faq-panel p { margin: 0; padding: 0 23px 21px; color: var(--muted); font-size: 14px; }
+  .faq-panel a { color: var(--purple-light); font-weight: 750; }
+  .faq-panel a:hover { color: var(--purple-dark); text-decoration: underline; text-underline-offset: 3px; }
+
+  /* CTA + footer */
+  .cta { padding: 0 0 88px; }
+  .cta-box {
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: space-between; gap: 28px;
+    padding: 44px 46px; border-radius: 24px;
+    border: 1px solid var(--line-strong);
+    background:
+      radial-gradient(ellipse at 88% 0, rgba(176, 141, 76, .28), transparent 48%),
+      linear-gradient(112deg, #162f4f, var(--purple-dark));
+    color: #faf8f3;
+  }
+  .cta-box h2 { font-family: var(--serif); font-weight: 700; margin: 0 0 8px; font-size: clamp(26px, 3.4vw, 34px); letter-spacing: -1px; }
+  .cta-box p { margin: 0; color: #c8d2e2; }
+  .cta-box .btn-primary { background: #c6a15b; color: #122a47; box-shadow: 0 10px 26px rgba(0, 0, 0, .28); }
+  .cta-box .btn-primary:hover { background: #d3af6d; }
+  footer { background: var(--purple-dark); padding: 38px 0 32px; color: #aebbd2; font-size: 13px; }
+  .foot { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .foot .brand { font-size: 24px; color: #faf8f3; }
+  .foot-links { display: flex; flex-wrap: wrap; gap: 24px; }
+  .foot-links a { font-weight: 600; transition: color .2s ease; }
+  .foot-links a:hover { color: #e6cf9e; }
+
+  .back-top {
+    position: fixed; right: 22px; bottom: 22px; z-index: 60;
+    width: 46px; height: 46px; display: grid; place-items: center;
+    border: 1px solid var(--line-strong); border-radius: 14px;
+    background: var(--purple-dark); color: #faf8f3;
+    box-shadow: 0 14px 34px rgba(18, 42, 71, .30);
+    opacity: 0; pointer-events: none; transform: translateY(10px);
+    transition: opacity .25s ease, transform .25s ease, border-color .2s ease;
+  }
+  .back-top.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .back-top:hover { border-color: rgba(176, 141, 76, .70); color: #e6cf9e; }
+  .back-top svg { width: 19px; height: 19px; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 90;
+    display: grid; place-items: center; padding: 20px;
+    background: rgba(18, 32, 54, .58);
+    backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+    opacity: 0; pointer-events: none; transition: opacity .25s ease;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: auto; }
+  .modal {
+    width: min(560px, 100%); max-height: calc(100vh - 40px); overflow: auto;
+    padding: 32px; border-radius: 22px;
+    background: #ffffff;
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 34px 90px rgba(18, 42, 71, .35);
+    transform: translateY(16px) scale(.98);
+    transition: transform .28s ease;
+  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+  .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; }
+  .modal-head h2 { font-family: var(--serif); font-weight: 700; margin: 8px 0 6px; font-size: 26px; letter-spacing: -.7px; }
+  .modal-close {
+    flex: 0 0 auto; width: 38px; height: 38px; display: grid; place-items: center;
+    border: 1px solid var(--line-strong); border-radius: 11px;
+    background: var(--panel-2); color: var(--purple-dark);
+    transition: border-color .2s ease, color .2s ease, transform .2s ease;
+  }
+  .modal-close:hover { border-color: rgba(176, 141, 76, .70); color: var(--purple-light); transform: rotate(90deg); }
+  .modal-close svg { width: 16px; height: 16px; }
+  .modal-desc { margin: 0 0 20px; color: var(--muted); font-size: 14.5px; }
+  .modal-topics { display: grid; gap: 9px; margin: 0 0 26px; padding: 0; list-style: none; }
+  .modal-topics li {
+    display: flex; align-items: center; gap: 11px;
+    padding: 12px 15px; border-radius: 12px;
+    background: var(--panel-2); border: 1px solid var(--line);
+    font-size: 14px; font-weight: 600;
+  }
+  .modal-topics svg { width: 16px; height: 16px; color: var(--purple-light); flex: 0 0 auto; }
+  .modal-actions { display: flex; flex-wrap: wrap; gap: 11px; }
+  .modal-actions .btn { flex: 1 1 180px; }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 980px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 34px; }
+    .hero { padding: 70px 0 76px; }
+    .lead { max-width: 640px; }
+    .features, .cards, .steps, .role-grid { grid-template-columns: repeat(2, 1fr); }
+    .course-body > p { min-height: 0; }
+  }
+  @media (max-width: 680px) {
+    .wrap { width: calc(100% - 34px); }
+    body { padding-top: 70px; }
+    .nav-bar { height: 70px; }
+    .menu-btn { display: grid; }
+    .nav-links {
+      display: none; position: absolute; top: 70px; left: 0; right: 0;
+      flex-direction: column; align-items: stretch; gap: 4px;
+      padding: 16px 20px 22px;
+      background: #ffffff; border-bottom: 1px solid var(--line);
+      box-shadow: 0 24px 44px rgba(18, 42, 71, .16);
+    }
+    .nav-links.open { display: flex; }
+    .nav-links a { padding: 10px 6px; }
+    .nav-links .nav-cta { margin-top: 8px; text-align: center; padding: 13px 18px; }
+    .hero { padding: 56px 0 66px; }
+    h1 { font-size: 47px; letter-spacing: -2.2px; }
+    .lead { font-size: 15.5px; }
+    .hero-actions .btn { flex: 1 1 160px; }
+    .hero-visual { padding-top: 46px; }
+    .orbit { width: 270px; height: 270px; }
+    .floating-chip { right: 2px; padding: 10px 13px; }
+    .preview-card { padding: 21px; }
+    .section { padding: 62px 0; }
+    .split-head { display: block; }
+    .split-head p { margin-top: 10px; }
+    .features, .cards, .steps, .role-grid { grid-template-columns: 1fr; }
+    .role-tabs { display: flex; width: 100%; }
+    .role-tab { flex: 1; padding: 11px 8px; }
+    .cta { padding-bottom: 62px; }
+    .cta-box { display: block; padding: 32px 26px; }
+    .cta-box .btn { margin-top: 22px; width: 100%; }
+    .foot { flex-direction: column; text-align: center; justify-content: center; }
+    .foot-links { justify-content: center; }
+    .modal { padding: 26px 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
 </style>
 </head>
 <body>
-<header class="nav">
-  <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;gap:20px">
-    <a href="index.html" class="brand">Learn<b>Hub</b></a>
-    <button class="menu" id="menuBtn" aria-expanded="false" aria-label="Open menu">☰</button>
-    <nav class="navlinks" id="navLinks">
-      <a href="#home">Home</a><a href="#courses">Courses</a><a href="#about">About</a>
-      <a href="register.html">Create Account</a><a href="login.html" class="navbtn">Login ↗</a>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header" id="siteHeader">
+  <div class="wrap nav-bar">
+    <a href="index.html" class="brand" aria-label="LearnHub home">Learn<b>Hub</b></a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+      <a href="#home">Home</a>
+      <a href="#features">Features</a>
+      <a href="#courses">Courses</a>
+      <a href="#how">How it works</a>
+      <a href="#faq">FAQ</a>
+      <a href="register.html">Create Account</a>
+      <a href="login.html" class="nav-cta">Login</a>
     </nav>
   </div>
 </header>
-<main>
-<section class="hero" id="home">
-  <div class="wrap heroGrid">
-    <div>
-      <span class="eyebrow">Your learning journey starts here</span>
-      <h1>Learn new skills.<br><span>Build your future.</span></h1>
-      <p class="lead">A smarter place to learn, teach, and grow. Explore courses, study at your own pace, and keep your learning journey moving.</p>
-      <div class="actions"><a class="button primary" href="register.html">Get started <span>→</span></a><a class="button ghost" href="#courses">Explore courses</a></div>
-    </div>
-    <div class="heroVisual">
-      <div class="orbit"></div>
-      <div class="floating"><span class="emoji">🎓</span><div><strong>Learning made simple</strong><small>Courses • Materials • Progress</small></div></div>
-      <div class="mock">
-        <div class="mockHead"><span>STUDENT OVERVIEW</span><span class="dots"><i></i><i></i><i></i></span></div>
-        <div class="mockTitle">Welcome back, learner 👋</div><div class="mockSub">Pick up where you left off</div>
-        <div class="mockStat"><div class="stat"><strong>03</strong><span>COURSES</span></div><div class="stat"><strong>12</strong><span>LESSONS</span></div><div class="stat"><strong>08</strong><span>STUDY DAYS</span></div></div>
-        <div class="lesson"><div class="lessonIcon">☕</div><div class="lessonText"><strong>Java Programming</strong><span>Continue learning</span></div><span class="pct">In progress</span></div>
-        <div class="progress"><span></span></div>
+
+<main id="main">
+  <!-- Hero -->
+  <section class="hero" id="home">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow hero-anim">Your learning journey starts here</span>
+        <h1 class="hero-anim">Learn new skills.<br><span class="grad">Build your future.</span></h1>
+        <p class="lead hero-anim">LearnHub brings your courses, study materials, assignments, and quizzes together in one organized place — so students can learn at their own pace and instructors can teach without the clutter.</p>
+        <div class="hero-actions hero-anim">
+          <a class="btn btn-primary" href="register.html">Get started
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="#courses">Explore courses</a>
+        </div>
+        <ul class="hero-points hero-anim">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Courses &amp; materials</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Assignments &amp; grades</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Timed quizzes</li>
+        </ul>
+      </div>
+
+      <div class="hero-visual">
+        <div class="orbit" aria-hidden="true"></div>
+        <div class="floating-chip hero-anim">
+          <span class="chip-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 9 12 4 2 9l10 5 10-5Z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5"/><path d="M22 9v5"/></svg>
+          </span>
+          <span><strong>For students &amp; instructors</strong><small>One platform, every role</small></span>
+        </div>
+        <div class="preview-card hero-anim" aria-label="What is inside LearnHub">
+          <div class="preview-head"><span>INSIDE LEARNHUB</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>
+          <p class="preview-title">Everything in one place</p>
+          <p class="preview-sub">No scattered files, no missed deadlines.</p>
+          <ul class="preview-rows">
+            <li class="preview-row">
+              <span class="row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg></span>
+              <span><strong>Course materials</strong><small>Notes and resources, organized by course</small></span>
+              <span class="row-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+            </li>
+            <li class="preview-row">
+              <span class="row-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg></span>
+              <span><strong>Assignments</strong><small>Submit work and see your grades</small></span>
+              <span class="row-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+            </li>
+            <li class="preview-row">
+              <span class="row-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+              <span><strong>Timed quizzes</strong><small>Attempt quizzes and get instant results</small></span>
+              <span class="row-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+            </li>
+            <li class="preview-row">
+              <span class="row-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 5-7"/></svg></span>
+              <span><strong>Your progress</strong><small>Enrolled courses and activity at a glance</small></span>
+              <span class="row-check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
-  </div>
-</section>
-<section class="section" id="about">
-  <div class="wrap">
-    <div class="sectionHead"><span class="kicker">Why LearnHub?</span><h2>Everything you need to keep learning</h2><p>A simple, organized learning experience for students and instructors.</p></div>
-    <div class="benefits">
-      <article class="benefit"><div class="benefitIcon">▤</div><div><h3>Organized course material</h3><p>Find lessons and study resources in one place.</p></div></article>
-      <article class="benefit"><div class="benefitIcon">♙</div><div><h3>Learn from instructors</h3><p>Access learning content shared by your instructors.</p></div></article>
-      <article class="benefit"><div class="benefitIcon">↗</div><div><h3>Stay on track</h3><p>Keep your course activity and learning tasks together.</p></div></article>
+  </section>
+
+  <!-- Features -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="kicker">Why LearnHub</span>
+        <h2>Everything you need to keep learning</h2>
+        <p>A clean, distraction-free learning experience built for both students and instructors.</p>
+      </div>
+      <div class="features">
+        <article class="feature reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg></div>
+          <h3>Organized course material</h3>
+          <p>Lessons, notes, and study resources live inside each course — always easy to find, never lost in chats or folders.</p>
+        </article>
+        <article class="feature reveal">
+          <div class="feature-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></svg></div>
+          <h3>Assignments &amp; grading</h3>
+          <p>Students submit assignments online, instructors review and grade them, and feedback stays with the submission.</p>
+        </article>
+        <article class="feature reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <h3>Timed quizzes</h3>
+          <p>Quizzes open and close on schedule with a live countdown, and results are calculated the moment you submit.</p>
+        </article>
+        <article class="feature reveal">
+          <div class="feature-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+          <h3>Learn from instructors</h3>
+          <p>Courses are created and managed by instructors, so what you study is exactly what your teacher planned.</p>
+        </article>
+        <article class="feature reveal">
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></div>
+          <h3>A dashboard for every role</h3>
+          <p>Students, instructors, and admins each get their own dashboard with exactly the tools they need.</p>
+        </article>
+        <article class="feature reveal">
+          <div class="feature-icon teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-3.6 8-10V5l-8-3-8 3v7c0 6.4 8 10 8 10Z"/><path d="m9 11.5 2 2 4-4"/></svg></div>
+          <h3>Secure by design</h3>
+          <p>Protected logins, role-based access, and safe file uploads keep accounts and course content secure.</p>
+        </article>
+      </div>
     </div>
-  </div>
-</section>
-<section class="courseSection" id="courses">
-  <div class="wrap">
-    <div class="courseTop"><div><span class="kicker">Explore the catalog</span><h2>Find your next skill</h2></div><p>Start with a subject that interests you.</p></div>
-    <div class="cards">
-      <article class="course"><div class="cover java"><span class="coverLabel">JAVA</span><span class="coverSymbol">☕</span></div><div class="courseBody"><div class="courseMeta"><span class="level">Beginner</span><span class="pill">Programming</span></div><h3>Java Programming</h3><p>Learn Java fundamentals, object-oriented programming, inheritance, and polymorphism.</p><div class="courseFoot"><small>Build your coding basics</small><a href="login.html">View course ↗</a></div></div></article>
-      <article class="course"><div class="cover db"><span class="coverLabel">DBMS</span><span class="coverSymbol">▦</span></div><div class="courseBody"><div class="courseMeta"><span class="level">Intermediate</span><span class="pill">Database</span></div><h3>Database Management</h3><p>Understand SQL, relational databases, table relationships, and useful queries.</p><div class="courseFoot"><small>Work with data confidently</small><a href="login.html">View course ↗</a></div></div></article>
-      <article class="course"><div class="cover web"><span class="coverLabel">WEB</span><span class="coverSymbol">⌘</span></div><div class="courseBody"><div class="courseMeta"><span class="level">Beginner</span><span class="pill">Development</span></div><h3>Web Development</h3><p>Create modern web pages with HTML, CSS, and JavaScript essentials.</p><div class="courseFoot"><small>Bring your ideas online</small><a href="login.html">View course ↗</a></div></div></article>
+  </section>
+
+  <!-- Courses -->
+  <section class="section courses-section" id="courses">
+    <div class="wrap">
+      <div class="split-head reveal">
+        <div>
+          <span class="kicker">Explore the catalog</span>
+          <h2>Find your next skill</h2>
+        </div>
+        <p>Start with a subject that interests you. Sign in to see the live course catalog and enroll.</p>
+      </div>
+
+      <div class="filters reveal" role="group" aria-label="Filter courses by level">
+        <button class="filter-btn active" type="button" data-filter="All" aria-pressed="true">All courses</button>
+        <button class="filter-btn" type="button" data-filter="Beginner" aria-pressed="false">Beginner</button>
+        <button class="filter-btn" type="button" data-filter="Intermediate" aria-pressed="false">Intermediate</button>
+      </div>
+      <p class="filter-status" id="filterStatus" aria-live="polite">Showing 3 learning tracks</p>
+
+      <div class="cards" id="courseCards">
+        <article class="course reveal" data-level="Beginner">
+          <div class="cover cover-java">
+            <span class="cover-label">JAVA</span>
+            <span class="cover-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6"/><path d="m16 6 6 6-6 6"/></svg></span>
+          </div>
+          <div class="course-body">
+            <div class="course-meta"><span class="level">Beginner</span><span class="pill">Programming</span></div>
+            <h3>Java Programming</h3>
+            <p>Learn Java fundamentals, object-oriented programming, inheritance, and polymorphism — step by step.</p>
+            <div class="course-foot">
+              <button class="syllabus-btn" type="button" data-course="java">View syllabus</button>
+              <a class="enroll-link" href="login.html">Login to enroll
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <article class="course reveal" data-level="Intermediate">
+          <div class="cover cover-dbms">
+            <span class="cover-label">DBMS</span>
+            <span class="cover-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
+          </div>
+          <div class="course-body">
+            <div class="course-meta"><span class="level">Intermediate</span><span class="pill">Database</span></div>
+            <h3>Database Management</h3>
+            <p>Understand SQL, relational databases, table relationships, and the queries used in real projects.</p>
+            <div class="course-foot">
+              <button class="syllabus-btn" type="button" data-course="dbms">View syllabus</button>
+              <a class="enroll-link" href="login.html">Login to enroll
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <article class="course reveal" data-level="Beginner">
+          <div class="cover cover-web">
+            <span class="cover-label">WEB</span>
+            <span class="cover-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a13.5 13.5 0 0 1 0 18 13.5 13.5 0 0 1 0-18Z"/></svg></span>
+          </div>
+          <div class="course-body">
+            <div class="course-meta"><span class="level">Beginner</span><span class="pill">Development</span></div>
+            <h3>Web Development</h3>
+            <p>Create modern, responsive web pages with HTML, CSS, and JavaScript essentials.</p>
+            <div class="course-foot">
+              <button class="syllabus-btn" type="button" data-course="web">View syllabus</button>
+              <a class="enroll-link" href="login.html">Login to enroll
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+      <p class="catalog-note reveal">Already have an account? <a href="login.html">Sign in</a> to browse the full catalog and continue learning.</p>
     </div>
-  </div>
-</section>
-<section class="callout"><div class="wrap"><div class="calloutBox"><div><h2>Ready to begin?</h2><p>Create your LearnHub account and explore the learning experience.</p></div><a class="button primary" href="register.html">Create account →</a></div></div></section>
+  </section>
+
+  <!-- How it works -->
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="kicker">How it works</span>
+        <h2>Start learning in three steps</h2>
+        <p>From creating your account to your first quiz — the whole journey happens inside LearnHub.</p>
+      </div>
+      <div class="steps">
+        <article class="step reveal">
+          <span class="step-num" aria-hidden="true">1</span>
+          <h3>Create your account</h3>
+          <p><a href="register.html">Register in a minute</a> and get your own student dashboard, ready to use.</p>
+        </article>
+        <article class="step reveal">
+          <span class="step-num" aria-hidden="true">2</span>
+          <h3>Enroll in a course</h3>
+          <p>Browse the catalog after signing in and enroll in the courses your instructors offer.</p>
+        </article>
+        <article class="step reveal">
+          <span class="step-num" aria-hidden="true">3</span>
+          <h3>Learn, submit, track</h3>
+          <p>Study the materials, submit assignments, attempt quizzes, and watch your progress grow.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Roles -->
+  <section class="section roles-section" id="roles">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="kicker">Built for everyone</span>
+        <h2>One platform, three experiences</h2>
+        <p>Pick a role to see what LearnHub does for you.</p>
+      </div>
+      <div class="roles-wrap reveal">
+        <div class="role-tabs" role="tablist" aria-label="Choose a role">
+          <button class="role-tab" type="button" role="tab" id="tab-student" aria-selected="true" aria-controls="panel-student" data-role="student">Student</button>
+          <button class="role-tab" type="button" role="tab" id="tab-instructor" aria-selected="false" aria-controls="panel-instructor" data-role="instructor" tabindex="-1">Instructor</button>
+          <button class="role-tab" type="button" role="tab" id="tab-admin" aria-selected="false" aria-controls="panel-admin" data-role="admin" tabindex="-1">Admin</button>
+        </div>
+
+        <div class="role-panel" role="tabpanel" id="panel-student" aria-labelledby="tab-student">
+          <div class="role-grid">
+            <article class="role-card"><h3>Your courses, organized</h3><p>Enrolled courses, materials, and deadlines together in one dashboard.</p></article>
+            <article class="role-card"><h3>Submit with confidence</h3><p>Upload assignment files and see grades and feedback when they are ready.</p></article>
+            <article class="role-card"><h3>Know where you stand</h3><p>Quiz results and course activity show your progress at a glance.</p></article>
+          </div>
+        </div>
+        <div class="role-panel" role="tabpanel" id="panel-instructor" aria-labelledby="tab-instructor" hidden>
+          <div class="role-grid">
+            <article class="role-card"><h3>Create and manage courses</h3><p>Build courses, upload materials, and keep your content up to date.</p></article>
+            <article class="role-card"><h3>Assignments made simple</h3><p>Set assignments, review submissions, and grade from one place.</p></article>
+            <article class="role-card"><h3>Quizzes on your schedule</h3><p>Create timed quizzes with opening and closing windows for your class.</p></article>
+          </div>
+        </div>
+        <div class="role-panel" role="tabpanel" id="panel-admin" aria-labelledby="tab-admin" hidden>
+          <div class="role-grid">
+            <article class="role-card"><h3>Full platform overview</h3><p>Users, courses, and activity across the whole platform in one view.</p></article>
+            <article class="role-card"><h3>User management</h3><p>Manage student, instructor, and admin accounts with role-based access.</p></article>
+            <article class="role-card"><h3>Settings and monitoring</h3><p>Control platform settings and keep an eye on login activity.</p></article>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section" id="faq">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="kicker">Questions</span>
+        <h2>Frequently asked questions</h2>
+        <p>Everything you need to know before you start.</p>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item reveal">
+          <button class="faq-btn" type="button" aria-expanded="false">
+            How do I start learning on LearnHub?
+            <span class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="faq-panel"><div class="faq-panel-inner">
+            <p><a href="register.html">Create a free account</a>, sign in, and enroll in a course from the catalog. Your materials, assignments, and quizzes will appear in your student dashboard.</p>
+          </div></div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-btn" type="button" aria-expanded="false">
+            Where do I find my course materials?
+            <span class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="faq-panel"><div class="faq-panel-inner">
+            <p>Inside each enrolled course. Instructors upload notes and resources to the course, and you can open or download them any time from your dashboard.</p>
+          </div></div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-btn" type="button" aria-expanded="false">
+            How do assignments and quizzes work?
+            <span class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="faq-panel"><div class="faq-panel-inner">
+            <p>Assignments show their due date in your course — upload your file before the deadline and your grade appears after review. Quizzes open and close on schedule, run with a live timer, and show your result as soon as you submit.</p>
+          </div></div>
+        </div>
+        <div class="faq-item reveal">
+          <button class="faq-btn" type="button" aria-expanded="false">
+            I am an instructor. Can I teach on LearnHub?
+            <span class="faq-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+          </button>
+          <div class="faq-panel"><div class="faq-panel-inner">
+            <p>Yes. Instructor accounts get their own dashboard to create courses, upload materials, set assignments, and run timed quizzes for their students.</p>
+          </div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="wrap">
+      <div class="cta-box reveal">
+        <div>
+          <h2>Ready to begin?</h2>
+          <p>Create your LearnHub account and start your learning journey today.</p>
+        </div>
+        <a class="btn btn-primary" href="register.html">Create account
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
 </main>
-<footer><div class="wrap foot"><a href="index.html" class="brand">Learn<b>Hub</b></a><span>© 2026 LearnHub LMS. All rights reserved.</span></div></footer>
+
+<footer>
+  <div class="wrap foot">
+    <a href="index.html" class="brand">Learn<b>Hub</b></a>
+    <nav class="foot-links" aria-label="Footer navigation">
+      <a href="#home">Home</a>
+      <a href="#features">Features</a>
+      <a href="#courses">Courses</a>
+      <a href="#faq">FAQ</a>
+      <a href="login.html">Login</a>
+      <a href="register.html">Create Account</a>
+    </nav>
+    <span>© <span id="year">2026</span> LearnHub LMS. All rights reserved.</span>
+  </div>
+</footer>
+
+<button class="back-top" id="backTop" type="button" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+</button>
+
+<!-- Course syllabus modal -->
+<div class="modal-overlay" id="courseModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-head">
+      <div>
+        <span class="level" id="modalMeta">Beginner · Programming</span>
+        <h2 id="modalTitle">Java Programming</h2>
+      </div>
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close syllabus">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <p class="modal-desc" id="modalDesc"></p>
+    <ul class="modal-topics" id="modalTopics"></ul>
+    <div class="modal-actions">
+      <a class="btn btn-primary" href="login.html">Login to enroll</a>
+      <a class="btn btn-ghost" href="register.html">Create account</a>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
 (() => {
-  const btn = document.getElementById('menuBtn');
-  const nav = document.getElementById('navLinks');
-  if (!btn || !nav) return;
-  btn.addEventListener('click', () => {
-    const isOpen = nav.classList.toggle('open');
-    btn.setAttribute('aria-expanded', String(isOpen));
-    btn.setAttribute('aria-label', isOpen ? 'Close menu' : 'Open menu');
+  "use strict";
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Footer year — always current */
+  const yearEl = document.getElementById("year");
+  if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+  /* Header shadow + back-to-top visibility */
+  const header = document.getElementById("siteHeader");
+  const backTop = document.getElementById("backTop");
+  const onScroll = () => {
+    const y = window.scrollY;
+    if (header) header.classList.toggle("scrolled", y > 12);
+    if (backTop) backTop.classList.toggle("show", y > 560);
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+  if (backTop) {
+    backTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: reducedMotion ? "auto" : "smooth" });
+    });
+  }
+
+  /* Mobile menu */
+  const menuBtn = document.getElementById("menuBtn");
+  const navLinks = document.getElementById("navLinks");
+  const closeMenu = () => {
+    if (!menuBtn || !navLinks) return;
+    navLinks.classList.remove("open");
+    menuBtn.setAttribute("aria-expanded", "false");
+    menuBtn.setAttribute("aria-label", "Open menu");
+  };
+  if (menuBtn && navLinks) {
+    menuBtn.addEventListener("click", () => {
+      const isOpen = navLinks.classList.toggle("open");
+      menuBtn.setAttribute("aria-expanded", String(isOpen));
+      menuBtn.setAttribute("aria-label", isOpen ? "Close menu" : "Open menu");
+    });
+    navLinks.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeMenu));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeMenu();
+    });
+  }
+
+  /* Scroll-spy: highlight the nav link for the section in view.
+     The header itself is fixed, so it stays visible while scrolling
+     and after clicking any nav link. */
+  const spyLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+  const spySections = Array.from(spyLinks)
+    .map((a) => document.querySelector(a.getAttribute("href")))
+    .filter(Boolean);
+  if ("IntersectionObserver" in window && spySections.length) {
+    const spy = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        spyLinks.forEach((a) => {
+          a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id);
+        });
+      });
+    }, { rootMargin: "-40% 0px -55% 0px" });
+    spySections.forEach((section) => spy.observe(section));
+  }
+
+  /* Course level filter */
+  const filterBtns = document.querySelectorAll(".filter-btn");
+  const courseCards = document.querySelectorAll("#courseCards .course");
+  const filterStatus = document.getElementById("filterStatus");
+  filterBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const level = btn.dataset.filter;
+      filterBtns.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-pressed", String(active));
+      });
+      let shown = 0;
+      courseCards.forEach((card) => {
+        const match = level === "All" || card.dataset.level === level;
+        card.hidden = !match;
+        if (match) shown += 1;
+      });
+      if (filterStatus) {
+        filterStatus.textContent = level === "All"
+          ? "Showing " + shown + " learning tracks"
+          : "Showing " + shown + " " + level.toLowerCase() + " learning " + (shown === 1 ? "track" : "tracks");
+      }
+      if (window.gsap && !reducedMotion) {
+        const visible = Array.from(courseCards).filter((c) => !c.hidden);
+        window.gsap.fromTo(visible,
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.45, stagger: 0.08, ease: "power2.out", clearProps: "opacity,transform" });
+      }
+    });
   });
-  nav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
-    nav.classList.remove('open');
-    btn.setAttribute('aria-expanded', 'false');
-    btn.setAttribute('aria-label', 'Open menu');
-  }));
+
+  /* Course syllabus modal */
+  const courseInfo = {
+    java: {
+      title: "Java Programming",
+      meta: "Beginner · Programming",
+      desc: "Build strong programming foundations with Java — from your first program to object-oriented design.",
+      topics: [
+        "Java syntax, variables, and control flow",
+        "Classes, objects, and constructors",
+        "Inheritance and method overriding",
+        "Interfaces and exception handling"
+      ]
+    },
+    dbms: {
+      title: "Database Management",
+      meta: "Intermediate · Database",
+      desc: "Learn how real applications store and query data with relational databases and SQL.",
+      topics: [
+        "Relational model, tables, and keys",
+        "SQL queries, joins, and aggregations",
+        "Normalization — 1NF to BCNF",
+        "Indexing and transactions"
+      ]
+    },
+    web: {
+      title: "Web Development",
+      meta: "Beginner · Development",
+      desc: "Create modern, responsive web pages and bring your ideas online with core web technologies.",
+      topics: [
+        "Semantic HTML5 structure",
+        "CSS Flexbox and Grid layouts",
+        "JavaScript DOM and events",
+        "Responsive design patterns"
+      ]
+    }
+  };
+  const modal = document.getElementById("courseModal");
+  const modalClose = document.getElementById("modalClose");
+  const modalTitle = document.getElementById("modalTitle");
+  const modalMeta = document.getElementById("modalMeta");
+  const modalDesc = document.getElementById("modalDesc");
+  const modalTopics = document.getElementById("modalTopics");
+  let lastTrigger = null;
+
+  const checkIcon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+
+  function openModal(courseId, trigger) {
+    const info = courseInfo[courseId];
+    if (!info || !modal) return;
+    lastTrigger = trigger || null;
+    modalTitle.textContent = info.title;
+    modalMeta.textContent = info.meta;
+    modalDesc.textContent = info.desc;
+    modalTopics.innerHTML = "";
+    info.topics.forEach((topic) => {
+      const li = document.createElement("li");
+      li.innerHTML = checkIcon;
+      li.appendChild(document.createTextNode(topic));
+      modalTopics.appendChild(li);
+    });
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    if (modalClose) modalClose.focus();
+  }
+
+  function closeModal() {
+    if (!modal || !modal.classList.contains("open")) return;
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    if (lastTrigger) lastTrigger.focus();
+  }
+
+  document.querySelectorAll("[data-course]").forEach((btn) => {
+    btn.addEventListener("click", () => openModal(btn.dataset.course, btn));
+  });
+  if (modalClose) modalClose.addEventListener("click", closeModal);
+  if (modal) {
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeModal();
+  });
+
+  /* Role tabs (with arrow-key support) */
+  const roleTabs = Array.from(document.querySelectorAll(".role-tab"));
+  function selectRole(tab, focus) {
+    roleTabs.forEach((t) => {
+      const selected = t === tab;
+      t.setAttribute("aria-selected", String(selected));
+      t.tabIndex = selected ? 0 : -1;
+      const panel = document.getElementById(t.getAttribute("aria-controls"));
+      if (panel) panel.hidden = !selected;
+    });
+    if (focus) tab.focus();
+    const panel = document.getElementById(tab.getAttribute("aria-controls"));
+    if (panel && window.gsap && !reducedMotion) {
+      window.gsap.fromTo(panel.querySelectorAll(".role-card"),
+        { opacity: 0, y: 16 },
+        { opacity: 1, y: 0, duration: 0.4, stagger: 0.07, ease: "power2.out", clearProps: "opacity,transform" });
+    }
+  }
+  roleTabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => selectRole(tab, false));
+    tab.addEventListener("keydown", (e) => {
+      let next = null;
+      if (e.key === "ArrowRight") next = roleTabs[(index + 1) % roleTabs.length];
+      if (e.key === "ArrowLeft") next = roleTabs[(index - 1 + roleTabs.length) % roleTabs.length];
+      if (next) {
+        e.preventDefault();
+        selectRole(next, true);
+      }
+    });
+  });
+
+  /* FAQ accordion */
+  document.querySelectorAll(".faq-item").forEach((item) => {
+    const btn = item.querySelector(".faq-btn");
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const isOpen = item.classList.toggle("open");
+      btn.setAttribute("aria-expanded", String(isOpen));
+    });
+  });
+
+  /* Premium entrance + scroll animations (GSAP, fully optional).
+     Content is visible by default — if the CDN is unreachable,
+     the page looks and works exactly the same, just without motion. */
+  if (window.gsap && !reducedMotion) {
+    const gsap = window.gsap;
+    gsap.from(".hero-anim", {
+      opacity: 0, y: 26, duration: 0.75, stagger: 0.1,
+      ease: "power3.out", clearProps: "opacity,transform"
+    });
+    if (window.ScrollTrigger) {
+      gsap.registerPlugin(window.ScrollTrigger);
+      gsap.utils.toArray(".reveal").forEach((el) => {
+        gsap.from(el, {
+          opacity: 0, y: 30, duration: 0.7, ease: "power3.out",
+          clearProps: "opacity,transform",
+          scrollTrigger: { trigger: el, start: "top 88%", once: true }
+        });
+      });
+    }
+  }
 })();
 </script>
 </body>
