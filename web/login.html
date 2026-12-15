@@ -1,226 +1,105 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Login - LearnHub LMS</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login - LearnHub LMS</title>
+<meta name="description" content="Sign in to LearnHub to access your courses, materials, assignments and quizzes.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23faf8f3'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23b08d4c' stroke-width='2.5'/%3E%3Ctext x='32' y='43' font-family='Georgia, serif' font-size='25' font-weight='700' text-anchor='middle'%3E%3Ctspan fill='%23122a47'%3EL%3C/tspan%3E%3Ctspan fill='%23b08d4c'%3EH%3C/tspan%3E%3C/text%3E%3C/svg%3E">
-
-    <link rel="stylesheet" href="css/login.css">
-
+<link rel="stylesheet" href="css/login.css">
 </head>
-
 <body>
+<main class="login-container">
 
-<div class="login-container">
+  <!-- Left panel -->
+  <section class="login-left" aria-label="About LearnHub">
+    <a class="brand" href="index.html" aria-label="LearnHub home">
+      <span class="brand-mark"><span>L<em>H</em></span></span>
+      <span class="brand-name">Learn<span>Hub</span></span>
+    </a>
 
-    <!-- ================= LEFT SIDE ================= -->
-
-    <div class="login-left">
-
-        <!-- BRAND -->
-        <div class="brand">
-            Learn<span>Hub</span>
-        </div>
-
-
-        <!-- WELCOME -->
-        <div class="welcome">
-
-            <div class="small-title">
-                LEARNING MANAGEMENT SYSTEM
-            </div>
-
-            <h1>
-                Welcome <span>Back!</span> 👋
-            </h1>
-
-            <p>
-                Login to continue your learning journey
-                and access your courses, materials and
-                progress.
-            </p>
-
-        </div>
-
-
-        <!-- FEATURES -->
-        <div class="login-features">
-
-            <div>
-                <span>✓</span>
-                Learn Anytime, Anywhere
-            </div>
-
-            <div>
-                <span>✓</span>
-                Track Your Learning Progress
-            </div>
-
-            <div>
-                <span>✓</span>
-                Access Courses & Materials
-            </div>
-
-        </div>
-
+    <div class="welcome">
+      <div class="eyebrow">Learning Management System</div>
+      <h1>Welcome <em>back</em> to your learning.</h1>
+      <p>Sign in to continue your learning journey and access your courses, materials, assignments and progress — all in one place.</p>
     </div>
 
+    <ul class="login-features">
+      <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Learn anytime, anywhere</li>
+      <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Track your learning progress</li>
+      <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Access courses &amp; materials</li>
+    </ul>
 
-    <!-- ================= RIGHT SIDE ================= -->
+    <div class="left-foot">Courses &nbsp;·&nbsp; Materials &nbsp;·&nbsp; Assignments &nbsp;·&nbsp; Quizzes</div>
+  </section>
 
-    <div class="login-right">
+  <!-- Sign-in card -->
+  <section class="login-right" aria-label="Sign in">
+    <div class="login-box">
+      <div class="login-heading">
+        <div class="kicker">Student · Instructor · Admin</div>
+        <h2>Sign in</h2>
+        <p>Enter your credentials to access your account.</p>
+      </div>
 
-        <div class="login-box">
-
-
-            <!-- LOGIN HEADING -->
-
-            <div class="login-heading">
-
-                <h2>Login</h2>
-
-                <p>
-                    Enter your credentials to access your account
-                </p>
-
-            </div>
-
-
-            <!-- LOGIN FORM -->
-
-            <form id="loginForm" action="/lms/login" method="POST">
-
-
-                <!-- EMAIL -->
-
-                <div class="input-group">
-
-                    <label for="email">
-                        Email Address
-                    </label>
-
-                    <input
-                        type="email"
-                        id="email"
-                        name="email"
-                        placeholder="Enter your email"
-                        required
-                        autocomplete="email"
-                    >
-
-                </div>
-
-
-                <!-- PASSWORD -->
-
-                <div class="input-group">
-
-                    <div class="password-label">
-
-                        <label for="password">
-                            Password
-                        </label>
-
-                    </div>
-
-                    <div class="password-field">
-
-                        <input
-                            type="password"
-                            id="password"
-                            name="password"
-                            placeholder="Enter your password"
-                            required
-                            autocomplete="current-password"
-                        >
-
-                        <button
-                            type="button"
-                            class="password-toggle"
-                            id="passwordToggle"
-                            aria-label="Show password"
-                            aria-pressed="false"
-                            title="Show password"
-                        >
-                            <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                            <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
-                        </button>
-
-                    </div>
-
-                </div>
-
-
-                <!-- LOGIN BUTTON -->
-
-                <button
-                    type="submit"
-                    class="login-submit"
-                    id="loginBtn"
-                >
-                    Login
-                </button>
-
-            </form>
-
-
-            <!-- DIVIDER -->
-
-            <div class="divider">
-                <span>OR</span>
-            </div>
-
-
-            <!-- REGISTER -->
-
-            <div class="register-link">
-
-                Don't have an account?
-
-                <a href="register.html">
-                    Create Account
-                </a>
-
-            </div>
-
-
-            <!-- BACK HOME -->
-
-            <div class="back-home">
-
-                <a href="index.html">
-                    ← Back to Home
-                </a>
-
-            </div>
-
+      <form id="loginForm" action="/lms/login" method="POST">
+        <div class="input-group">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" placeholder="Enter your email" required autocomplete="email" autofocus>
         </div>
 
+        <div class="input-group">
+          <label for="password">Password</label>
+          <div class="password-field">
+            <input type="password" id="password" name="password" placeholder="Enter your password" required autocomplete="current-password">
+            <button type="button" class="password-toggle" id="passwordToggle" aria-label="Show password" aria-pressed="false" title="Show password">
+              <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+            </button>
+          </div>
+          <div class="caps-hint" id="capsHint" role="status">Caps Lock is on</div>
+        </div>
+
+        <button type="submit" class="login-submit" id="loginBtn">Sign in</button>
+      </form>
+
+      <div class="divider"><span>OR</span></div>
+
+      <div class="register-link">
+        Don&rsquo;t have an account?
+        <a href="register.html">Create account</a>
+      </div>
+
+      <div class="back-home">
+        <a href="index.html">&larr; Back to home</a>
+      </div>
     </div>
-
-</div>
-
-
-<!-- LOGIN JAVASCRIPT -->
+  </section>
+</main>
 
 <script src="js/script.js"></script>
-
-<!-- GSAP demo (13 Dec 2026) — DELETE THIS WHOLE BLOCK to go back to exactly how it was. Nothing else in this file was changed. -->
+<script>
+// Caps Lock hint on the password field.
+(function () {
+    var input = document.getElementById("password");
+    var hint = document.getElementById("capsHint");
+    if (!input || !hint) { return; }
+    input.addEventListener("keyup", function (event) {
+        if (event.getModifierState) {
+            hint.classList.toggle("show", event.getModifierState("CapsLock"));
+        }
+    });
+    input.addEventListener("blur", function () { hint.classList.remove("show"); });
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script>
-// GSAP demo: the login left panel and login box fade up one after another on load.
-// Runs only if GSAP loaded from the CDN; if the CDN is unreachable or
-// this block is removed, the page looks and works exactly as before.
-if (window.gsap) {
-    gsap.from(".login-left, .login-box", { opacity: 0, y: 24, duration: 0.6, stagger: 0.15, ease: "power2.out", clearProps: "all" });
+// Entrance animation, same spirit as the home page. Content is visible
+// by default; if GSAP cannot load, the page looks and works as-is.
+if (window.gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    gsap.from(".login-left > *", { opacity: 0, y: 26, duration: 0.7, stagger: 0.12, ease: "power2.out", clearProps: "all" });
+    gsap.from(".login-box", { opacity: 0, y: 30, duration: 0.75, delay: 0.15, ease: "power2.out", clearProps: "all" });
 }
 </script>
 </body>
-
 </html>
