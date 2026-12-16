@@ -1,111 +1,161 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Account - LearnHub</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account - LearnHub</title>
+<meta name="description" content="Create your LearnHub student account to access courses, materials, assignments and quizzes.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23faf8f3'/%3E%3Crect x='2' y='2' width='60' height='60' rx='12' fill='none' stroke='%23b08d4c' stroke-width='2.5'/%3E%3Ctext x='32' y='43' font-family='Georgia, serif' font-size='25' font-weight='700' text-anchor='middle'%3E%3Ctspan fill='%23122a47'%3EL%3C/tspan%3E%3Ctspan fill='%23b08d4c'%3EH%3C/tspan%3E%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="css/register.css">
+<link rel="stylesheet" href="css/register.css">
 </head>
-
 <body>
+<main class="register-container">
 
-<div class="register-container">
+  <!-- Left panel -->
+  <section class="register-left" aria-label="About LearnHub">
+    <a class="brand" href="index.html" aria-label="LearnHub home">
+      <span class="brand-mark"><span>L<em>H</em></span></span>
+      <span class="brand-name">Learn<span>Hub</span></span>
+    </a>
 
-    <div class="register-card">
-
-        <div class="logo">
-            Learn<span>Hub</span>
-        </div>
-
-        <h1>Create Account</h1>
-        <p class="subtitle">Join LearnHub and start learning</p>
-
-        <form id="registerForm">
-
-            <div class="input-group">
-                <label>Full Name</label>
-                <input
-                    type="text"
-                    id="name"
-                    placeholder="Enter your full name"
-                    required>
-            </div>
-
-            <div class="input-group">
-                <label>Email Address</label>
-                <input
-                    type="email"
-                    id="email"
-                    placeholder="Enter your email"
-                    required>
-            </div>
-
-            <div class="input-group">
-                <label>Password</label>
-                <div class="password-field">
-                    <input
-                        type="password"
-                        id="password"
-                        placeholder="Create a password (min. 8 characters)"
-                        minlength="8"
-                        required>
-                    <button
-                        type="button"
-                        class="password-toggle"
-                        id="passwordToggle"
-                        aria-label="Show password"
-                        aria-pressed="false"
-                        title="Show password"
-                    >
-                        <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                        <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
-                    </button>
-                </div>
-            </div>
-
-            <div class="input-group">
-                <label>Confirm Password</label>
-                <div class="password-field">
-                    <input
-                        type="password"
-                        id="confirmPassword"
-                        placeholder="Confirm your password"
-                        required>
-                    <button
-                        type="button"
-                        class="password-toggle"
-                        id="confirmPasswordToggle"
-                        aria-label="Show password"
-                        aria-pressed="false"
-                        title="Show password"
-                    >
-                        <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-                        <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: none;"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
-                    </button>
-                </div>
-            </div>
-
-            <p id="formMessage" class="form-message" role="alert" aria-live="polite"></p>
-
-            <button id="registerButton" type="submit">Create Account</button>
-
-        </form>
-
-        <p class="login-link">
-            Already have an account?
-            <a href="login.html">Login</a>
-        </p>
-
-        <p class="role-info">
-            New accounts are created as <strong>Student</strong>.
-        </p>
-
+    <div class="welcome">
+      <div class="eyebrow">Learning Management System</div>
+      <h1>Begin your <em>learning</em> journey.</h1>
+      <p>Create your student account to enrol in courses, access study materials, submit assignments and track your progress — all in one place.</p>
     </div>
 
-</div>
+    <ul class="register-features">
+      <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Enrol in courses in minutes</li>
+      <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Materials, assignments &amp; quizzes together</li>
+      <li><span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Grades and progress on your dashboard</li>
+    </ul>
+
+    <div class="left-foot">Courses &nbsp;·&nbsp; Materials &nbsp;·&nbsp; Assignments &nbsp;·&nbsp; Quizzes</div>
+  </section>
+
+  <!-- Create-account card -->
+  <section class="register-right" aria-label="Create account">
+    <div class="register-card">
+      <div class="register-heading">
+        <div class="kicker">Join LearnHub</div>
+        <h2>Create account</h2>
+        <p>Fill in your details to start learning.</p>
+      </div>
+
+      <form id="registerForm">
+        <div class="input-group">
+          <label for="name">Full name</label>
+          <input type="text" id="name" name="name" placeholder="Enter your full name" required autocomplete="name" autofocus>
+        </div>
+
+        <div class="input-group">
+          <label for="email">Email address</label>
+          <input type="email" id="email" name="email" placeholder="Enter your email" required autocomplete="email">
+        </div>
+
+        <div class="input-group">
+          <label for="password">Password</label>
+          <div class="password-field">
+            <input type="password" id="password" name="password" placeholder="Create a password (min. 8 characters)" minlength="8" required autocomplete="new-password">
+            <button type="button" class="password-toggle" id="passwordToggle" aria-label="Show password" aria-pressed="false" title="Show password">
+              <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+            </button>
+          </div>
+          <div class="field-hint caps-hint" id="capsHint" role="status">Caps Lock is on</div>
+          <div class="strength" aria-hidden="true">
+            <div class="strength-track"><div class="strength-fill" id="strengthFill"></div></div>
+            <div class="strength-label" id="strengthLabel">Use at least 8 characters.</div>
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="confirmPassword">Confirm password</label>
+          <div class="password-field">
+            <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm your password" required autocomplete="new-password">
+            <button type="button" class="password-toggle" id="confirmPasswordToggle" aria-label="Show password" aria-pressed="false" title="Show password">
+              <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+            </button>
+          </div>
+          <div class="field-hint match-hint" id="matchHint" role="status"></div>
+        </div>
+
+        <p id="formMessage" class="form-message" role="alert" aria-live="polite"></p>
+
+        <button id="registerButton" class="register-submit" type="submit">Create account</button>
+      </form>
+
+      <p class="role-info">New accounts are created as <strong>Student</strong>.</p>
+
+      <div class="divider"><span>OR</span></div>
+
+      <p class="login-link">
+        Already have an account?
+        <a href="login.html">Sign in</a>
+      </p>
+
+      <div class="back-home">
+        <a href="index.html">&larr; Back to home</a>
+      </div>
+    </div>
+  </section>
+</main>
 
 <script src="js/register.js"></script>
+<script>
+// Caps Lock hint, password strength meter, and confirm-password match hint.
+// Account creation and eye toggles stay in js/register.js.
+(function () {
 
+    var password = document.getElementById("password");
+    var confirm = document.getElementById("confirmPassword");
+    var capsHint = document.getElementById("capsHint");
+    var matchHint = document.getElementById("matchHint");
+    var fill = document.getElementById("strengthFill");
+    var label = document.getElementById("strengthLabel");
+
+    function updateStrength() {
+        var v = password.value;
+        var score = 0;
+        if (v.length >= 8) { score++; }
+        if (v.length >= 12) { score++; }
+        if (/[a-z]/.test(v) && /[A-Z]/.test(v)) { score++; }
+        if (/\d/.test(v)) { score++; }
+        if (/[^A-Za-z0-9]/.test(v)) { score++; }
+        var pct = v.length === 0 ? 0 : Math.max(12, score * 20);
+        fill.style.width = pct + "%";
+        fill.style.background = score <= 1 ? "#c07a4a" : (score <= 3 ? "#c6a15b" : "#27613c");
+        label.textContent = v.length === 0 ? "Use at least 8 characters."
+            : v.length < 8 ? "Too short — at least 8 characters."
+            : score <= 2 ? "Weak — add capitals, numbers or symbols."
+            : score <= 3 ? "Good password."
+            : "Strong password.";
+    }
+    function updateMatch() {
+        if (!confirm.value) { matchHint.className = "field-hint match-hint"; matchHint.textContent = ""; return; }
+        var ok = confirm.value === password.value;
+        matchHint.className = "field-hint match-hint show " + (ok ? "ok" : "bad");
+        matchHint.textContent = ok ? "Passwords match." : "Passwords do not match yet.";
+    }
+    password.addEventListener("input", function () { updateStrength(); updateMatch(); });
+    confirm.addEventListener("input", updateMatch);
+    password.addEventListener("keyup", function (event) {
+        if (event.getModifierState) {
+            capsHint.classList.toggle("show", event.getModifierState("CapsLock"));
+        }
+    });
+    password.addEventListener("blur", function () { capsHint.classList.remove("show"); });
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+// Entrance animation, same spirit as the home and login pages. Content is
+// visible by default; if GSAP cannot load, the page looks and works as-is.
+if (window.gsap && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    gsap.from(".register-left > *", { opacity: 0, y: 26, duration: 0.7, stagger: 0.12, ease: "power2.out", clearProps: "all" });
+    gsap.from(".register-card", { opacity: 0, y: 30, duration: 0.75, delay: 0.15, ease: "power2.out", clearProps: "all" });
+}
+</script>
 </body>
 </html>
