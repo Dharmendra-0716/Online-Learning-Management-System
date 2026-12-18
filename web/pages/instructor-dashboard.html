@@ -534,6 +534,7 @@
 
     </style>
 
+    <link rel="stylesheet" href="../css/instructor-dashboard.css">
 </head>
 
 
@@ -545,9 +546,7 @@
 
     <aside class="sidebar">
 
-        <div class="brand">
-            Learn<span>Hub</span>
-        </div>
+        <div class="brand"><span class="brand-mark"><i>L<em>H</em></i></span><span class="brand-name">Learn<span>Hub</span></span></div>
 
 
         <div class="student-mini">
@@ -574,47 +573,47 @@
         <nav class="side-nav">
 
             <a href="#overviewSection" class="active nav-link">
-                <span>▦</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
                 Overview
             </a>
 
             <a href="#myCoursesSection" class="nav-link">
-                <span>📚</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
                 My Courses
             </a>
 
             <a href="#createCourseSection" class="nav-link">
-                <span>➕</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg></span>
                 Create Course
             </a>
 
             <a href="#uploadSection" class="nav-link">
-                <span>📤</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6.5 9.5 12 4l5.5 5.5"/><path d="M4 20h16"/></svg></span>
                 Upload Materials
             </a>
 
             <a href="#assignmentsSection" class="nav-link">
-                <span>📝</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 13h6M9 17h6"/></svg></span>
                 Assignments
             </a>
 
             <a href="#quizPerformanceSection" class="nav-link">
-    <span>🎯</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span>
     Quizzes
 </a>
 
            <a href="#studentsSection" class="nav-link">
-    <span>👥</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.1M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></span>
     Students
 </a>
 
             <a href="#performanceAnalyticsSection" class="nav-link">
-    <span>📈</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span>
     Performance
 </a>
 
             <a href="#feedbackSection" class="nav-link">
-    <span>💬</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 11h7M8.5 14h4"/></svg></span>
     Feedback
 </a>
 
@@ -624,12 +623,12 @@
         <div class="sidebar-bottom">
 
             <a href="#settingsSection" class="nav-link">
-                <span>⚙️</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></span>
                 Settings
             </a>
 
             <a href="../logout" class="logout" onclick="event.preventDefault();sessionStorage.removeItem('userName');fetch('../logout',{method:'POST'}).finally(()=>{location.href='../login.html';});">
-                <span>↪</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></span>
                 Logout
             </a>
 
@@ -700,7 +699,7 @@
                     <span id="welcomeName">
                         Instructor
                     </span>
-                    👋
+                    
                 </p>
 
                 <h1>
@@ -714,9 +713,7 @@
 
             </div>
 
-            <div class="welcome-icon">
-                👨‍🏫
-            </div>
+            <div class="welcome-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v3M8.5 21h7"/></svg></div>
 
         </section>
 
@@ -727,9 +724,7 @@
 
             <div class="stat-card">
 
-                <div class="stat-icon purple">
-                    📚
-                </div>
+                <div class="stat-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></div>
 
                 <div>
 
@@ -748,9 +743,7 @@
 
             <div class="stat-card">
 
-                <div class="stat-icon blue">
-                    👥
-                </div>
+                <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.1M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg></div>
 
                 <div>
 
@@ -769,9 +762,7 @@
 
             <div class="stat-card">
 
-                <div class="stat-icon orange">
-                    📄
-                </div>
+                <div class="stat-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 13h6M9 17h6"/></svg></div>
 
                 <div>
 
@@ -790,9 +781,7 @@
 
             <div class="stat-card">
 
-                <div class="stat-icon" style="background:#fee2e2;">
-                    ⏳
-                </div>
+                <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></div>
 
                 <div>
 
@@ -875,7 +864,7 @@
                     class="quick-action"
                     onclick="scrollToSection('myCoursesSection')">
 
-                    <span>📚</span>
+                    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
 
                     <strong>
                         View Courses
@@ -892,7 +881,7 @@
                     class="quick-action"
                     onclick="scrollToSection('uploadSection')">
 
-                    <span>📤</span>
+                    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6.5 9.5 12 4l5.5 5.5"/><path d="M4 20h16"/></svg></span>
 
                     <strong>
                         Upload Material
@@ -909,7 +898,7 @@
                     class="quick-action"
                     onclick="scrollToSection('assignmentsSection')">
 
-                    <span>📝</span>
+                    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h8l5 5v15H6z"/><path d="M14 2v5h5M9 13h6M9 17h6"/></svg></span>
 
                     <strong>
                         Create Assignment
@@ -928,7 +917,7 @@
     disabled
     onclick="openQuizCreator()">
 
-    <span>🎯</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span>
 
     <strong>
         Create Quiz
@@ -1177,7 +1166,7 @@
                     class="upload-button"
                     id="uploadButton">
 
-                    📤 Upload Material
+                    Upload Material
 
                 </button>
 
@@ -1328,7 +1317,7 @@
                 <button type="submit"
                         class="assignment-button"
                         id="assignmentButton">
-                    📝 Create Assignment
+                    Create Assignment
                 </button>
 
                 <div id="assignmentMessage"
@@ -1454,13 +1443,13 @@
             <div class="empty-message">Loading charts...</div>
         </div>
 
-        <h4 style="margin:28px 0 4px;">📈 Performance Trend Over Time</h4>
+        <h4 style="margin:28px 0 4px;">Performance Trend Over Time</h4>
         <p style="font-size:12px;color:#64748b;margin:0 0 14px;">Class average for each quiz — is performance improving or falling?</p>
         <div id="trendChart">
             <div class="empty-message">Loading charts...</div>
         </div>
 
-        <h4 style="margin:28px 0 4px;">🎯 Topic-wise Weakness</h4>
+        <h4 style="margin:28px 0 4px;">Topic-wise Weakness</h4>
         <p style="font-size:12px;color:#64748b;margin:0 0 14px;">Which topics got the most wrong answers — re-teach the ones on top.</p>
         <div id="topicChart">
             <div class="empty-message">Loading charts...</div>
@@ -1604,7 +1593,7 @@
             type="submit"
             class="upload-button">
 
-            🎯 Create Quiz
+            Create Quiz
 
         </button>
 
@@ -1821,7 +1810,7 @@
 
 <section class="panel dashboard-section" id="feedbackSection" data-title="Feedback">
 
-    <h2>💬 Student Feedback</h2>
+    <h2>Student Feedback</h2>
 
     <p>View feedback submitted by students for your courses.</p>
 
@@ -1836,7 +1825,7 @@
 
 <section class="panel dashboard-section" id="settingsSection" data-title="Settings">
 
-    <h2>⚙️ Settings</h2>
+    <h2>Settings</h2>
 
     <p>Your account details.</p>
 
@@ -2185,11 +2174,11 @@ function renderMyCourses(courses, emptyMessage) {
                                 </span>
 
                                 <span>
-                                    📝 ${course.assignmentCount || 0} assignments
+                                    ${course.assignmentCount || 0} assignments
                                 </span>
 
                                 <span>
-                                    🎯 ${course.quizCount || 0} quizzes
+                                    ${course.quizCount || 0} quizzes
                                 </span>
 
                             </div>
@@ -2967,7 +2956,7 @@ const response =
             button.disabled = false;
 
             button.textContent =
-                "📤 Upload Material";
+                "Upload Material";
         }
 
     }
@@ -3368,7 +3357,7 @@ const response =
             button.disabled = false;
 
             button.textContent =
-                "📝 Create Assignment";
+                "Create Assignment";
         }
 
     }
@@ -3463,7 +3452,7 @@ async function loadAssignments(courseId) {
                             </span>
 
                             <span>
-                                🎯 Max Marks:
+                                Max Marks:
                                 ${assignment.maxMarks}
                             </span>
 
@@ -4142,7 +4131,7 @@ async function loadPendingWork() {
                         </span>
 
                         <span>
-                            🎯 Max Marks: ${row.maxMarks}
+                            Max Marks: ${row.maxMarks}
                         </span>
 
                     </div>
@@ -4159,7 +4148,7 @@ async function loadPendingWork() {
                             style="margin-left:8px;"
                             onclick="openAssignmentGrading(${row.courseId}, ${row.assignmentId})">
 
-                            📝 Grade Now
+                            Grade Now
 
                         </button>
 
