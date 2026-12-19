@@ -82,7 +82,7 @@
         .content-grid.dashboard-section.active-section{display:grid}
         @media(max-width:900px){.admin-grid-2,.admin-grid-3{grid-template-columns:1fr}.form-row{grid-template-columns:1fr}}
     </style>
-    <link rel="stylesheet" href="../css/admin-dashboard.css">
+    <link rel="stylesheet" href="../css/admin-dashboard.css?v=2">
 </head  
 <body>
 <div class="dashboard">
@@ -100,7 +100,6 @@
             <a href="#settingsSection" class="nav-link"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></span>System Settings</a>
         </nav>
         <div class="sidebar-bottom">
-            <a href="#profileSection" class="nav-link"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c.9-4 4-6 8-6s7.1 2 8 6"/></svg></span>Profile</a>
             <a href="../login.html" class="logout" onclick="logoutAdmin(event)"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></span>Logout</a>
         </div>
     </aside>
@@ -109,7 +108,24 @@
         <header class="topbar">
             <div><p class="page-label">ADMIN DASHBOARD</p><h2 id="pageTitle">Overview</h2></div>
             <div class="top-actions">
-                <div class="profile"><div class="avatar small" id="adminTopAvatar">A</div><div><strong id="adminTopName">Admin</strong><small>Administrator</small></div></div>
+                <div class="profile-wrap" id="profileWrap">
+                <div class="profile" id="profileBtn" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false"><div class="avatar small" id="adminTopAvatar">A</div><div><strong id="adminTopName">Admin</strong><small>Administrator</small></div><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></div>
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="drop-head">
+                        <strong id="dropName">Admin</strong>
+                        <small id="dropEmail">Loading...</small>
+                        <span class="drop-badge">ADMINISTRATOR</span>
+                    </div>
+                    <a href="#profileSection" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>My Profile</a>
+                    <a href="#usersSection" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.1M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg>User Management</a>
+                    <a href="#coursesSection" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>Course Management</a>
+                    <a href="#activitySection" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2.5-6 4 12L16 12h5"/></svg>Activity Monitoring</a>
+                    <a href="#settingsSection" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg>System Settings</a>
+                    <div class="drop-div"></div>
+                    <a href="#changePasswordSection" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Change Password</a>
+                    <a href="../login.html" class="danger" onclick="logoutAdmin(event)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Logout</a>
+                </div>
+            </div>
             </div>
         </header>
 
@@ -220,34 +236,78 @@
             </div>
         </section>
 
-        <section class="panel dashboard-section" id="profileSection" data-title="Profile" style="margin-top:20px">
-            <div class="panel-heading"><div><span class="section-label">ACCOUNT</span><h3>My Profile</h3></div></div>
-            <div class="settings-body">
-                <div class="settings-card">
-                    <p><strong>Current Account</strong></p>
-                    <div class="account-details">
-                        <div class="account-detail">
-                            <span>Full Name</span>
-                            <strong id="accountName">Loading...</strong>
-                        </div>
-                        <div class="account-detail">
-                            <span>Email Address</span>
-                            <strong id="accountEmail">Loading...</strong>
-                        </div>
-                        <div class="account-detail">
-                            <span>User Role</span>
-                            <strong id="accountRole">Loading...</strong>
-                        </div>
-                        <div class="account-detail">
-                            <span>Account Status</span>
-                            <strong id="accountStatus">Loading...</strong>
-                        </div>
-                    </div>
-                    <p id="profileNote" style="margin-top:15px;color:#64748b;">
-                        Loading account information...
-                    </p>
+        <section class="dashboard-section" id="profileSection" data-title="My Profile" style="margin-top:20px">
+            <div class="profile-card">
+                <div class="avatar" id="profileCardAvatar">A</div>
+                <div>
+                    <h3 id="profileCardName">Admin</h3>
+                    <p id="profileCardEmail">Loading...</p>
+                    <span class="drop-badge">ADMINISTRATOR</span>
                 </div>
             </div>
+            <div class="panel">
+                <div class="panel-heading"><div><span class="section-label">ACCOUNT</span><h3>My Profile</h3></div></div>
+                <div class="settings-body">
+                    <div class="settings-card">
+                        <p><strong>Current Account</strong></p>
+                        <div class="account-details">
+                            <div class="account-detail">
+                                <span>Full Name</span>
+                                <strong id="accountName">Loading...</strong>
+                            </div>
+                            <div class="account-detail">
+                                <span>Email Address</span>
+                                <strong id="accountEmail">Loading...</strong>
+                            </div>
+                            <div class="account-detail">
+                                <span>User Role</span>
+                                <strong id="accountRole">Loading...</strong>
+                            </div>
+                            <div class="account-detail">
+                                <span>Account Status</span>
+                                <strong id="accountStatus">Loading...</strong>
+                            </div>
+                        </div>
+                        <p id="profileNote" style="margin-top:15px;color:#64748b;">
+                            Loading account information...
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="panel dashboard-section" id="changePasswordSection" data-title="Change Password" style="margin-top:20px">
+            <div class="panel-heading"><div><span class="section-label">SECURITY</span><h3>Change Password</h3></div></div>
+            <form class="pw-form" id="changePasswordForm">
+                <div class="form-group">
+                    <label for="currentPassword">Current Password</label>
+                    <div class="eye-wrap">
+                        <input type="password" id="currentPassword" required autocomplete="current-password">
+                        <button class="eye-btn" type="button" data-eye="currentPassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <div class="eye-wrap">
+                        <input type="password" id="newPassword" required minlength="8" maxlength="128" autocomplete="new-password">
+                        <button class="eye-btn" type="button" data-eye="newPassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    </div>
+                    <div class="pw-meter"><div class="pw-meter-fill" id="pwMeterFill"></div></div>
+                    <p class="pw-hint" id="pwHint">Use at least 8 characters, with one letter and one number.</p>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm New Password</label>
+                    <div class="eye-wrap">
+                        <input type="password" id="confirmPassword" required autocomplete="new-password">
+                        <button class="eye-btn" type="button" data-eye="confirmPassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    </div>
+                    <p class="pw-hint" id="pwMatchHint"></p>
+                </div>
+                <div>
+                    <button class="admin-btn" type="submit" id="changePasswordButton">Change Password</button>
+                </div>
+                <div class="pw-message" id="changePasswordMessage" role="alert" style="margin-top:14px"></div>
+            </form>
         </section>
     </main>
 </div>
@@ -579,7 +639,7 @@ async function loadDashboard(){
         setStats(); renderUsers(); renderCourses(); renderActivity(); renderActivityStats(); renderDailyChart(); renderLockedAccounts(); setSettings(dashboard.settings||{});
         const name=dashboard.adminName||'Admin';
         $('adminSideName').textContent=name;$('adminTopName').textContent=name;
-        const letter=name.charAt(0).toUpperCase();$('adminAvatar').textContent=letter;$('adminTopAvatar').textContent=letter;
+        const letter=name.charAt(0).toUpperCase();$('adminAvatar').textContent=letter;$('adminTopAvatar').textContent=letter;var _ca=$('profileCardAvatar');if(_ca)_ca.textContent=letter;
     }catch(e){
         if(e.status===401||e.status===403){window.location.href='../login.html';return;}
         $('dashboardErrorText').textContent=e.message||'Unable to load the admin dashboard.';
@@ -591,13 +651,17 @@ async function loadAdminProfile(){
     try{
         const p=await getJson(CTX+'/admin-profile');
         $('accountName').textContent=p.name||'N/A';
+        $('dropName').textContent=p.name||'Admin';
+        $('dropEmail').textContent=p.email||'N/A';
+        $('profileCardName').textContent=p.name||'Admin';
+        $('profileCardEmail').textContent=p.email||'N/A';
         $('accountEmail').textContent=p.email||'N/A';
         $('accountRole').textContent=p.role||'N/A';
         $('accountStatus').textContent=p.status||'N/A';
         $('profileNote').textContent='Logged in as '+(p.name||'Admin')+'.';
         const name=p.name||'Admin';
         $('adminSideName').textContent=name;$('adminTopName').textContent=name;
-        const letter=name.charAt(0).toUpperCase();$('adminAvatar').textContent=letter;$('adminTopAvatar').textContent=letter;
+        const letter=name.charAt(0).toUpperCase();$('adminAvatar').textContent=letter;$('adminTopAvatar').textContent=letter;var _ca=$('profileCardAvatar');if(_ca)_ca.textContent=letter;
     }catch(e){
         if(e.status===401||e.status===403){window.location.href='../login.html';return;}
         $('profileNote').textContent=e.message||'Unable to load profile.';
@@ -670,6 +734,107 @@ async function logoutAdmin(event){
 setupNavigation();
 loadDashboard();
 loadAdminProfile();
+
+/* ================= PROFILE DROPDOWN ================= */
+(function(){
+    const wrap=document.getElementById('profileWrap');
+    const btn=document.getElementById('profileBtn');
+    if(!wrap||!btn)return;
+    btn.addEventListener('click',function(e){
+        e.stopPropagation();
+        wrap.classList.toggle('open');
+        btn.setAttribute('aria-expanded',wrap.classList.contains('open'));
+    });
+    btn.addEventListener('keydown',function(e){
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();btn.click();}
+    });
+    document.addEventListener('click',function(e){
+        if(!wrap.contains(e.target))wrap.classList.remove('open');
+    });
+    document.addEventListener('keydown',function(e){
+        if(e.key==='Escape')wrap.classList.remove('open');
+    });
+    wrap.querySelectorAll('.profile-dropdown a').forEach(function(a){
+        a.addEventListener('click',function(){wrap.classList.remove('open');});
+    });
+})();
+
+/* ================= CHANGE PASSWORD ================= */
+(function(){
+    const form=document.getElementById('changePasswordForm');
+    if(!form)return;
+    const currentPw=document.getElementById('currentPassword');
+    const newPw=document.getElementById('newPassword');
+    const confirmPw=document.getElementById('confirmPassword');
+    const message=document.getElementById('changePasswordMessage');
+    const button=document.getElementById('changePasswordButton');
+    document.querySelectorAll('[data-eye]').forEach(function(b){
+        b.addEventListener('click',function(){
+            const input=document.getElementById(b.dataset.eye);
+            input.type=input.type==='password'?'text':'password';
+        });
+    });
+    function pwCheck(){
+        const v=newPw.value;
+        let score=0;
+        if(v.length>=8)score++;
+        if(/[A-Z]/.test(v)&&/[a-z]/.test(v))score++;
+        if(/\d/.test(v))score++;
+        if(/[^A-Za-z0-9]/.test(v))score++;
+        const labels=[
+            'Use at least 8 characters, with one letter and one number.',
+            'Weak password.',
+            'Fair password. Make it stronger.',
+            'Good password.',
+            'Very strong password!'
+        ];
+        const fill=document.getElementById('pwMeterFill');
+        fill.style.width=(score*25)+'%';
+        fill.style.background=score<=1?'#c0564b':score===2?'#c6a15b':'#4c8a5a';
+        document.getElementById('pwHint').textContent=v?labels[score]:labels[0];
+        const mh=document.getElementById('pwMatchHint');
+        if(!confirmPw.value){mh.textContent='';mh.className='pw-hint';}
+        else if(confirmPw.value===v){mh.textContent='Passwords match.';mh.className='pw-hint ok';}
+        else{mh.textContent='Passwords do not match.';mh.className='pw-hint bad';}
+    }
+    newPw.addEventListener('input',pwCheck);
+    confirmPw.addEventListener('input',pwCheck);
+    function showMessage(text,ok){
+        message.textContent=text;
+        message.className='pw-message show '+(ok?'ok':'bad');
+    }
+    form.addEventListener('submit',async function(e){
+        e.preventDefault();
+        if(newPw.value!==confirmPw.value){
+            showMessage('Passwords do not match. Please fix them first.',false);
+            return;
+        }
+        button.disabled=true;
+        try{
+            const body=new URLSearchParams();
+            body.set('currentPassword',currentPw.value);
+            body.set('newPassword',newPw.value);
+            const response=await fetch('/lms/change-password',{
+                method:'POST',
+                headers:{'Content-Type':'application/x-www-form-urlencoded'},
+                body:body.toString()
+            });
+            const data=await response.json().catch(function(){return {};});
+            if(response.ok){
+                showMessage(data.message||'Password changed successfully.',true);
+                form.reset();
+                pwCheck();
+            }else{
+                showMessage(data.message||'Unable to change password. Please try again.',false);
+            }
+        }catch(err){
+            showMessage('Unable to change password. Please try again.',false);
+        }finally{
+            button.disabled=false;
+        }
+    });
+})();
+
 </script>
 
 <!-- GSAP demo (10 Dec 2026) — DELETE THIS WHOLE BLOCK to go back to exactly how it was. Nothing else in this file was changed. -->

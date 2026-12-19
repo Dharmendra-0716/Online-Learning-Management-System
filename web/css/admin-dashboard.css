@@ -136,3 +136,45 @@ body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{transition:none!important;animation:none!important}
 }
+
+/* Profile dropdown (top-right) */
+.profile-wrap{position:relative;flex:0 0 auto}
+.profile{cursor:pointer;border:1px solid transparent;border-radius:14px;padding:6px 10px 6px 6px;transition:background .18s,border-color .18s}
+.profile:hover,.profile-wrap.open .profile{background:#fff;border-color:var(--line)}
+.profile .chev{width:16px;height:16px;color:var(--gold);transition:transform .2s;flex:0 0 16px}
+.profile-wrap.open .chev{transform:rotate(180deg)}
+.profile-dropdown{position:absolute;right:0;top:calc(100% + 10px);width:270px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 22px 48px rgba(18,42,71,.18);padding:8px;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .18s,transform .18s,visibility .18s;z-index:60}
+.profile-wrap:hover .profile-dropdown,.profile-wrap.open .profile-dropdown{opacity:1;visibility:visible;transform:none}
+.drop-head{padding:14px 14px 12px;border-bottom:1px solid #f0ebdd;margin-bottom:6px}
+.drop-head strong{display:block;font-family:var(--serif);font-size:17px;color:var(--navy)}
+.drop-head small{display:block;color:var(--muted);font-size:12.5px;margin:2px 0 9px;word-break:break-all}
+.drop-badge{display:inline-block;padding:4px 10px;border-radius:99px;background:#efe6d2;color:#7c5c1e;font-size:10px;font-weight:800;letter-spacing:1px}
+.profile-dropdown a{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:10px;color:var(--ink);font-size:14px;font-weight:600;text-decoration:none}
+.profile-dropdown a svg{width:18px;height:18px;flex:0 0 18px;color:var(--gold)}
+.profile-dropdown a:hover,.profile-dropdown a.active{background:var(--ivory)}
+.drop-div{height:1px;background:#f0ebdd;margin:6px 4px}
+.profile-dropdown a.danger{color:#9c2b2b}
+.profile-dropdown a.danger svg{color:#9c2b2b}
+.profile-dropdown a.danger:hover{background:#fbf0ee}
+@media(max-width:680px){.profile-dropdown{width:240px}}
+/* My Profile card */
+.profile-card{display:flex;align-items:center;gap:20px;background:linear-gradient(120deg,var(--navy2),var(--navy) 60%,var(--deep));border-radius:18px;padding:28px 30px;color:#fff;margin-bottom:18px}
+.profile-card .avatar{width:72px;height:72px;flex:0 0 72px;font-size:30px}
+.profile-card h3{font-family:var(--serif);font-size:26px;line-height:1.2}
+.profile-card p{color:#c9d3e2;font-size:13.5px;margin:4px 0 10px;word-break:break-all}
+/* Change Password */
+.pw-form{max-width:640px;padding:0 20px 20px}
+.eye-wrap{position:relative}
+.eye-wrap input{width:100%;border:1.5px solid #d8d2c2;border-radius:11px;padding:12px 48px 12px 14px;font-size:14px;background:#fffdf8;font-family:inherit;outline:none}
+.eye-wrap input:focus{border-color:var(--navy);box-shadow:0 0 0 4px rgba(176,141,76,.18)}
+.eye-btn{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--gold);width:36px;height:36px;display:grid;place-items:center;border-radius:9px;cursor:pointer}
+.eye-btn svg{width:20px;height:20px}
+.pw-meter{height:8px;background:var(--ivory2);border-radius:99px;overflow:hidden;margin-top:10px}
+.pw-meter-fill{height:100%;width:0;border-radius:99px;background:var(--gold2);transition:width .25s,background .25s}
+.pw-hint{font-size:12.5px;color:var(--muted);margin-top:8px}
+.pw-hint.ok{color:#27613c;font-weight:700}
+.pw-hint.bad{color:#9c2b2b;font-weight:700}
+.pw-message{display:none;padding:13px 16px;border-radius:12px;font-size:14px}
+.pw-message.show{display:block}
+.pw-message.ok{background:#edf5ee;border:1px solid #c4ddca;color:#27613c}
+.pw-message.bad{background:#fbf0ee;border:1px solid #ecc9c2;color:#9c2b2b}
