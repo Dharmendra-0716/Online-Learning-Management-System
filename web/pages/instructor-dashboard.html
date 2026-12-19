@@ -1921,7 +1921,7 @@
                 <button class="eye-btn" type="button" data-eye="newPassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
             </div>
             <div class="pw-meter"><div class="pw-meter-fill" id="pwMeterFill"></div></div>
-            <p class="pw-hint" id="pwHint">Kam se kam 8 akshar, ek letter aur ek number rakho.</p>
+            <p class="pw-hint" id="pwHint">Use at least 8 characters, with one letter and one number.</p>
         </div>
 
         <div class="form-group">
@@ -4755,11 +4755,11 @@ document
         if (/\d/.test(v)) score++;
         if (/[^A-Za-z0-9]/.test(v)) score++;
         const labels = [
-            "Kam se kam 8 akshar, ek letter aur ek number rakho.",
-            "Weak password hai.",
-            "Theek hai, aur strong karo.",
-            "Achha password hai.",
-            "Bahut strong password hai!"
+            "Use at least 8 characters, with one letter and one number.",
+            "Weak password.",
+            "Fair password. Make it stronger.",
+            "Good password.",
+            "Very strong password!"
         ];
         const fill = document.getElementById("pwMeterFill");
         fill.style.width = (score * 25) + "%";
@@ -4770,10 +4770,10 @@ document
             mh.textContent = "";
             mh.className = "pw-hint";
         } else if (confirmPw.value === v) {
-            mh.textContent = "Dono password match ho gaye.";
+            mh.textContent = "Passwords match.";
             mh.className = "pw-hint ok";
         } else {
-            mh.textContent = "Dono password match nahi ho rahe.";
+            mh.textContent = "Passwords do not match.";
             mh.className = "pw-hint bad";
         }
     }
@@ -4788,7 +4788,7 @@ document
     form.addEventListener("submit", async function (e) {
         e.preventDefault();
         if (newPw.value !== confirmPw.value) {
-            showMessage("Dono password match nahi ho rahe, pehle theek karo.", false);
+            showMessage("Passwords do not match. Please fix them first.", false);
             return;
         }
         button.disabled = true;
