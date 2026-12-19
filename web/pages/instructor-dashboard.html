@@ -622,11 +622,6 @@
 
         <div class="sidebar-bottom">
 
-            <a href="#settingsSection" class="nav-link">
-                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/></svg></span>
-                Settings
-            </a>
-
             <a href="../logout" class="logout" onclick="event.preventDefault();sessionStorage.removeItem('userName');fetch('../logout',{method:'POST'}).finally(()=>{location.href='../login.html';});">
                 <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></span>
                 Logout
@@ -661,21 +656,47 @@
 
             <div class="top-actions">
 
-                <div class="profile">
+                <div class="profile-wrap" id="profileWrap">
 
-                    <div class="avatar small" id="topAvatar">
-                        I
+                    <div class="profile" id="profileBtn" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false">
+
+                        <div class="avatar small" id="topAvatar">
+                            I
+                        </div>
+
+                        <div>
+
+                            <strong id="topName">
+                                Instructor
+                            </strong>
+
+                            <small>
+                                Instructor
+                            </small>
+
+                        </div>
+
+                        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+
                     </div>
 
-                    <div>
+                    <div class="profile-dropdown" id="profileDropdown">
 
-                        <strong id="topName">
-                            Instructor
-                        </strong>
+                        <div class="drop-head">
+                            <strong id="dropName">Instructor</strong>
+                            <small id="dropEmail">Loading...</small>
+                            <span class="drop-badge">INSTRUCTOR</span>
+                        </div>
 
-                        <small>
-                            Instructor
-                        </small>
+                        <a href="#settingsSection" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>My Profile</a>
+                        <a href="#myCoursesSection" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>My Courses</a>
+                        <a href="#studentsSection" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.4 3.4-5 6.5-5s5.7 1.6 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.1M18.6 15.4c1.6.7 2.6 2.2 3 4.6"/></svg>Students</a>
+                        <a href="#feedbackSection" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z"/><path d="M8.5 11h7M8.5 14h4"/></svg>Feedback</a>
+
+                        <div class="drop-div"></div>
+
+                        <a href="#changePasswordSection" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Change Password</a>
+                        <a href="../logout" class="danger" onclick="event.preventDefault();sessionStorage.removeItem('userName');fetch('../logout',{method:'POST'}).finally(()=>{location.href='../login.html';});"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Logout</a>
 
                     </div>
 
@@ -1823,47 +1844,102 @@
 </section>
 
 
-<section class="panel dashboard-section" id="settingsSection" data-title="Settings">
+<section class="dashboard-section" id="settingsSection" data-title="My Profile">
 
-    <h2>Settings</h2>
-
-    <p>Your account details.</p>
-
-    <div class="settings-body">
-        <div class="settings-card">
-
-            <p><strong>Current Account</strong></p>
-
-            <div class="account-details">
-
-                <div class="account-detail">
-                    <span>Full Name</span>
-                    <strong id="accountName">Loading...</strong>
-                </div>
-
-                <div class="account-detail">
-                    <span>Email Address</span>
-                    <strong id="accountEmail">Loading...</strong>
-                </div>
-
-                <div class="account-detail">
-                    <span>User Role</span>
-                    <strong id="accountRole">Loading...</strong>
-                </div>
-
-                <div class="account-detail">
-                    <span>Account Status</span>
-                    <strong id="accountStatus">Loading...</strong>
-                </div>
-
-            </div>
-
-            <p id="settingsUser" style="margin-top:15px;color:#64748b;">
-                Loading account information...
-            </p>
-
+    <div class="profile-card">
+        <div class="avatar" id="profileCardAvatar">I</div>
+        <div>
+            <h3 id="profileCardName">Instructor</h3>
+            <p id="profileCardEmail">Loading...</p>
+            <span class="drop-badge">INSTRUCTOR</span>
         </div>
     </div>
+
+    <div class="panel">
+        <div class="panel-heading">
+            <div>
+                <span class="section-label">ACCOUNT</span>
+                <h3>My Profile</h3>
+            </div>
+        </div>
+
+        <div class="account-details">
+
+            <div class="account-detail">
+                <span>Full Name</span>
+                <strong id="accountName">Loading...</strong>
+            </div>
+
+            <div class="account-detail">
+                <span>Email Address</span>
+                <strong id="accountEmail">Loading...</strong>
+            </div>
+
+            <div class="account-detail">
+                <span>User Role</span>
+                <strong id="accountRole">Loading...</strong>
+            </div>
+
+            <div class="account-detail">
+                <span>Account Status</span>
+                <strong id="accountStatus">Loading...</strong>
+            </div>
+
+        </div>
+
+        <p id="settingsUser" style="margin-top:15px;color:#64748b;">
+            Loading account information...
+        </p>
+    </div>
+
+</section>
+
+
+<section class="panel dashboard-section" id="changePasswordSection" data-title="Change Password">
+
+    <div class="panel-heading">
+        <div>
+            <span class="section-label">SECURITY</span>
+            <h3>Change Password</h3>
+        </div>
+    </div>
+
+    <form class="upload-form pw-form" id="changePasswordForm">
+
+        <div class="form-group">
+            <label for="currentPassword">Current Password</label>
+            <div class="eye-wrap">
+                <input type="password" id="currentPassword" required autocomplete="current-password">
+                <button class="eye-btn" type="button" data-eye="currentPassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="newPassword">New Password</label>
+            <div class="eye-wrap">
+                <input type="password" id="newPassword" required minlength="8" maxlength="128" autocomplete="new-password">
+                <button class="eye-btn" type="button" data-eye="newPassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <div class="pw-meter"><div class="pw-meter-fill" id="pwMeterFill"></div></div>
+            <p class="pw-hint" id="pwHint">Kam se kam 8 akshar, ek letter aur ek number rakho.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">Confirm New Password</label>
+            <div class="eye-wrap">
+                <input type="password" id="confirmPassword" required autocomplete="new-password">
+                <button class="eye-btn" type="button" data-eye="confirmPassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+            </div>
+            <p class="pw-hint" id="pwMatchHint"></p>
+        </div>
+
+        <div>
+            <button class="upload-button" type="submit" id="changePasswordButton">Change Password</button>
+        </div>
+
+        <div class="pw-message" id="changePasswordMessage" role="alert"></div>
+
+    </form>
 
 </section>
 
@@ -1921,6 +1997,10 @@ async function loadInstructorInfo() {
         };
 
         setText("accountName", data.name);
+        setText("dropName", data.name);
+        setText("dropEmail", data.email);
+        setText("profileCardName", data.name);
+        setText("profileCardEmail", data.email);
         setText("accountEmail", data.email);
         setText("accountRole", data.role);
         setText("accountStatus", data.status);
@@ -1974,6 +2054,9 @@ function setInstructorName(name) {
 
     document.getElementById("topAvatar")
         .textContent = firstLetter;
+
+    const cardAvatar = document.getElementById("profileCardAvatar");
+    if (cardAvatar) cardAvatar.textContent = firstLetter;
 }
 
 
@@ -4620,8 +4703,121 @@ document
         }
     );
 
-</script>
+/* ================= PROFILE DROPDOWN ================= */
+(function () {
+    const wrap = document.getElementById("profileWrap");
+    const btn = document.getElementById("profileBtn");
+    if (!wrap || !btn) return;
+    btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        wrap.classList.toggle("open");
+        btn.setAttribute("aria-expanded", wrap.classList.contains("open"));
+    });
+    btn.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            btn.click();
+        }
+    });
+    document.addEventListener("click", function (e) {
+        if (!wrap.contains(e.target)) wrap.classList.remove("open");
+    });
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") wrap.classList.remove("open");
+    });
+    wrap.querySelectorAll(".profile-dropdown a").forEach(function (a) {
+        a.addEventListener("click", function () { wrap.classList.remove("open"); });
+    });
+})();
 
+/* ================= CHANGE PASSWORD ================= */
+(function () {
+    const form = document.getElementById("changePasswordForm");
+    if (!form) return;
+    const currentPw = document.getElementById("currentPassword");
+    const newPw = document.getElementById("newPassword");
+    const confirmPw = document.getElementById("confirmPassword");
+    const message = document.getElementById("changePasswordMessage");
+    const button = document.getElementById("changePasswordButton");
+
+    document.querySelectorAll("[data-eye]").forEach(function (b) {
+        b.addEventListener("click", function () {
+            const input = document.getElementById(b.dataset.eye);
+            input.type = input.type === "password" ? "text" : "password";
+        });
+    });
+
+    function pwCheck() {
+        const v = newPw.value;
+        let score = 0;
+        if (v.length >= 8) score++;
+        if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+        if (/\d/.test(v)) score++;
+        if (/[^A-Za-z0-9]/.test(v)) score++;
+        const labels = [
+            "Kam se kam 8 akshar, ek letter aur ek number rakho.",
+            "Weak password hai.",
+            "Theek hai, aur strong karo.",
+            "Achha password hai.",
+            "Bahut strong password hai!"
+        ];
+        const fill = document.getElementById("pwMeterFill");
+        fill.style.width = (score * 25) + "%";
+        fill.style.background = score <= 1 ? "#c0564b" : score === 2 ? "#c6a15b" : "#4c8a5a";
+        document.getElementById("pwHint").textContent = v ? labels[score] : labels[0];
+        const mh = document.getElementById("pwMatchHint");
+        if (!confirmPw.value) {
+            mh.textContent = "";
+            mh.className = "pw-hint";
+        } else if (confirmPw.value === v) {
+            mh.textContent = "Dono password match ho gaye.";
+            mh.className = "pw-hint ok";
+        } else {
+            mh.textContent = "Dono password match nahi ho rahe.";
+            mh.className = "pw-hint bad";
+        }
+    }
+    newPw.addEventListener("input", pwCheck);
+    confirmPw.addEventListener("input", pwCheck);
+
+    function showMessage(text, ok) {
+        message.textContent = text;
+        message.className = "pw-message show " + (ok ? "ok" : "bad");
+    }
+
+    form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (newPw.value !== confirmPw.value) {
+            showMessage("Dono password match nahi ho rahe, pehle theek karo.", false);
+            return;
+        }
+        button.disabled = true;
+        try {
+            const body = new URLSearchParams();
+            body.set("currentPassword", currentPw.value);
+            body.set("newPassword", newPw.value);
+            const response = await fetch("/lms/change-password", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: body.toString()
+            });
+            const data = await response.json().catch(function () { return {}; });
+            if (response.ok) {
+                showMessage(data.message || "Password changed successfully.", true);
+                form.reset();
+                pwCheck();
+            } else {
+                showMessage(data.message || "Unable to change password. Please try again.", false);
+            }
+        } catch (err) {
+            showMessage("Unable to change password. Please try again.", false);
+        } finally {
+            button.disabled = false;
+        }
+    });
+})();
+
+</script>
 
 <!-- GSAP demo (12 Dec 2026) — DELETE THIS WHOLE BLOCK to go back to exactly how it was. Nothing else in this file was changed. -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
