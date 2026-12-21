@@ -20,9 +20,7 @@
     <aside class="sidebar">
 
         <!-- BRAND -->
-        <div class="brand">
-            Learn<span>Hub</span>
-        </div>
+        <div class="brand"><span class="brand-mark"><i>L<em>H</em></i></span><span class="brand-name">Learn<span>Hub</span></span></div>
 
 
        <!-- STUDENT PROFILE -->
@@ -40,7 +38,7 @@
             <nav class="side-nav">
             <a href="#overviewSection" class="active nav-link">
 
-                <span>▦</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
                 Overview
 
             </a>
@@ -48,7 +46,7 @@
 
      <!-- MY COURSES --> 
 <a href="#coursesSection" class="nav-link">
-    <span>📚</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></span>
     My Courses
 </a>
 
@@ -56,7 +54,7 @@
             <!-- BROWSE COURSES -->
             <a href="#browseSection" class="nav-link">
 
-                <span>🔍</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg></span>
                 Browse Courses
 
             </a>
@@ -65,7 +63,7 @@
             <!-- MATERIALS -->
             <a href="#materialsSection" class="nav-link">
 
-                <span>📄</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span>
                 Materials
 
             </a>
@@ -74,14 +72,14 @@
             <!-- ASSIGNMENTS -->
             <a href="#assignmentsSection" class="nav-link">
 
-                <span>📝</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
                 Assignments
 
             </a>
 
             <!-- QUIZZES -->
 <a href="#quizzesSection" class="nav-link">
-    <span>🎯</span>
+    <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span>
     Quizzes
 </a>
 
@@ -89,7 +87,7 @@
             <!-- PROGRESS -->
             <a href="#progressSection" class="nav-link">
 
-                <span>📈</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
                 My Progress
 
             </a>
@@ -98,7 +96,7 @@
             <!-- GRADES -->
             <a href="#gradesSection" class="nav-link">
 
-                <span>🎯</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span>
                 Grades & Feedback
 
             </a>
@@ -110,14 +108,7 @@
 
         <div class="sidebar-bottom">
 
-            <!-- SETTINGS -->
-
-            <a href="#settingsSection" class="nav-link">
-
-                <span>⚙️</span>
-                Settings
-
-            </a>
+            
 
 
             <!-- LOGOUT -->
@@ -126,7 +117,7 @@
                class="logout"
                onclick="event.preventDefault();sessionStorage.removeItem('userName');fetch('../logout',{method:'POST'}).finally(()=>{location.href='../login.html';});">
 
-                <span>↪</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg></span>
                 Logout
 
             </a>
@@ -160,28 +151,32 @@
 
             <div class="top-actions">
 
-                <div class="profile">
-
-                    <div class="avatar small">
-                        S
+                <div class="profile-wrap" id="profileWrap">
+                    <div class="profile" id="profileBtn" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false">
+                        <div class="avatar small" id="topAvatar">S</div>
+                        <div>
+                            <strong id="topName">Student</strong>
+                            <small>Student</small>
+                        </div>
+                        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
                     </div>
-
-                    <div>
-
-                        <strong>
-                            Student
-                        </strong>
-
-                        <small>
-                            Student
-                        </small>
-
+                    <div class="profile-dropdown" id="profileDropdown">
+                        <div class="drop-head">
+                            <strong id="dropName">Student</strong>
+                            <small id="dropEmail">Loading...</small>
+                            <span class="drop-badge">STUDENT</span>
+                        </div>
+                        <a href="#settingsSection" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>My Profile</a>
+                        <a href="#coursesSection" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>My Courses</a>
+                        <a href="#assignmentsSection" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Assignments</a>
+                        <a href="#quizzesSection" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg>Quizzes</a>
+                        <a href="#gradesSection" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg>Grades &amp; Feedback</a>
+                        <div class="drop-div"></div>
+                        <a href="#changePasswordSection" class="nav-link"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Change Password</a>
+                        <a href="../logout" class="danger" onclick="event.preventDefault();sessionStorage.removeItem('userName');fetch('../logout',{method:'POST'}).finally(()=>{location.href='../login.html';});"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Logout</a>
                     </div>
-
                 </div>
-
             </div>
-
         </header>
 
 
@@ -190,29 +185,29 @@
         <!-- ================= WELCOME ================= -->
         <section class="welcome-card">
             <div>
-                <p id="welcomeText">Welcome 👋</p>
+                <p id="welcomeText">Welcome back</p>
                 <h1>Keep learning,<br>keep growing.</h1>
                 <span id="welcomeSubtext">Your real course, assignment and progress data will appear here.</span>
             </div>
-            <div class="welcome-icon">🎓</div>
+            <div class="welcome-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4 22 9l-10 5L2 9z"/><path d="M6 11.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-4.5M22 9v5"/></svg></div>
         </section>
 
         <!-- ================= REAL STATS ================= -->
         <section class="stats">
             <div class="stat-card">
-                <div class="stat-icon purple">📚</div>
+                <div class="stat-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></div>
                 <div><span>My Courses</span><h3 id="courseCount">0</h3></div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon orange">📝</div>
+                <div class="stat-icon orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></div>
                 <div><span>Pending Assignments</span><h3 id="pendingCount">0</h3></div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon green">✓</div>
+                <div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg></div>
                 <div><span>Submitted Assignments</span><h3 id="submittedCount">0</h3></div>
             </div>
             <div class="stat-card">
-                <div class="stat-icon blue">📈</div>
+                <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
                 <div><span>Graded Assignments</span><h3 id="gradedCount">0</h3></div>
             </div>
         </section>
@@ -325,50 +320,85 @@
         </section>
 
         <!-- ================= SETTINGS ================= -->
-        <section class="panel dashboard-section" id="settingsSection" data-title="Settings">
-            <div class="panel-heading">
-                <div><span class="section-label">ACCOUNT</span><h3>Settings</h3></div>
+        <section class="dashboard-section" id="settingsSection" data-title="My Profile">
+            <div class="profile-card">
+                <div class="avatar" id="profileCardAvatar">S</div>
+                <div>
+                    <h3 id="profileCardName">Student</h3>
+                    <p id="profileCardEmail">Loading...</p>
+                    <span class="drop-badge">STUDENT</span>
+                </div>
             </div>
-           
-<div class="settings-body">
-    <div class="settings-card">
-
-        <p><strong>Current Account</strong></p>
-
-        <div class="account-details">
-
-            <div class="account-detail">
-                <span>Full Name</span>
-                <strong id="accountName">Loading...</strong>
+            <div class="panel">
+                <div class="panel-heading">
+                    <div><span class="section-label">ACCOUNT</span><h3>My Profile</h3></div>
+                </div>
+                <div class="settings-body">
+                    <div class="settings-card">
+                        <p><strong>Current Account</strong></p>
+                        <div class="account-details">
+                            <div class="account-detail">
+                                <span>Full Name</span>
+                                <strong id="accountName">Loading...</strong>
+                            </div>
+                            <div class="account-detail">
+                                <span>Email Address</span>
+                                <strong id="accountEmail">Loading...</strong>
+                            </div>
+                            <div class="account-detail">
+                                <span>User Role</span>
+                                <strong id="accountRole">Loading...</strong>
+                            </div>
+                            <div class="account-detail">
+                                <span>Account Status</span>
+                                <strong id="accountStatus">Loading...</strong>
+                            </div>
+                        </div>
+                        <p id="settingsUser" style="margin-top:15px;color:#64748b;">
+                            Loading account information...
+                        </p>
+                    </div>
+                </div>
             </div>
-
-            <div class="account-detail">
-                <span>Email Address</span>
-                <strong id="accountEmail">Loading...</strong>
-            </div>
-
-            <div class="account-detail">
-                <span>User Role</span>
-                <strong id="accountRole">Loading...</strong>
-            </div>
-
-            <div class="account-detail">
-                <span>Account Status</span>
-                <strong id="accountStatus">Loading...</strong>
-            </div>
-
-        </div>
-
-        <p id="settingsUser" style="margin-top:15px;color:#64748b;">
-            Loading account information...
-        </p>
-
-    </div>
-</div>
-
         </section>
-        
-<style>
+
+        <section class="panel dashboard-section" id="changePasswordSection" data-title="Change Password">
+            <div class="panel-heading">
+                <div><span class="section-label">SECURITY</span><h3>Change Password</h3></div>
+            </div>
+            <form class="pw-form" id="changePasswordForm">
+                <div class="form-group">
+                    <label for="currentPassword">Current Password</label>
+                    <div class="eye-wrap">
+                        <input type="password" id="currentPassword" required autocomplete="current-password">
+                        <button class="eye-btn" type="button" data-eye="currentPassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="newPassword">New Password</label>
+                    <div class="eye-wrap">
+                        <input type="password" id="newPassword" required minlength="8" maxlength="128" autocomplete="new-password">
+                        <button class="eye-btn" type="button" data-eye="newPassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    </div>
+                    <div class="pw-meter"><div class="pw-meter-fill" id="pwMeterFill"></div></div>
+                    <p class="pw-hint" id="pwHint">Use at least 8 characters, with one letter and one number.</p>
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm New Password</label>
+                    <div class="eye-wrap">
+                        <input type="password" id="confirmPassword" required autocomplete="new-password">
+                        <button class="eye-btn" type="button" data-eye="confirmPassword" aria-label="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>
+                    </div>
+                    <p class="pw-hint" id="pwMatchHint"></p>
+                </div>
+                <div>
+                    <button class="action-button" type="submit" id="changePasswordButton">Change Password</button>
+                </div>
+                <div class="pw-message" id="changePasswordMessage" role="alert" style="margin-top:14px"></div>
+            </form>
+        </section>
+
+        <style>
 
     /* ACTUAL STUDENT SIDEBAR FIX */
 
@@ -1174,6 +1204,7 @@ body{
 .overview-loading{color:#6b7890;font-size:13px;padding:8px 0}
 .progress-panel .panel-heading{margin-bottom:14px}
 </style>
+<link rel="stylesheet" href="../css/student-dashboard.css?v=1">
 
         <script>
 
@@ -2188,6 +2219,10 @@ const name = profileData.name || 'Student';
 
 document.getElementById('accountName').textContent =
     profileData.name || 'N/A';
+document.getElementById('dropName').textContent = name;
+document.getElementById('dropEmail').textContent = profileData.email || 'N/A';
+document.getElementById('profileCardName').textContent = name;
+document.getElementById('profileCardEmail').textContent = profileData.email || 'N/A';
 
 document.getElementById('accountEmail').textContent =
     profileData.email || 'N/A';
@@ -2200,9 +2235,9 @@ document.getElementById('accountStatus').textContent =
 
 sessionStorage.setItem('userName', name);
                     const first=(name.trim()[0]||'S').toUpperCase();
-                    document.querySelectorAll('.student-mini .avatar, .profile .avatar.small').forEach(x=>x.textContent=first);
+                    document.querySelectorAll('.student-mini .avatar, .profile .avatar.small, #profileCardAvatar').forEach(x=>x.textContent=first);
                     document.querySelectorAll('.student-mini strong, .profile strong').forEach(x=>x.textContent=name);
-                    $('welcomeText').textContent='Welcome, '+name+' 👋';
+                    $('welcomeText').textContent='Welcome back, '+name;
                     $('settingsUser').textContent='Signed in as '+name+'.';
                 } catch(e) {
                     console.error('Unable to load student profile.', e);
@@ -2280,7 +2315,108 @@ async function submitFeedback() {
 
 
 
-        </script>
+        
+/* ================= PROFILE DROPDOWN ================= */
+(function(){
+    const wrap=document.getElementById('profileWrap');
+    const btn=document.getElementById('profileBtn');
+    if(!wrap||!btn)return;
+    btn.addEventListener('click',function(e){
+        e.stopPropagation();
+        wrap.classList.toggle('open');
+        btn.setAttribute('aria-expanded',wrap.classList.contains('open'));
+    });
+    btn.addEventListener('keydown',function(e){
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();btn.click();}
+    });
+    document.addEventListener('click',function(e){
+        if(!wrap.contains(e.target))wrap.classList.remove('open');
+    });
+    document.addEventListener('keydown',function(e){
+        if(e.key==='Escape')wrap.classList.remove('open');
+    });
+    wrap.querySelectorAll('.profile-dropdown a').forEach(function(a){
+        a.addEventListener('click',function(){wrap.classList.remove('open');});
+    });
+})();
+
+/* ================= CHANGE PASSWORD ================= */
+(function(){
+    const form=document.getElementById('changePasswordForm');
+    if(!form)return;
+    const currentPw=document.getElementById('currentPassword');
+    const newPw=document.getElementById('newPassword');
+    const confirmPw=document.getElementById('confirmPassword');
+    const message=document.getElementById('changePasswordMessage');
+    const button=document.getElementById('changePasswordButton');
+    document.querySelectorAll('[data-eye]').forEach(function(b){
+        b.addEventListener('click',function(){
+            const input=document.getElementById(b.dataset.eye);
+            input.type=input.type==='password'?'text':'password';
+        });
+    });
+    function pwCheck(){
+        const v=newPw.value;
+        let score=0;
+        if(v.length>=8)score++;
+        if(/[A-Z]/.test(v)&&/[a-z]/.test(v))score++;
+        if(/\d/.test(v))score++;
+        if(/[^A-Za-z0-9]/.test(v))score++;
+        const labels=[
+            'Use at least 8 characters, with one letter and one number.',
+            'Weak password.',
+            'Fair password. Make it stronger.',
+            'Good password.',
+            'Very strong password!'
+        ];
+        const fill=document.getElementById('pwMeterFill');
+        fill.style.width=(score*25)+'%';
+        fill.style.background=score<=1?'#c0564b':score===2?'#c6a15b':'#4c8a5a';
+        document.getElementById('pwHint').textContent=v?labels[score]:labels[0];
+        const mh=document.getElementById('pwMatchHint');
+        if(!confirmPw.value){mh.textContent='';mh.className='pw-hint';}
+        else if(confirmPw.value===v){mh.textContent='Passwords match.';mh.className='pw-hint ok';}
+        else{mh.textContent='Passwords do not match.';mh.className='pw-hint bad';}
+    }
+    newPw.addEventListener('input',pwCheck);
+    confirmPw.addEventListener('input',pwCheck);
+    function showMessage(text,ok){
+        message.textContent=text;
+        message.className='pw-message show '+(ok?'ok':'bad');
+    }
+    form.addEventListener('submit',async function(e){
+        e.preventDefault();
+        if(newPw.value!==confirmPw.value){
+            showMessage('Passwords do not match. Please fix them first.',false);
+            return;
+        }
+        button.disabled=true;
+        try{
+            const body=new URLSearchParams();
+            body.set('currentPassword',currentPw.value);
+            body.set('newPassword',newPw.value);
+            const response=await fetch('/lms/change-password',{
+                method:'POST',
+                headers:{'Content-Type':'application/x-www-form-urlencoded'},
+                body:body.toString()
+            });
+            const data=await response.json().catch(function(){return {};});
+            if(response.ok){
+                showMessage(data.message||'Password changed successfully.',true);
+                form.reset();
+                pwCheck();
+            }else{
+                showMessage(data.message||'Unable to change password. Please try again.',false);
+            }
+        }catch(err){
+            showMessage('Unable to change password. Please try again.',false);
+        }finally{
+            button.disabled=false;
+        }
+    });
+})();
+
+</script>
 </main>
 
 </div>
