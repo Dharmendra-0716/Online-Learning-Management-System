@@ -202,7 +202,7 @@ body{background:var(--ivory)!important}
 .overview-panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 30px rgba(18,42,71,.05)}
 .overview-panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
 .overview-panel-head h3{font-family:var(--serif);font-size:20px;color:var(--navy)}
-.brand{color:#fff!important}.brand-name{color:#fff!important}.brand-name span{color:var(--gold-2)!important}
+.brand{color:#fff!important}.sidebar .brand .brand-name{color:#fff!important}.sidebar .brand .brand-name span{color:var(--gold-2)!important}.sidebar .brand .brand-mark i{color:var(--navy)!important}.sidebar .brand .brand-mark em{color:var(--gold)!important}
 .mini-link{border:0;background:transparent;color:var(--gold)!important;font-weight:700;font-size:13px;cursor:pointer}
 .mini-link:hover{color:var(--navy)}
 .overview-course-item,.deadline-item{display:flex;align-items:center;gap:14px;padding:13px 4px;border-bottom:1px solid #f0ebdd}
