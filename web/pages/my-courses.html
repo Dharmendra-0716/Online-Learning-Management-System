@@ -258,6 +258,7 @@
             }
         }
     </style>
+    <link rel="stylesheet" href="../css/my-courses.css?v=1">
 </head>
 
 <body>
@@ -268,43 +269,44 @@
 
     <aside class="sidebar">
 
-        <div class="logo">
-            Learn<span>Hub</span>
-        </div>
+        <div class="logo"><span class="brand-mark"><i>L<em>H</em></i></span><span class="brand-name">Learn<span>Hub</span></span></div>
 
         <div class="profile">
-            <div class="profile-name" id="studentName">Student</div>
-            <div class="profile-role">Student</div>
+            <div class="avatar" id="studentAvatar">S</div>
+            <div>
+                <div class="profile-name" id="studentName">Student</div>
+                <div class="profile-role">Student</div>
+            </div>
         </div>
 
         <nav class="nav">
 
             <a href="student-dashboard.html#overviewSection">
-                🏠 &nbsp; Overview
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Overview
             </a>
 
             <a href="my-courses.html" class="active">
-                📚 &nbsp; My Courses
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg> My Courses
             </a>
 
             <a href="browse-courses.html">
-                🔍 &nbsp; Browse Courses
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg> Browse Courses
             </a>
 
             <a href="student-dashboard.html#materialsSection">
-                📄 &nbsp; Materials
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg> Materials
             </a>
 
             <a href="student-dashboard.html#assignmentsSection">
-                📝 &nbsp; Assignments
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg> Assignments
             </a>
 
             <a href="student-dashboard.html#progressSection">
-                📊 &nbsp; My Progress
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg> My Progress
             </a>
 
             <a href="student-dashboard.html#gradesSection">
-                🎯 &nbsp; Grades & Feedback
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14L7 22l5-3 5 3-1.5-8"/></svg> Grades & Feedback
             </a>
 
         </nav>
@@ -314,7 +316,7 @@
             <a href="../logout"
                onclick="event.preventDefault();sessionStorage.removeItem('userName');fetch('../logout',{method:'POST'}).finally(()=>{location.href='../login.html';});"
                style="color:#d1d5db;text-decoration:none;">
-                ↪ &nbsp; Logout
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg> Logout
             </a>
 
         </div>
@@ -361,7 +363,7 @@ async function loadMyCourses() {
 
             container.innerHTML = `
                 <div class="empty">
-                    <div class="empty-icon">⚠️</div>
+                    <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 21h20z"/><path d="M12 10v5M12 18.5v.5"/></svg></div>
                     <h2>Unable to load courses</h2>
                     <p>${courses.message || "Something went wrong."}</p>
                 </div>
@@ -376,9 +378,7 @@ async function loadMyCourses() {
             container.innerHTML = `
                 <div class="empty">
 
-                    <div class="empty-icon">
-                        📚
-                    </div>
+<div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></div>
 
                     <h2>No Courses Yet</h2>
 
@@ -407,9 +407,7 @@ async function loadMyCourses() {
 
                 <div class="course-card">
 
-                    <div class="course-icon">
-                        📘
-                    </div>
+<div class="course-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg></div>
 
                     <h2>
                         ${escapeHtml(course.title)}
@@ -463,9 +461,7 @@ async function loadMyCourses() {
 
             <div class="empty">
 
-                <div class="empty-icon">
-                    ⚠️
-                </div>
+<div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3L2 21h20z"/><path d="M12 10v5M12 18.5v.5"/></svg></div>
 
                 <h2>Server Error</h2>
 
@@ -512,6 +508,8 @@ loadMyCourses();
             if (!name) return;
             var el = document.getElementById('studentName');
             if (el) el.textContent = name;
+            var av = document.getElementById('studentAvatar');
+            if (av) av.textContent = (name.trim()[0] || 'S').toUpperCase();
             sessionStorage.setItem('userName', name);
         }
         var stored = sessionStorage.getItem('userName');
