@@ -1204,7 +1204,7 @@ body{
 .overview-loading{color:#6b7890;font-size:13px;padding:8px 0}
 .progress-panel .panel-heading{margin-bottom:14px}
 </style>
-<link rel="stylesheet" href="../css/student-dashboard.css?v=2">
+<link rel="stylesheet" href="../css/student-dashboard.css?v=3">
 
         <script>
 
@@ -1263,7 +1263,7 @@ body{
                         <div class="card-kicker">COURSE</div>
                         <h4>${esc(courseTitle(c))}</h4>
                         <p>${esc(c.description || 'No course description available.')}</p>
-                        <div class="real-meta"><span class="real-badge">👨‍🏫 ${esc(instructorName(c))}</span></div>
+                        <div class="real-meta"><span class="real-badge">${esc(instructorName(c))}</span></div>
                         <a class="dashboard-btn" href="course-details.html?courseId=${encodeURIComponent(courseId(c))}">View Course <span>→</span></a>
                     </div>`).join('') + '</div>';
             }
@@ -1284,7 +1284,7 @@ function renderCourses() {
             <h4>${esc(courseTitle(c))}</h4>
             <p>${esc(c.description || 'No course description available.')}</p>
             <div class="real-meta">
-                <span class="real-badge">👨‍🏫 ${esc(instructorName(c))}</span>
+                <span class="real-badge">${esc(instructorName(c))}</span>
             </div>
 
             <a class="dashboard-btn"

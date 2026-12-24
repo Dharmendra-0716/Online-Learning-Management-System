@@ -249,3 +249,17 @@ body{background:var(--ivory)!important}
 .account-detail span{display:block;font-size:11px;font-weight:800;letter-spacing:1px;color:var(--gold);text-transform:uppercase;margin-bottom:5px}
 .account-detail strong{color:var(--navy);font-size:14.5px;word-break:break-all}
 @media(max-width:900px){.overview-lower{grid-template-columns:1fr}.account-details{grid-template-columns:1fr}}
+
+/* Dashboard section cards: beat the old inline purple !important rules */
+.data-card{background:#fffdf8!important;border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:0 10px 28px rgba(18,42,71,.05)!important}
+.data-card:before{background:linear-gradient(180deg,var(--gold),var(--gold-2))!important}
+.data-card:hover{border-color:#d8cfb8!important;box-shadow:0 18px 38px rgba(18,42,71,.11)!important}
+.card-kicker{color:var(--gold)!important}
+.data-card h4{color:var(--navy)!important}
+.data-card p{color:var(--muted)!important}
+.real-badge{background:#efe6d2!important;border:1px solid #e6d9ba!important;color:#7c5c1e!important}
+.real-badge.success{background:#e3efe4!important;color:#27613c!important;border-color:#c9dfcd!important}
+.real-badge.warning{background:#f7ecd4!important;color:#8a6420!important;border-color:#ecd9ac!important}
+.real-badge.info{background:#e4eaf2!important;color:var(--navy)!important;border-color:#ccd8e6!important}
+.dashboard-btn{background:var(--navy)!important;color:#fff!important;border-radius:11px!important;box-shadow:none!important}
+.dashboard-btn:hover{background:var(--navy-2)!important}
