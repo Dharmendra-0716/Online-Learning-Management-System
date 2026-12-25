@@ -1254,8 +1254,16 @@ body{
 
             function renderBrowseCourses(list) {
                 const box = $('browseCoursesContainer');
+                // Already-enrolled courses belong in My Courses,
+                // not in Browse (student request 25 Dec 2026).
+                const enrolledIds = new Set(
+                    courses.map(c => Number(courseId(c)))
+                );
+                list = list.filter(
+                    c => !enrolledIds.has(Number(courseId(c)))
+                );
                 if (!list.length) {
-                    box.innerHTML = '<p class="empty-state">No courses available.</p>';
+                    box.innerHTML = '<p class="empty-state">You are enrolled in every available course. New courses will appear here.</p>';
                     return;
                 }
                 box.innerHTML = '<div class="data-grid">' + list.map(c => `

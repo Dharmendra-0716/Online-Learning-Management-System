@@ -1,0 +1,51 @@
+/* LearnHub Browse Courses — classic premium theme (ivory / navy / champagne gold),
+   matching the student dashboard. Loaded after dashboard.css and the page style. */
+:root{
+  --ivory:#faf8f3; --ivory-2:#f3efe4; --navy:#122a47; --navy-2:#1b3a5f; --navy-deep:#0d2036;
+  --gold:#b08d4c; --gold-2:#c6a15b; --ink:#22304a; --muted:#66738a; --line:#e3ddcf;
+  --serif:Georgia,"Times New Roman",serif;
+}
+body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;background:var(--ivory);color:var(--ink)}
+.sidebar{background:linear-gradient(180deg,var(--navy-2),var(--navy) 55%,var(--navy-deep));padding:30px 18px}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--serif);font-size:25px;font-weight:700;padding:0 8px 28px;color:#fff}
+.brand-mark{display:flex;align-items:center;justify-content:center;width:42px;height:42px;flex:0 0 auto;border-radius:11px;background:var(--ivory);border:2px solid var(--gold);color:var(--gold)}
+.brand-mark i{font-family:var(--serif);font-style:normal;font-weight:700;font-size:17px;line-height:1;letter-spacing:.5px;transform:translateY(1px)}
+.brand-mark em{font-style:normal;color:var(--gold)}
+.sidebar .brand .brand-mark{color:var(--navy)}
+.sidebar .brand .brand-mark i{color:var(--navy)}
+.sidebar .brand .brand-mark em{color:var(--gold)}
+.sidebar .brand .brand-name{color:#fff}
+.sidebar .brand .brand-name span{color:var(--gold-2)}
+.student-mini{background:rgba(250,248,243,.07);border:1px solid rgba(198,161,91,.35);border-radius:14px}
+.student-mini small{color:#b9c6d8}
+.avatar{background:var(--ivory);color:var(--navy);border:2px solid var(--gold);font-family:var(--serif)}
+.side-nav a,.sidebar-bottom a{color:#d7e0ec;border-radius:11px;border-left:3px solid transparent}
+.side-nav a span,.sidebar-bottom a span{display:grid;place-items:center;width:22px}
+.side-nav a svg,.sidebar-bottom a svg{width:19px;height:19px}
+.side-nav a:hover,.sidebar-bottom a:not(.logout):hover{background:rgba(250,248,243,.08);color:#fff}
+.side-nav a.active{background:rgba(198,161,91,.16);color:#fff;border-left-color:var(--gold-2)}
+.logout:hover{background:rgba(156,43,43,.35)!important;color:#fff}
+.main-content{background:radial-gradient(820px 420px at 90% -10%,#f1e9d6 0,rgba(241,233,214,0) 60%),var(--ivory);padding:32px 42px}
+.page-label{color:var(--gold);letter-spacing:2.2px;font-size:11px;font-weight:800}
+.topbar h2{font-family:var(--serif);font-size:31px;color:var(--navy)}
+.profile strong{color:var(--navy);font-size:14px}
+.profile small{color:var(--muted)}
+.courses-page{padding:10px 0 30px}
+.courses-header h1{font-family:var(--serif);font-size:32px;color:var(--navy)}
+.courses-header p{color:var(--muted)}
+.course-card{background:#fffdf8;border:1px solid var(--line);border-radius:18px;padding:26px;box-shadow:0 10px 30px rgba(18,42,71,.05)}
+.course-card:hover{transform:translateY(-4px);box-shadow:0 18px 38px rgba(18,42,71,.11)}
+.course-icon{width:54px;height:54px;background:#efe6d2;color:#7c5c1e;border-radius:14px}
+.course-icon svg{width:26px;height:26px}
+.course-card h3{font-family:var(--serif);font-size:21px;color:var(--navy)}
+.course-description{color:var(--muted)}
+.instructor{color:var(--gold);font-weight:700}
+.instructor strong{color:var(--gold)}
+.syllabus{background:var(--ivory);border:1px solid #f0ebdd;border-radius:12px;color:var(--muted)}
+.syllabus strong{color:var(--navy)}
+.enroll-btn{background:var(--navy);border-radius:11px;padding:13px}
+.enroll-btn:hover{background:var(--navy-2)}
+.enroll-btn:disabled{background:#9aa7ba}
+.loading,.no-courses{color:var(--muted)}
+.no-courses h3{font-family:var(--serif);color:var(--navy)}
+@media(max-width:700px){.brand{padding:0 0 22px}.brand-name{display:none}.main-content{padding:22px}}
